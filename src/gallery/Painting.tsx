@@ -12,7 +12,8 @@ export default function Painting({
   onSelect: (a: Artwork) => void;
 }) {
   const texture = useTexture(art.image!);
-  const { width, height } = fitImage(texture.image);
+  // three types `image` as unknown; textures from useTexture hold an image.
+  const { width, height } = fitImage(texture.image as HTMLImageElement);
   return (
     <group
       position={art.placement.position}

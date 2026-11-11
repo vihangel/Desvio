@@ -49,8 +49,9 @@ describe("artist access", () => {
 describe("admin routes", () => {
   it("maps admin sub-paths to screens", () => {
     expect(parseAdminPath("/admin")).toEqual({
-      section: "works",
+      section: "start",
       id: undefined,
+      view: undefined,
       focus: undefined,
     });
     expect(parseAdminPath("/admin/obras/nova")).toMatchObject({
@@ -66,6 +67,15 @@ describe("admin routes", () => {
       focus: "x",
     });
     expect(adminPath("rooms", "r1")).toBe("/admin/salas/r1");
+    expect(adminPath("rooms", "r1", "montar")).toBe("/admin/salas/r1/montar");
+    expect(parseAdminPath("/admin/salas/r1/montar")).toMatchObject({
+      section: "rooms",
+      id: "r1",
+      view: "montar",
+    });
+    expect(parseAdminPath("/admin/perfil")).toMatchObject({
+      section: "profile",
+    });
     expect(pageForPath("/admin/obras/123")).toBe("admin");
     expect(pageForPath("/admin/redefinir-senha")).toBe("reset_password");
   });

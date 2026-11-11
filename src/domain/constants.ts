@@ -21,6 +21,20 @@ export const ROOM_BOUNDS = {
   depth: 5.7,
 };
 export const SCALE_LIMITS = { min: 0.1, max: 4 };
+// Room lights are placed in metres from the room's centre (x across, y from the
+// floor, z along the corridor). Limits keep phones fast and rooms visible.
+export const LIGHT_KINDS = ["spot", "point"] as const;
+export type LightKind = (typeof LIGHT_KINDS)[number];
+export const ROOM_SPACE = { side: 4.9, height: 4, depth: 5.9 };
+export const LIGHT_LIMITS = {
+  perRoom: 8,
+  shadows: 2,
+  intensity: { min: 0, max: 60 },
+  distance: { min: 1, max: 20 },
+  // Spot cone, in degrees in the form and radians in the model.
+  angle: { min: 5, max: 80 },
+  ambient: { min: 0, max: 2 },
+};
 
 const MB = 1_000_000;
 export const megabytesLabel = (bytes: number) => `${bytes / MB} MB`;

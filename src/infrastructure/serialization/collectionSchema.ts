@@ -1,4 +1,5 @@
 import {
+  LIGHT_KINDS,
   MEDIA_TYPES,
   MODEL_FORMATS,
   RIGHTS,
@@ -19,6 +20,19 @@ const storedFile = {
   bucket: z.string().optional(),
   path: z.string().optional(),
 };
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const light = z.object({
+  id: z.string().min(1),
+  kind: z.enum(LIGHT_KINDS),
+  position: vector,
+  target: vector.optional(),
+  color,
+  intensity: z.number().finite(),
+  distance: z.number().finite(),
+  angle: z.number().finite().optional(),
+  penumbra: z.number().finite().optional(),
+  castShadow: z.boolean().optional(),
+});
 export const snapshotSchema = z.object({
   artists: z.array(
     z.object({
@@ -49,6 +63,7 @@ export const snapshotSchema = z.object({
       creditNote: z.string(),
       status,
       reviewRequested: z.boolean().optional(),
+      reviewNote: z.string().optional(),
     }),
   ),
   media: z.array(
@@ -88,6 +103,10 @@ export const snapshotSchema = z.object({
         wallSlots: z.number().int().min(1).max(6).optional(),
         pedestalSlots: z.number().int().min(0).max(4).optional(),
         artistIds: z.array(id).optional(),
+        lights: z.array(light).optional(),
+        ambience: z
+          .object({ wallColor: color, floorColor: color, ambient: z.number() })
+          .optional(),
       }),
     )
     .min(1)

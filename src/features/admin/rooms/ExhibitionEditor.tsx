@@ -1,6 +1,12 @@
 import type { CollectionSnapshot, Exhibition } from "../../../domain/entities";
 import { useFormDraft } from "../useFormDraft";
-import { Section, StatusPill, TextField, useConfirm } from "../ui";
+import {
+  Section,
+  StatusPill,
+  TextAreaField,
+  TextField,
+  useConfirm,
+} from "../ui";
 export default function ExhibitionEditor({
   snapshot,
   live,
@@ -52,6 +58,19 @@ export default function ExhibitionEditor({
             label="Título da exposição"
             value={exhibition.title}
             onChange={(title) => change({ title })}
+          />
+          <TextField
+            label="Subtítulo"
+            hint="Aparece na página inicial, abaixo do título."
+            value={exhibition.subtitle}
+            onChange={(subtitle) => change({ subtitle })}
+          />
+          <TextAreaField
+            label="Aviso"
+            hint="Texto no fim da página inicial (por exemplo, sobre direitos e autorizações). Em branco, o site mostra o aviso padrão."
+            rows={3}
+            value={exhibition.notice}
+            onChange={(notice) => change({ notice })}
           />
           <div className="field-row">
             <TextField

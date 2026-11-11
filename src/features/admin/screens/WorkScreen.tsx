@@ -95,6 +95,7 @@ export function WorkScreen({
           toList("works");
       }}
       onSwap={editor.swap}
+      onReview={editor.review}
     />
   );
 }

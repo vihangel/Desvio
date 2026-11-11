@@ -5,7 +5,27 @@ import type {
   Artist,
   ExhibitionRoom,
 } from "./entities";
+import type { RoomLayout } from "./roomLayout";
+import type { ArtistProfile, ReviewDecision } from "./review";
 export interface CollectionRepository {
+  // The room editor: lights, colours and positions of one room, at once.
+  saveRoomLayout(
+    layout: RoomLayout,
+    expectedRevision: number,
+  ): Promise<CollectionState>;
+  // Curators: publish a work an artist sent, or send it back with a reason.
+  reviewRecord(
+    id: string,
+    decision: ReviewDecision,
+    note: string,
+    expectedRevision: number,
+  ): Promise<CollectionState>;
+  // Artists: their own bio, location, source and photo.
+  saveArtistProfile(
+    artistId: string,
+    profile: ArtistProfile,
+    expectedRevision: number,
+  ): Promise<CollectionState>;
   importLocalSnapshot?(
     snapshot: import("./entities").CollectionSnapshot,
     revision: number,

@@ -5,6 +5,7 @@ export default function Wall({
   w,
   h,
   d,
+  color = "#ebe7df",
 }: {
   x: number;
   y: number;
@@ -12,11 +13,12 @@ export default function Wall({
   w: number;
   h: number;
   d: number;
+  color?: string;
 }) {
   return (
     <mesh position={[x, y, z]} castShadow receiveShadow>
       <boxGeometry args={[w, h, d]} />
-      <meshStandardMaterial color="#ebe7df" roughness={0.93} />
+      <meshStandardMaterial color={color} roughness={0.93} />
     </mesh>
   );
 }

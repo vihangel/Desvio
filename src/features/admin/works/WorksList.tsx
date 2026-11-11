@@ -146,6 +146,11 @@ export default function WorksList({
                     ? "No site"
                     : recordStatusLabels[w.status]}
                 </StatusPill>
+                {w.record.reviewNote && !w.record.reviewRequested && (
+                  <StatusPill tone="returned">
+                    {artist ? "Devolvida com comentário" : "Devolvida"}
+                  </StatusPill>
+                )}
                 {w.record.reviewRequested && (
                   <StatusPill tone="review">
                     {artist ? "Em revisão" : "Enviada pela pessoa artista"}

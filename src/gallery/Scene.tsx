@@ -1,13 +1,14 @@
-import VideoArtwork from "./VideoArtwork";
+import { useState } from "react";
 import type { GalleryNavigation } from "./types";
-import { Suspense } from "react";
-import { Text, Html } from "@react-three/drei";
 import type { Artwork, ExhibitionRoom } from "../domain/entities";
+import { roomAmbience } from "../domain/lighting";
+import { ROOM_DEPTH } from "../domain/constants";
+import Corridor from "./Corridor";
 import Player from "./Player";
-import Painting from "./Painting";
-import Sculpture from "./Sculpture";
-import Wall from "./Wall";
-import AssetBoundary from "./AssetBoundary";
+import RoomLights from "./RoomLights";
+import RoomShell from "./RoomShell";
+import RoomWorks from "./RoomWorks";
+import SceneLighting from "./SceneLighting";
 export default function Scene({
   onSelect,
   onVideoFocus,
@@ -16,6 +17,7 @@ export default function Scene({
   works,
   jumpTo,
   rooms,
+  brightRooms = false,
 }: {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
@@ -24,95 +26,51 @@ export default function Scene({
   works: Artwork[];
   rooms: ExhibitionRoom[];
   jumpTo: GalleryNavigation;
+  brightRooms?: boolean;
 }) {
+  const [current, setCurrent] = useState(jumpTo.room);
+  const here = rooms.find((r) => r.order === current) ?? rooms[0];
   return (
     <>
       <color attach="background" args={["#dfdad0"]} />
-      <ambientLight intensity={1.1} />
-      <hemisphereLight intensity={1.1} />
-      <directionalLight position={[3, 7, 2]} intensity={1.8} castShadow />
+      <SceneLighting
+        level={here ? roomAmbience(here).ambient : 1}
+        minimum={brightRooms ? 0.8 : 0}
+      />
       <Player
         roomCount={rooms.length}
         enabled={enabled}
-        onRoom={onRoom}
+        onRoom={(room) => {
+          setCurrent(room);
+          onRoom(room);
+        }}
         jumpTo={jumpTo}
       />
-      {rooms.map((room, i) => {
-        const z = -room.order * 12;
+      {rooms.map((room) => {
+        // Only the room in view and its neighbours keep their lights on;
+        // only the room in view casts shadows.
+        const distance = Math.abs(room.order - current);
         return (
           <group key={room.id}>
-            <mesh position={[0, -0.13, z]} receiveShadow>
-              <boxGeometry args={[10, 0.25, 12]} />
-              <meshStandardMaterial color={i === 1 ? "#beb3a2" : "#d2c7b5"} />
-            </mesh>
-            <Wall x={-5} y={2} z={z} w={0.2} h={4} d={12} />
-            <Wall x={5} y={2} z={z} w={0.2} h={4} d={12} />
-            <Wall x={0} y={4} z={z} w={10} h={0.14} d={12} />
-            <Text position={[0, 3, z - 5.75]} fontSize={0.3} color="#585047">
-              {room.name.toUpperCase()}
-            </Text>
-            {[-3, 0, 3].map((x) => (
-              <group key={x}>
-                <pointLight
-                  position={[x, 3.65, z]}
-                  intensity={17}
-                  distance={7}
-                  color="#fff1d9"
-                />
-                <mesh position={[x, 3.92, z]} rotation={[Math.PI / 2, 0, 0]}>
-                  <planeGeometry args={[1.5, 1]} />
-                  <meshBasicMaterial color="#fff7e8" />
-                </mesh>
-              </group>
-            ))}
-            {works
-              .filter((a) => a.roomId === room.id)
-              .map((a) => (
-                <AssetBoundary
-                  key={a.id + ":" + (a.image || a.modelUrl || "")}
-                  position={a.placement.position}
-                >
-                  <Suspense
-                    fallback={
-                      <Html position={a.placement.position}>
-                        <span>Carregando…</span>
-                      </Html>
-                    }
-                  >
-                    {a.type === "video" && a.videoUrl ? (
-                      <VideoArtwork
-                        art={a}
-                        onVideoFocus={onVideoFocus}
-                        enabled={enabled}
-                        onSelect={onSelect}
-                      />
-                    ) : a.type === "image" && a.image ? (
-                      <Painting
-                        art={a}
-                        onSelect={onSelect}
-                        densityScale={Math.min(1, 3 / (room.wallSlots ?? 3))}
-                      />
-                    ) : (
-                      <Sculpture art={a} onClick={() => onSelect(a)} />
-                    )}
-                  </Suspense>
-                </AssetBoundary>
-              ))}
+            <group position={[0, 0, -room.order * ROOM_DEPTH]}>
+              <RoomShell room={room} />
+              <RoomLights
+                room={room}
+                lit={distance <= 1}
+                shadows={distance === 0}
+              />
+            </group>
+            <RoomWorks
+              room={room}
+              works={works.filter((a) => a.roomId === room.id)}
+              enabled={enabled}
+              onSelect={onSelect}
+              onVideoFocus={onVideoFocus}
+            />
           </group>
         );
       })}
-      {Array.from(
-        { length: Math.max(0, rooms.length - 1) },
-        (_, i) => -6 - i * 12,
-      ).map((z) => (
-        <group key={z}>
-          <Wall x={-3.35} y={2} z={z} w={3.3} h={4} d={0.22} />
-          <Wall x={3.35} y={2} z={z} w={3.3} h={4} d={0.22} />
-          <Wall x={0} y={3.55} z={z} w={3.4} h={0.9} d={0.22} />
-        </group>
-      ))}
-      <Wall x={0} y={2} z={6} w={10} h={4} d={0.2} />
-      <Wall x={0} y={2} z={6 - rooms.length * 12} w={10} h={4} d={0.2} />
+      <Corridor roomCount={rooms.length} />
     </>
   );
 }

@@ -1,12 +1,25 @@
 import { youtubeId } from "./youtube";
-import type { Artist, CollectionSnapshot, RecordDraft } from "./entities";
+import type {
+  Artist,
+  CollectionSnapshot,
+  ExhibitionRoom,
+  RecordDraft,
+  Vector3,
+} from "./entities";
 import {
   roomDepthOffset,
   roomSlots,
   presentationFor,
   slotSupports,
 } from "./slots";
-import { ROOM_BOUNDS, SCALE_LIMITS, UPLOAD_LIMITS } from "./constants";
+import {
+  LIGHT_KINDS,
+  LIGHT_LIMITS,
+  ROOM_BOUNDS,
+  ROOM_SPACE,
+  SCALE_LIMITS,
+  UPLOAD_LIMITS,
+} from "./constants";
 import { isSessionUrl } from "./mediaUrls";
 function safeSource(value: string, allowLocal = false): boolean {
   if (
@@ -132,6 +145,7 @@ export function validateExhibition(snapshot: CollectionSnapshot): void {
     )
   )
     throw new Error("Artista da sala inexistente.");
+  snapshot.rooms.forEach(validateRoomScene);
   if (!exhibition.title.trim())
     throw new Error("Informe o título da exposição.");
   const dates = [exhibition.beginsAt, exhibition.endsAt];
@@ -232,4 +246,61 @@ export function validateCaptions(text: string): void {
     throw new Error("A legenda precisa ser um arquivo WebVTT (.vtt).");
   if (!/\d{2}:\d{2}(?::\d{2})?\.\d{3}\s+-->\s+/.test(text))
     throw new Error("A legenda não tem nenhum trecho com tempo.");
+}
+const COLOR = /^#[0-9a-f]{6}$/i;
+const inside = (p: Vector3) =>
+  p.every(Number.isFinite) &&
+  Math.abs(p[0]) <= ROOM_SPACE.side &&
+  p[1] >= 0 &&
+  p[1] <= ROOM_SPACE.height &&
+  Math.abs(p[2]) <= ROOM_SPACE.depth;
+const between = (n: unknown, { min, max }: { min: number; max: number }) =>
+  typeof n === "number" && Number.isFinite(n) && n >= min && n <= max;
+// Lights and colours of a room. Mirrors desvio_private.validate_room_scene.
+export function validateRoomScene(room: ExhibitionRoom): void {
+  const lights = room.lights ?? [];
+  if (lights.length > LIGHT_LIMITS.perRoom)
+    throw new Error(
+      `Use no máximo ${LIGHT_LIMITS.perRoom} luzes por sala, para a visita continuar leve no celular.`,
+    );
+  if (lights.filter((l) => l.castShadow).length > LIGHT_LIMITS.shadows)
+    throw new Error(
+      `No máximo ${LIGHT_LIMITS.shadows} luzes da sala podem fazer sombra.`,
+    );
+  for (const light of lights) {
+    if (!LIGHT_KINDS.includes(light.kind))
+      throw new Error("Tipo de luz inválido.");
+    if (!COLOR.test(light.color)) throw new Error("Cor de luz inválida.");
+    if (!between(light.intensity, LIGHT_LIMITS.intensity))
+      throw new Error(
+        `Intensidade da luz entre ${LIGHT_LIMITS.intensity.min} e ${LIGHT_LIMITS.intensity.max}.`,
+      );
+    if (!between(light.distance, LIGHT_LIMITS.distance))
+      throw new Error(
+        `Alcance da luz entre ${LIGHT_LIMITS.distance.min} e ${LIGHT_LIMITS.distance.max} m.`,
+      );
+    if (!inside(light.position) || (light.target && !inside(light.target)))
+      throw new Error("Mantenha as luzes dentro da sala.");
+    if (light.kind === "spot") {
+      const degrees = ((light.angle ?? 0) * 180) / Math.PI;
+      if (!between(Math.round(degrees), LIGHT_LIMITS.angle))
+        throw new Error(
+          `Abertura do foco entre ${LIGHT_LIMITS.angle.min}° e ${LIGHT_LIMITS.angle.max}°.`,
+        );
+      if (
+        light.penumbra !== undefined &&
+        !between(light.penumbra, { min: 0, max: 1 })
+      )
+        throw new Error("Suavidade do foco entre 0 e 1.");
+    }
+  }
+  const ambience = room.ambience;
+  if (ambience) {
+    if (!COLOR.test(ambience.wallColor) || !COLOR.test(ambience.floorColor))
+      throw new Error("Cor de parede ou piso inválida.");
+    if (!between(ambience.ambient, LIGHT_LIMITS.ambient))
+      throw new Error(
+        `Luz geral entre ${LIGHT_LIMITS.ambient.min} e ${LIGHT_LIMITS.ambient.max}.`,
+      );
+  }
 }

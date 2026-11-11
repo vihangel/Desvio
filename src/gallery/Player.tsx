@@ -40,6 +40,8 @@ export default function Player({
           "ArrowDown",
           "ArrowLeft",
           "ArrowRight",
+          "KeyQ",
+          "KeyE",
         ].includes(e.code)
       ) {
         e.preventDefault();
@@ -150,8 +152,13 @@ export default function Player({
       const d = new THREE.Vector3();
       if (keys.current.KeyW || keys.current.ArrowUp) d.add(f);
       if (keys.current.KeyS || keys.current.ArrowDown) d.sub(f);
-      if (keys.current.KeyA || keys.current.ArrowLeft) d.sub(s);
-      if (keys.current.KeyD || keys.current.ArrowRight) d.add(s);
+      if (keys.current.KeyA) d.sub(s);
+      if (keys.current.KeyD) d.add(s);
+      // Turning by keyboard: looking around without a mouse or touch screen.
+      const turn =
+        (keys.current.ArrowLeft || keys.current.KeyQ ? 1 : 0) -
+        (keys.current.ArrowRight || keys.current.KeyE ? 1 : 0);
+      if (turn) yaw.current += turn * Math.min(delta, 0.05) * 1.9;
       d.addScaledVector(f, mobileInput.forward);
       d.addScaledVector(s, mobileInput.strafe);
       if (d.lengthSq()) {

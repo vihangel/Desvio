@@ -10,6 +10,8 @@ import ExhibitionEditor from "../rooms/ExhibitionEditor";
 import RoomEditor, { newRoom } from "../rooms/RoomEditor";
 import RoomsList from "../rooms/RoomsList";
 import { NotFound, useConfirm } from "../ui";
+import RoomStage from "../stage/RoomStage";
+import { adminPath } from "../useAdminRoute";
 import type { AdminContext } from "./types";
 export function RoomsListScreen({
   admin,
@@ -101,6 +103,7 @@ export function RoomScreen({ admin, id }: { admin: AdminContext; id: string }) {
       busy={editor.busy}
       onDirty={setDirty}
       onBack={() => open("rooms")}
+      onStage={isNew ? undefined : () => open("rooms", initial.id, "montar")}
       onSave={async (room) => {
         const ok = await editor.saveRoom(room);
         if (ok && isNew) await admin.replaceWithSaved("rooms", room.id);
@@ -109,6 +112,43 @@ export function RoomScreen({ admin, id }: { admin: AdminContext; id: string }) {
       onDelete={async (room) => {
         if (await editor.deleteRoom(room)) toList("rooms");
       }}
+    />
+  );
+}
+// The room's 3D editor: lights, colours and where each work stands.
+export function RoomStageScreen({
+  admin,
+  id,
+  onPreview,
+}: {
+  admin: AdminContext;
+  id: string;
+  onPreview: (path: string) => Promise<unknown>;
+}) {
+  const { state, view, editor, setDirty, open, toList } = admin;
+  const room = view.rooms.find((r) => r.id === id);
+  if (!room)
+    return (
+      <NotFound
+        text="Sala não encontrada ou não vinculada a você."
+        onBack={() => toList("rooms")}
+      />
+    );
+  const firstWork = view.placements.find((p) => p.roomId === id)?.recordId;
+  return (
+    <RoomStage
+      key={`${room.id}:${state.revision}`}
+      room={room}
+      snapshot={view}
+      busy={editor.busy}
+      onDirty={setDirty}
+      onBack={() => open("rooms", id)}
+      onSave={editor.saveRoomLayout}
+      onPreview={() =>
+        void onPreview(
+          `${adminPath("preview")}${firstWork ? `?obra=${firstWork}` : ""}`,
+        )
+      }
     />
   );
 }

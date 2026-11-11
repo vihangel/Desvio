@@ -1,0 +1,133 @@
+/* Room editor: the room in 3D next to its properties; stacked on phones. */
+.admin-shell-stage .admin {
+  max-width: none;
+}
+.stage {
+  display: grid;
+  gap: 12px;
+}
+.stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.stage-header h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+.stage-header .inline-actions {
+  margin-left: auto;
+}
+.stage-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  min-height: calc(100dvh - 230px);
+}
+.stage-canvas {
+  position: relative;
+  min-height: 420px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #cfc9bf;
+}
+.stage-canvas canvas {
+  touch-action: none;
+}
+.stage-help {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  margin: 0;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8f5eef2;
+  font-size: 12px;
+}
+.stage-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  max-height: calc(100dvh - 230px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+.stage-fields {
+  display: grid;
+  gap: 10px;
+}
+.stage-fields h3 {
+  margin: 0;
+}
+.stage-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stage-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  text-align: left;
+}
+.stage-list small {
+  color: var(--warn-text);
+}
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #0003;
+  border-radius: 50%;
+}
+.admin input[type="color"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 2px;
+}
+@media (max-width: 900px) {
+  .stage-body {
+    grid-template-columns: 1fr;
+  }
+  .stage-canvas {
+    min-height: 52vh;
+  }
+  .stage-panel {
+    max-height: none;
+  }
+  .stage-header .inline-actions {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .stage-header .inline-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .stage-header .inline-actions > * {
+    width: 100%;
+  }
+  .stage-header .inline-actions .primary {
+    grid-column: 1 / -1;
+  }
+  .stage-header h1 {
+    font-size: 24px;
+  }
+}

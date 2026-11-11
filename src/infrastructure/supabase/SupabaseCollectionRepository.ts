@@ -15,6 +15,8 @@ import { stateSchema } from "../serialization/collectionSchema";
 import { validateLiveRecord, validateRecord } from "../../domain/validation";
 import type { RecordStatus } from "../../domain/publication";
 import type { RemoteClient } from "./client";
+import type { RoomLayout } from "../../domain/roomLayout";
+import type { ArtistProfile, ReviewDecision } from "../../domain/review";
 // What is stored for a work's media: Storage paths instead of signed URLs, one
 // canonical YouTube link.
 function durableMedia(media: MediaAsset) {
@@ -103,6 +105,29 @@ export class SupabaseCollectionRepository implements CollectionRepository {
     if (isLocalOnlyUrl(durable.media.src))
       throw new Error("Envie o arquivo ao Storage antes de salvar.");
     return this.command("save_record", durable, revision);
+  }
+  saveRoomLayout(layout: RoomLayout, revision: number) {
+    return this.command("save_room_layout", layout, revision);
+  }
+  reviewRecord(
+    id: string,
+    decision: ReviewDecision,
+    note: string,
+    revision: number,
+  ) {
+    return this.command("review_record", { id, decision, note }, revision);
+  }
+  // Only the artist command accepts this; the server takes the artist from the login.
+  saveArtistProfile(
+    _artistId: string,
+    profile: ArtistProfile,
+    revision: number,
+  ) {
+    const durable = structuredClone(profile);
+    if (durable.photo?.path) delete durable.photo.src;
+    if (isLocalOnlyUrl(durable.photo?.src))
+      throw new Error("Envie a foto ao Storage antes de salvar.");
+    return this.command("save_profile", durable, revision);
   }
   swapPlacements(firstId: string, secondId: string, revision: number) {
     return this.command("swap_placements", { firstId, secondId }, revision);

@@ -60,3 +60,7 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
   - Saem funções sem uso (`desvio_import_local`, `desvio_remove_artist_account`) e o tipo `application/octet-stream` do bucket, já que os modelos sempre chegam como GLB.
 
   A aplicação foi validada em 04/11/2026. Não havia versões órfãs a excluir; o rascunho (12 obras) e a edição pública (11 obras) foram preservados, com revisão `8`. As novas funções `desvio_private.commit_edit` e `desvio_private.validate_snapshot(jsonb)` foram verificadas, assim como a remoção das antigas. A consulta pública continuou retornando 11 obras e 3 salas. Não reaplique a migração.
+
+- `20261110090000_desvio_room_editor.sql`: **ainda não aplicada**. Habilita o editor 3D da sala (luzes, cores e posição das obras), a revisão com comentário da curadoria e o perfil editado pela própria artista. Não altera dados: salas sem luzes configuradas continuam com a luz original.
+
+  Sem ela, o site continua funcionando, mas salvar a montagem da sala, aprovar ou devolver uma obra e salvar o perfil da artista mostram erro de "Operação desconhecida" ou "não permitida".

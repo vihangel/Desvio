@@ -96,6 +96,12 @@ export default function AccessibilityPanel({
           onChange={(sound) => preferences.set({ sound })}
         />
         <Toggle
+          label="Salas mais claras"
+          hint="No museu 3D, salas montadas com pouca luz ficam mais iluminadas."
+          checked={prefs.brightRooms}
+          onChange={(brightRooms) => preferences.set({ brightRooms })}
+        />
+        <Toggle
           label="Tradução em Libras (VLibras)"
           hint="Mostra o tradutor de Libras do Governo Federal. Ele é carregado de vlibras.gov.br."
           checked={prefs.libras}

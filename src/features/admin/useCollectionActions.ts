@@ -10,6 +10,8 @@ import type { MediaService } from "../../domain/media";
 import { errorMessage } from "../../domain/errors";
 import { isSessionUrl } from "../../domain/mediaUrls";
 import type { Notify } from "./useNotice";
+import type { RoomLayout } from "../../domain/roomLayout";
+import type { ArtistProfile } from "../../domain/review";
 // Runs repository commands one at a time and reports the outcome.
 export function useCollectionActions(
   state: CollectionState,
@@ -89,6 +91,16 @@ export function useCollectionActions(
       run(
         () => repository.reorderRooms(ids, revision),
         "Ordem das salas atualizada.",
+      ),
+    saveRoomLayout: (layout: RoomLayout) =>
+      run(
+        () => repository.saveRoomLayout(layout, revision),
+        "Montagem da sala salva. Ela já aparece no site.",
+      ),
+    saveArtistProfile: (artistId: string, profile: ArtistProfile) =>
+      run(
+        () => repository.saveArtistProfile(artistId, profile, revision),
+        "Perfil salvo.",
       ),
     saveExhibition: (exhibition: Exhibition) =>
       run(

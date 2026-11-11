@@ -7,6 +7,7 @@ import { editableRooms, type Access } from "../../domain/access";
 import { errorMessage } from "../../domain/errors";
 import type { CollectionActions } from "./useCollectionActions";
 import type { Notify } from "./useNotice";
+import type { ReviewDecision } from "../../domain/review";
 function isDirty(draft: RecordDraft, snapshot: CollectionState["draft"]) {
   if (!snapshot.records.some((r) => r.id === draft.record.id)) return true;
   return (
@@ -21,6 +22,7 @@ function forSave(draft: RecordDraft, access: Access): RecordDraft {
   if (access.kind === "artist") {
     record.status = "draft";
     record.reviewRequested = true;
+    delete record.reviewNote;
   } else if (record.status === "published") delete record.reviewRequested;
   return { ...draft, record };
 }
@@ -118,6 +120,24 @@ export function useRecordDraft({
             : "Obra salva. Ela não aparece no site enquanto não estiver publicada.",
       );
       // Keep the work open so the person sees it was stored.
+      if (next) setDraft(selectRecordDraft(next.draft, draft.record.id));
+      return !!next;
+    },
+    // Curators answering a work an artist sent; the open work follows.
+    review: async (decision: ReviewDecision, note = "") => {
+      if (!draft) return false;
+      const next = await apply(
+        () =>
+          repository.reviewRecord(
+            draft.record.id,
+            decision,
+            note,
+            state.revision,
+          ),
+        decision === "approve"
+          ? "Obra aprovada e publicada."
+          : "Obra devolvida para a pessoa artista, com o seu comentário.",
+      );
       if (next) setDraft(selectRecordDraft(next.draft, draft.record.id));
       return !!next;
     },

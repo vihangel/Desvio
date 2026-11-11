@@ -8,6 +8,8 @@ interface Preferences {
   // Videos in the 3D museum start muted until the visitor turns sound on.
   sound: boolean;
   libras: boolean;
+  // Keeps dark rooms of the 3D museum from getting too dark.
+  brightRooms: boolean;
 }
 export const DEFAULT_PREFERENCES: Preferences = {
   textSize: "normal",
@@ -15,6 +17,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   easyReading: false,
   sound: false,
   libras: false,
+  brightRooms: false,
 };
 const KEY = "desvio:preferences:v1";
 function read(): Preferences {
@@ -30,6 +33,7 @@ function read(): Preferences {
       easyReading: saved.easyReading === true,
       sound: saved.sound === true,
       libras: saved.libras === true,
+      brightRooms: saved.brightRooms === true,
     };
   } catch {
     return DEFAULT_PREFERENCES;

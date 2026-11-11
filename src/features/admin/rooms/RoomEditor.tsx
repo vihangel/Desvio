@@ -33,6 +33,7 @@ export default function RoomEditor({
   onDelete,
   onBack,
   onDirty,
+  onStage,
 }: {
   initial: ExhibitionRoom;
   isNew: boolean;
@@ -43,6 +44,8 @@ export default function RoomEditor({
   onDelete: (room: ExhibitionRoom) => void;
   onBack: () => void;
   onDirty: (dirty: boolean) => void;
+  // Opens the 3D editor; absent for rooms not saved yet.
+  onStage?: () => void;
 }) {
   const {
     value: room,
@@ -84,6 +87,16 @@ export default function RoomEditor({
           onChange={(subtitle) => change({ subtitle })}
         />
       </Section>
+      {onStage && !isNew && (
+        <Section
+          title="Montagem e iluminação"
+          description="Veja a sala em 3D, mova as obras, escolha a luz e a cor das paredes."
+        >
+          <button type="button" className="primary" onClick={onStage}>
+            Montar a sala em 3D
+          </button>
+        </Section>
+      )}
       <Section
         title="Capacidade"
         description="Cada sala tem duas paredes e um espaço central para objetos 3D."

@@ -56,6 +56,11 @@ O admin (`features/admin`) é dividido assim:
 - `ui/`: peças sem regra de negócio: `FormPage`, `ListPage`, campos (`TextField`, `UrlField`, `SelectField`, `NumberField`, `YearField`), `UploadBox`, confirmação e avisos. Todo campo novo usa essas peças.
 - Hooks: `useAdminEditor` junta `useCollectionActions` (comandos, um por vez), `useRecordDraft` (a obra aberta), `useMediaUploads` (arquivos) e `useNotice`. `useFormDraft` guarda o rascunho dos formulários de artista, sala e exposição; `useArtistAccounts`, os acessos.
 
+- `stage/`: o editor 3D da sala (`/admin/salas/<id>/montar`). `useStageLayout` guarda a montagem com desfazer e refazer; `StageCanvas` mostra a sala vista de cima, com o manipulador do drei; `StagePanel` repete tudo como botões e campos, para teclado, leitor de tela e celular. O modo simples só oferece as posições sugeridas e os movimentos que fazem sentido (quadro na parede, objeto no chão); o avançado libera os três eixos, giro, tamanho e todas as propriedades das luzes.
+- `screens/StartScreen`: o início do admin, com as pendências da curadoria ou o passo a passo da artista. `screens/ProfileScreen`: o perfil editado pela própria artista.
+
+As luzes e as cores ficam na sala (`ExhibitionRoom.lights` e `ambience`), em metros a partir do centro da sala; sem elas, a sala usa a luz original (`domain/lighting.ts`). As posições das obras continuam nas coordenadas do corredor. A cena (`gallery/`) foi dividida em `RoomShell` (piso, paredes e teto), `RoomLights`, `RoomWorks`, `Corridor` e `SceneLighting`, a luz geral que acompanha a sala visitada. Só a sala em vista e as vizinhas ficam com as luzes acesas, e só a sala em vista faz sombra.
+
 `FormPage` é um `<form>` de verdade: Enter salva, e por isso todo outro botão dentro dele precisa de `type="button"` (`tests/forms.test.tsx` confere).
 
 `AuthService` e `MediaService` são portas do domínio; os componentes não importam Supabase nem adaptadores. O efeito da montagem demonstrativa foi retirado do App. Respostas de carregamentos antigos são descartadas após mudança de acesso.

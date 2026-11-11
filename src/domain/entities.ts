@@ -1,4 +1,5 @@
 import type {
+  LightKind,
   Presentation,
   EDITORIAL_STATUSES,
   RIGHTS,
@@ -47,6 +48,8 @@ export interface CollectionRecord {
   status: EditorialStatus;
   // Set when an artist saved the work; cleared when the curators publish it.
   reviewRequested?: boolean;
+  // Why the curators sent the work back; shown to the artist until resubmitted.
+  reviewNote?: string;
 }
 export interface ArtistAudio extends StoredFile {
   credits: string;
@@ -66,6 +69,28 @@ export interface MediaAsset extends StoredFile {
   rights: Rights;
   authorization?: string;
 }
+// One light of a room, in metres from the room's centre.
+export interface RoomLight {
+  id: Id;
+  kind: LightKind;
+  position: Vector3;
+  // Spots aim at this point; points ignore it.
+  target?: Vector3;
+  color: string;
+  intensity: number;
+  distance: number;
+  // Spot cone, radians.
+  angle?: number;
+  // Soft edge of the spot, 0–1.
+  penumbra?: number;
+  castShadow?: boolean;
+}
+// Colours and the general light level of a room (1 = the original gallery).
+export interface RoomAmbience {
+  wallColor: string;
+  floorColor: string;
+  ambient: number;
+}
 export interface ExhibitionRoom {
   id: Id;
   name: string;
@@ -75,6 +100,9 @@ export interface ExhibitionRoom {
   wallSlots?: number;
   pedestalSlots?: number;
   artistIds?: Id[];
+  // Absent: the original three ceiling lights and colours.
+  lights?: RoomLight[];
+  ambience?: RoomAmbience;
 }
 export interface Placement {
   id: Id;

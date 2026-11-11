@@ -271,3 +271,50 @@
   background: var(--review-bg);
   color: var(--review-text);
 }
+.status-pill.status-returned {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+/* Start page: what needs attention now */
+.start-page {
+  display: grid;
+  gap: 16px;
+}
+.start-page h1 {
+  margin: 0;
+}
+.task-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.task-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.task-list li.done > span::before {
+  content: "✓ ";
+  color: var(--ok-text);
+  font-weight: 700;
+}
+.task-list li.done {
+  background: var(--ok-bg);
+}
+.task-list button {
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .task-list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

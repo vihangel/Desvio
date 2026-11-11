@@ -27,6 +27,13 @@ import {
   type RecordStatus,
 } from "../../domain/publication";
 import { selectRecordDraft } from "../../domain/selectors";
+import { applyRoomLayout, type RoomLayout } from "../../domain/roomLayout";
+import {
+  applyArtistProfile,
+  applyReview,
+  type ArtistProfile,
+  type ReviewDecision,
+} from "../../domain/review";
 import { createSeed, fromLegacy } from "./seed";
 import { legacySchema, stateSchema } from "./schema";
 export const COLLECTION_KEY = "desvio:collection:v3";
@@ -169,6 +176,28 @@ export class LocalCollectionRepository implements CollectionRepository {
       record.status = status;
       validateLiveRecord(selectRecordDraft(next.draft, id), next.draft);
     });
+  }
+  saveRoomLayout(layout: RoomLayout, revision: number) {
+    return this.mutate(revision, (next) => applyRoomLayout(next.draft, layout));
+  }
+  reviewRecord(
+    id: string,
+    decision: ReviewDecision,
+    note: string,
+    revision: number,
+  ) {
+    return this.mutate(revision, (next) =>
+      applyReview(next.draft, id, decision, note),
+    );
+  }
+  saveArtistProfile(
+    artistId: string,
+    profile: ArtistProfile,
+    revision: number,
+  ) {
+    return this.mutate(revision, (next) =>
+      applyArtistProfile(next.draft, artistId, profile),
+    );
   }
   deleteRecord(id: string, revision: number) {
     return this.mutate(revision, (next) => {

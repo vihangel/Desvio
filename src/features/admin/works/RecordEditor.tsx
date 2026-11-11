@@ -23,6 +23,8 @@ import AudioFields from "./AudioFields";
 import MediaFields from "./MediaFields";
 import PlacementFields from "./PlacementFields";
 import { RecordInformation, RecordTechnicalDetails } from "./RecordFields";
+import ReviewSection from "./ReviewSection";
+import type { ReviewDecision } from "../../../domain/review";
 const statusOptions = RECORD_STATUSES.map((value) => ({
   value,
   label: recordStatusLabels[value],
@@ -46,6 +48,8 @@ type Props = {
   onDiscard: () => void;
   onSwap: (id: string) => Promise<void>;
   onDelete: () => void;
+  // Curators, on works an artist sent for review.
+  onReview?: (decision: ReviewDecision, note?: string) => Promise<boolean>;
 };
 export default function RecordEditor({
   draft,
@@ -66,6 +70,7 @@ export default function RecordEditor({
   onDiscard,
   onDelete,
   onSwap,
+  onReview,
 }: Props) {
   const { record, media } = draft;
   const changeRecord = (patch: Partial<CollectionRecord>) =>
@@ -104,6 +109,17 @@ export default function RecordEditor({
         </button>
       }
     >
+      {artist && record.reviewNote && (
+        <Section title="Comentário da curadoria">
+          <p className="callout callout-warning">{record.reviewNote}</p>
+          <small className="field-hint">
+            Ajuste a obra e salve para enviar de novo.
+          </small>
+        </Section>
+      )}
+      {!artist && record.reviewRequested && onReview && (
+        <ReviewSection dirty={dirty} busy={busy} onReview={onReview} />
+      )}
       <Section title="Publicação">
         {artist ? (
           <p className="callout">

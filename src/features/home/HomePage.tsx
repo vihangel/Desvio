@@ -47,6 +47,9 @@ export default function HomePage({
         <div>
           <small>EM EXPOSIÇÃO</small>
           <h2>{snapshot.exhibition.title}</h2>
+          {snapshot.exhibition.subtitle && (
+            <p className="feature-subtitle">{snapshot.exhibition.subtitle}</p>
+          )}
           <p>
             Esta mostra de pesquisa reúne projetos documentados, painéis
             editoriais e imagens de catálogo para experimentar a montagem.
@@ -83,9 +86,8 @@ export default function HomePage({
         ))}
       </div>
       <p className="curatorial-warning">
-        Prévia curatorial independente. As pessoas artistas ainda não estão
-        vinculadas à plataforma. A reprodução das obras dependerá de
-        autorização.
+        {snapshot.exhibition.notice ||
+          "Prévia curatorial independente. As pessoas artistas ainda não estão vinculadas à plataforma. A reprodução das obras dependerá de autorização."}
       </p>
     </main>
   );

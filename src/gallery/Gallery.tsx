@@ -29,6 +29,7 @@ export default function Gallery(props: {
   works: Artwork[];
   rooms: ExhibitionRoom[];
   jumpTo: GalleryNavigation;
+  brightRooms?: boolean;
 }) {
   return (
     <Canvas

@@ -1,27 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { focusPageHeading } from "../../shared/pageFocus";
-export type AdminSection = "works" | "artists" | "rooms" | "preview";
+export type AdminSection =
+  "start" | "works" | "artists" | "rooms" | "preview" | "profile";
 // `id` is "nova" for a new item, an id to edit, or undefined for the list.
+// `view` opens a part of the item, such as the room's 3D editor ("montar").
 interface AdminRoute {
   section: AdminSection;
   id?: string;
+  view?: string;
   focus?: string;
 }
 const segments: Record<string, AdminSection> = {
+  inicio: "start",
   obras: "works",
   artistas: "artists",
   salas: "rooms",
   previa: "preview",
+  perfil: "profile",
 };
-export const adminPath = (section: AdminSection, id?: string) => {
+export const adminPath = (
+  section: AdminSection,
+  id?: string,
+  view?: string,
+) => {
   const name = Object.keys(segments).find((k) => segments[k] === section)!;
-  return `/admin/${name}${id ? `/${id}` : ""}`;
+  return `/admin/${name}${id ? `/${id}` : ""}${id && view ? `/${view}` : ""}`;
 };
 export function parseAdminPath(pathname: string, search = ""): AdminRoute {
-  const [, , name, id] = pathname.replace(/\/$/, "").split("/");
-  const section = segments[name ?? ""] ?? "works";
+  const [, , name, id, view] = pathname.replace(/\/$/, "").split("/");
+  // "/admin" opens the start page; unknown sections fall back to it too.
+  const section = segments[name ?? ""] ?? "start";
   const focus = new URLSearchParams(search).get("obra") ?? undefined;
-  return { section, id: section === "preview" ? undefined : id, focus };
+  const single =
+    section === "preview" || section === "start" || section === "profile";
+  return {
+    section,
+    id: single ? undefined : id,
+    view: single ? undefined : view,
+    focus,
+  };
 }
 // Sub-navigation inside /admin. Leaving a form with unsaved changes asks
 // first, including the browser back button.

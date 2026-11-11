@@ -20,7 +20,7 @@ export default function VisitPage({
   initialGuided: boolean;
   initialWorkId?: string;
 }) {
-  const { sound } = usePreferences();
+  const { sound, brightRooms } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
   const videoFocus = useCallback(
     (art: Artwork, focused: boolean) =>
@@ -44,6 +44,13 @@ export default function VisitPage({
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
   const jump = (order: number) =>
     setJumpTo((j) => ({ room: order, version: j.version + 1 }));
+  // Walks the camera to a work, without opening it.
+  const goTo = (work: Artwork) =>
+    setJumpTo((j) => ({
+      room: work.room,
+      version: j.version + 1,
+      focus: work.placement,
+    }));
   return (
     <main className="viewer" aria-labelledby="visit-title">
       <h1 id="visit-title" className="sr-only">
@@ -61,6 +68,7 @@ export default function VisitPage({
             onRoom={setRoom}
             onVideoFocus={videoFocus}
             enabled={!disabled}
+            brightRooms={brightRooms}
           />
         </Suspense>
       </div>
@@ -149,6 +157,16 @@ export default function VisitPage({
                       {[w.author, w.kind].filter(Boolean).join(" · ")}
                     </small>
                   </button>
+                  <button
+                    className="go-to-work"
+                    aria-label={`Ir até ${w.title}`}
+                    onClick={() => {
+                      goTo(w);
+                      setListOpen(false);
+                    }}
+                  >
+                    Ir até
+                  </button>
                 </li>
               ))}
               {!roomWorks.length && <li>Esta sala ainda não tem obras.</li>}
@@ -173,8 +191,9 @@ export default function VisitPage({
         +
       </span>
       <p className="help">
-        <Info size={15} aria-hidden="true" /> WASD ou setas para andar · Arraste
-        para olhar · Clique nas obras ou use “Obras desta sala”
+        <Info size={15} aria-hidden="true" /> ↑ ↓ ou W S para andar · ← → para
+        virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
+        “Obras desta sala”
       </p>
       {guided &&
         (current ? (

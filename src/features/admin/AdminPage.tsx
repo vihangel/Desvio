@@ -12,7 +12,13 @@ import GatePage from "../../shared/GatePage";
 import AdminBanner from "./AdminBanner";
 import { ArtistScreen, ArtistsListScreen } from "./screens/ArtistScreens";
 import { PreviewScreen } from "./screens/PreviewScreen";
-import { RoomScreen, RoomsListScreen } from "./screens/RoomScreens";
+import { ProfileScreen } from "./screens/ProfileScreen";
+import { StartScreen } from "./screens/StartScreen";
+import {
+  RoomScreen,
+  RoomStageScreen,
+  RoomsListScreen,
+} from "./screens/RoomScreens";
 import type { AdminContext } from "./screens/types";
 import { WorkScreen, WorksListScreen } from "./screens/WorkScreen";
 import { ConfirmProvider, NotFound, Toast, useConfirm } from "./ui";
@@ -138,22 +144,30 @@ function AdminShell({
     remote,
     editor,
     setDirty,
-    open: (section, id) => void go(adminPath(section, id)),
+    open: (section, id, view) => void go(adminPath(section, id, view)),
     toList: (section) => void go(adminPath(section), { force: true }),
     replaceWithSaved: (section, id) =>
       go(adminPath(section, id), { replace: true, force: true }),
   };
-  const { section, id } = route;
+  const { section, id, view } = route;
+  const staging = section === "rooms" && !!id && view === "montar";
   const tabs: [AdminSection, string][] = [
+    ["start", "Início"],
     ["works", "Obras"],
-    ...(curator ? ([["artists", "Artistas"]] as [AdminSection, string][]) : []),
+    ...(curator
+      ? ([["artists", "Artistas"]] as [AdminSection, string][])
+      : ([["profile", "Seu perfil"]] as [AdminSection, string][])),
     ["rooms", curator ? "Salas e exposição" : "Suas salas"],
     ["preview", "Prévia 3D"],
   ];
   const preview = section === "preview";
-  const inForm = !!id && !preview;
+  const inForm = (!!id || section === "profile") && !preview;
   const content =
-    section === "works" ? (
+    section === "start" ? (
+      <StartScreen admin={admin} />
+    ) : section === "profile" ? (
+      <ProfileScreen admin={admin} />
+    ) : section === "works" ? (
       id ? (
         <WorkScreen
           admin={admin}
@@ -170,7 +184,9 @@ function AdminShell({
         <ArtistsListScreen admin={admin} accounts={accounts} />
       )
     ) : section === "rooms" ? (
-      id ? (
+      id && staging ? (
+        <RoomStageScreen admin={admin} id={id} onPreview={(path) => go(path)} />
+      ) : id ? (
         <RoomScreen admin={admin} id={id} />
       ) : (
         <RoomsListScreen
@@ -191,9 +207,11 @@ function AdminShell({
       className={
         preview
           ? "admin-shell admin-shell-preview"
-          : inForm
-            ? "admin-shell admin-shell-form"
-            : "admin-shell"
+          : staging
+            ? "admin-shell admin-shell-form admin-shell-stage"
+            : inForm
+              ? "admin-shell admin-shell-form"
+              : "admin-shell"
       }
     >
       <AdminBanner
@@ -202,7 +220,7 @@ function AdminShell({
         remote={remote}
         accountEmail={accountEmail}
         onDemoAccess={(artistId) =>
-          void go(adminPath("works")).then((ok) => {
+          void go(adminPath("start")).then((ok) => {
             if (ok)
               setDemoAccess(artistId ? { kind: "artist", artistId } : CURATOR);
           })
