@@ -4,6 +4,7 @@ import {
   artworks as legacyWorks,
   rooms as legacyRooms,
   exhibition as legacyExhibition,
+  ORIGINAL_ORDER,
   type Artwork as LegacyArtwork,
 } from "./legacySeed";
 import type {
@@ -26,10 +27,8 @@ export function fromLegacy(works: LegacyArtwork[]): CollectionSnapshot {
   const records: CollectionSnapshot["records"] = [];
   const media: CollectionSnapshot["media"] = [];
   const placements: CollectionSnapshot["placements"] = [];
-  works.forEach((w, i) => {
-    const originalIndex = legacyWorks.findIndex(
-      (original) => original.id === w.id,
-    );
+  works.forEach((w) => {
+    const originalIndex = ORIGINAL_ORDER.indexOf(w.id);
     const id =
       originalIndex >= 0 ? seedId(100 + originalIndex) : crypto.randomUUID();
     const room = rooms[w.room];
@@ -70,7 +69,8 @@ export function fromLegacy(works: LegacyArtwork[]): CollectionSnapshot {
       rights: w.rights || "demo",
     });
     placements.push({
-      id: seedId(300 + i),
+      id:
+        originalIndex >= 0 ? seedId(300 + originalIndex) : crypto.randomUUID(),
       recordId: id,
       mediaId,
       roomId: room.id,

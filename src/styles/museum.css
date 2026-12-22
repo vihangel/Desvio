@@ -61,16 +61,20 @@
 }
 .tour {
   position: absolute;
-  top: 205px;
-  right: 25px;
-  width: 280px;
-  padding: 22px;
+  bottom: 88px;
+  left: 25px;
+  width: 300px;
+  padding: 18px 20px;
   background: #f7f4eeec;
   border-radius: 8px;
 }
 .tour h3 {
   font-family: Georgia, serif;
-  font-size: 25px;
+  font-size: 21px;
+  margin: 8px 0;
+}
+.tour p {
+  margin: 0 0 12px;
 }
 .tour .actions button {
   padding: 8px;

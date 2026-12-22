@@ -89,7 +89,7 @@ it("saves session GLB and YouTube edits into the draft shown by the admin previe
   video.media.src = "https://www.youtube.com/watch?v=M7lc1UVf-VE";
   video.record.status = "draft";
   state = await repo.saveRecord(video, state.revision);
-  const model = selectRecordDraft(state.draft, state.draft.records[6].id);
+  const model = selectRecordDraft(state.draft, state.draft.records[3].id);
   model.media.src = "blob:test-session-model";
   model.media.modelFormat = "glb";
   model.record.status = "draft";

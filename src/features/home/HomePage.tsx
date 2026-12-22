@@ -22,8 +22,7 @@ export default function HomePage({
       </h1>
       <p>
         Conheça produções trans de Mato Grosso, entre artes visuais, moda e
-        audiovisual. Um acervo em construção que começa com Linscker Marim e O
-        Sol Ferreira.
+        audiovisual. Um acervo em construção que começa com Linscker Marim.
       </p>
       <div className="actions">
         <button
@@ -65,7 +64,10 @@ export default function HomePage({
             src="/art/desvio-fios.svg"
             alt="Painel editorial fios e tramas"
           />
-          <img src="/art/desvio-homem.svg" alt="Painel editorial homem-mato" />
+          <img
+            src="/art/desvio-emaranhados.svg"
+            alt="Painel editorial emaranhados psíquicos"
+          />
           <img
             src="/art/desvio-transformacao.svg"
             alt="Painel editorial videoarte"

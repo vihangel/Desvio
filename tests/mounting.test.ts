@@ -30,7 +30,7 @@ it("swaps occupied positions atomically without replacing either work", () => {
   expect(b.slotId).toBe(first.slotId);
   expect(a.recordId).toBe(first.recordId);
   expect(() =>
-    swapMountings(snapshot, a.recordId, snapshot.placements[6].recordId),
+    swapMountings(snapshot, a.recordId, snapshot.placements[3].recordId),
   ).toThrow("mesmo tipo");
 });
 it("rejects incompatible presentation and shrinking occupied rooms", async () => {

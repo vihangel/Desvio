@@ -1,14 +1,16 @@
-import { useState } from "react";
-import type { GalleryNavigation } from "./types";
+import { useMemo, useRef, useState } from "react";
+import type { GalleryNavigation, GuideState } from "./types";
 import type { Artwork, ExhibitionRoom } from "../domain/entities";
 import { roomAmbience } from "../domain/lighting";
 import { ROOM_DEPTH } from "../domain/constants";
 import Corridor from "./Corridor";
+import Guide from "./Guide";
 import Player from "./Player";
 import RoomLights from "./RoomLights";
 import RoomShell from "./RoomShell";
 import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
+import { isObject } from "./walkPath";
 export default function Scene({
   onSelect,
   onVideoFocus,
@@ -18,6 +20,8 @@ export default function Scene({
   jumpTo,
   rooms,
   brightRooms = false,
+  guided = false,
+  onArrive,
 }: {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
@@ -27,8 +31,22 @@ export default function Scene({
   rooms: ExhibitionRoom[];
   jumpTo: GalleryNavigation;
   brightRooms?: boolean;
+  guided?: boolean;
+  onArrive?: () => void;
 }) {
   const [current, setCurrent] = useState(jumpTo.room);
+  const guide = useRef<GuideState>({ x: 0, z: 0, walking: false });
+  // Pedestals the guided walk goes around.
+  const obstacles = useMemo(
+    () =>
+      works
+        .filter((w) => isObject(w.placement))
+        .map(({ placement: { position } }) => ({
+          x: position[0],
+          z: position[2],
+        })),
+    [works],
+  );
   const here = rooms.find((r) => r.order === current) ?? rooms[0];
   return (
     <>
@@ -45,7 +63,19 @@ export default function Scene({
           onRoom(room);
         }}
         jumpTo={jumpTo}
+        guided={guided}
+        obstacles={obstacles}
+        guide={guide}
+        onArrive={() => onArrive?.()}
       />
+      {guided && (
+        <Guide
+          state={guide}
+          jumpTo={jumpTo}
+          obstacles={obstacles}
+          enabled={enabled}
+        />
+      )}
       {rooms.map((room) => {
         // Only the room in view and its neighbours keep their lights on;
         // only the room in view casts shadows.

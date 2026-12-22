@@ -91,7 +91,7 @@ describe("collection repository", () => {
     const repo = new LocalCollectionRepository(storage);
     await expect(repo.load()).rejects.toThrow("inválido");
     expect(storage.getItem(COLLECTION_KEY)).toBe("{invalid");
-    expect((await repo.resetDemo(0)).draft.records).toHaveLength(7);
+    expect((await repo.resetDemo(0)).draft.records).toHaveLength(4);
   });
   it("does not report quota failures as successful saves", async () => {
     const storage = new MemoryStorage(),
@@ -103,7 +103,7 @@ describe("collection repository", () => {
     await expect(
       repo.deleteRecord(state.draft.records[0].id, state.revision),
     ).rejects.toThrow("salvar");
-    expect((await repo.load()).draft.records).toHaveLength(7);
+    expect((await repo.load()).draft.records).toHaveLength(4);
   });
   it("deletes a work with its media and placement, also from the site", async () => {
     const repo = new LocalCollectionRepository(new MemoryStorage());
@@ -133,14 +133,14 @@ describe("collection repository", () => {
     );
     const state = await new LocalCollectionRepository(storage).load();
     expect(state.draft.records[0].title).toBe("Local");
-    expect(state.published.records).toHaveLength(7);
+    expect(state.published.records).toHaveLength(4);
     expect(storage.getItem("desvio:works:v2")).not.toBeNull();
   });
   it("keeps a session model in memory and strips the URL from storage", async () => {
     const storage = new MemoryStorage(),
       repo = new LocalCollectionRepository(storage);
     let state = await repo.load();
-    const model = selectRecordDraft(state.draft, state.draft.records[6].id);
+    const model = selectRecordDraft(state.draft, state.draft.records[3].id);
     model.media.src = "blob:session";
     await expect(repo.saveRecord(model, state.revision)).rejects.toThrow(
       "persistente",
@@ -157,8 +157,8 @@ describe("domain and navigation", () => {
   it("uses artist IDs and keeps the collective credit", () => {
     const state = createSeed();
     const works = selectArtworks(state.draft);
-    expect(works[4].artistIds).toEqual([state.draft.artists[0].id]);
-    expect(works[4].author).toContain("coletivo");
+    expect(works[2].artistIds).toEqual([state.draft.artists[0].id]);
+    expect(works[2].author).toContain("coletivo");
     expect(
       new Set(works.map((w) => `${w.roomId}:${w.placement.slotId}`)).size,
     ).toBe(works.length);
@@ -241,14 +241,14 @@ describe("publication invariants", () => {
     const initial = await a.load();
     await b.load();
     await a.deleteRecord(initial.draft.records[0].id, initial.revision);
-    expect((await b.load()).draft.records).toHaveLength(6);
+    expect((await b.load()).draft.records).toHaveLength(3);
   });
   it("archives the public exhibition without deleting its data", async () => {
     const repo = new LocalCollectionRepository(new MemoryStorage());
     let state = await repo.load();
     state = await repo.archive(state.revision);
     expect(state.published.exhibition.status).toBe("archived");
-    expect(state.published.records).toHaveLength(7);
+    expect(state.published.records).toHaveLength(4);
   });
 });
 

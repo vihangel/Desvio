@@ -50,6 +50,17 @@ export const rooms = [
     subtitle: "Videoartes, pesquisa e documentação",
   },
 ];
+// Position of each original work in the first catalogue. Their UUIDs come from
+// it and are shared with the database, so removed works keep their number.
+export const ORIGINAL_ORDER = [
+  "fios",
+  "emaranhados",
+  "manga",
+  "homem",
+  "transformacao",
+  "cara",
+  "estudo",
+];
 export const artworks: Artwork[] = [
   {
     id: "fios",
@@ -80,36 +91,6 @@ export const artworks: Artwork[] = [
     rights: "reference",
   },
   {
-    id: "manga",
-    title: "Manga Coração de Boi",
-    author: "O Sol Ferreira",
-    year: 2021,
-    room: 1,
-    type: "image",
-    image: "/art/desvio-manga.svg",
-    description:
-      "Exposição realizada em Cuiabá, na Casa das Pretas, associando referências regionais e experiências trans.",
-    source:
-      "https://cenariomt.com.br/cenario-politico/gov-mt/exposicao-manga-coracao-de-boi-transversaliza-aspectos-mato-grossenses-e-a-existencia-de-pessoas-trans/",
-    kind: "Exposição",
-    rights: "reference",
-  },
-  {
-    id: "homem",
-    title: "Homem-fruta, Homem-mato",
-    author: "O Sol Ferreira",
-    year: 2025,
-    room: 1,
-    type: "image",
-    image: "/art/desvio-homem.svg",
-    description:
-      "Exposição autobiográfica apresentada no MUSEAR/UFMT em 2025, relacionando trajetória, território e identidade.",
-    source:
-      "https://www.hnt.com.br/cuiabanalia/exposicao-homem-fruta-homem-mato-destaca-trajetoria-de-o-sol-ferreira-na-ufmt/510752",
-    kind: "Exposição",
-    rights: "reference",
-  },
-  {
     id: "transformacao",
     title: "Trans•forma•ação",
     author: "Linscker Marim e coletivo",
@@ -121,21 +102,6 @@ export const artworks: Artwork[] = [
       "Videoarte coletiva com mais três artistas de Rondonópolis, selecionada para o 26º Salão Jovem Arte de Cuiabá. Ano de criação a confirmar.",
     source: "https://panorama.labfront.com.br/os-artistas/",
     kind: "Videoarte coletiva",
-    rights: "reference",
-  },
-  {
-    id: "cara",
-    title: "De Cara com Sol",
-    author: "O Sol Ferreira",
-    year: 2025,
-    room: 2,
-    type: "image",
-    image: "/art/desvio-cara.svg",
-    description:
-      "Websérie documental em cinco episódios idealizada e apresentada por O Sol Ferreira, lançada em fevereiro de 2025.",
-    source:
-      "https://leiagora.com.br/gravada-na-galeria-do-padua-webserie-sobre-universo-trans-e-exibida-em-cuiaba/",
-    kind: "Websérie",
     rights: "reference",
   },
   {

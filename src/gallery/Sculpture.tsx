@@ -1,4 +1,5 @@
 import { presentationFor } from "../domain/slots";
+import { prefersReducedMotion } from "../shared/motion";
 import { useMemo, useRef } from "react";
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -14,10 +15,7 @@ export default function Sculpture({
 }) {
   const sculpture = useRef<THREE.Mesh>(null);
   // Honour the system's "reduce motion" setting.
-  const still = useMemo(
-    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-    [],
-  );
+  const still = useMemo(prefersReducedMotion, []);
   useFrame((_, d) => {
     if (sculpture.current && !still) sculpture.current.rotation.y += d * 0.15;
   });

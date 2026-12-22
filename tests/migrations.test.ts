@@ -61,7 +61,7 @@ it("persists edits, detects conflicts and publishes works marked as published", 
     state: { draft: { records: unknown[] }; published: { records: unknown[] } };
   }>("select public.desvio_load_collection() state");
   expect(result.rows[0].state.draft.records).toHaveLength(0);
-  expect(result.rows[0].state.published.records).toHaveLength(7);
+  expect(result.rows[0].state.published.records).toHaveLength(4);
 });
 it("hides drafts from visitors and prevents direct table writes", async () => {
   await role("authenticated", editorId);
@@ -74,7 +74,7 @@ it("hides drafts from visitors and prevents direct table writes", async () => {
         "select count(*)::int n from public.desvio_records",
       )
     ).rows[0].n,
-  ).toBe(6);
+  ).toBe(3);
   await expect(db.exec("delete from public.desvio_records")).rejects.toThrow();
 });
 it("takes the exhibition off air and refuses incomplete live works", async () => {

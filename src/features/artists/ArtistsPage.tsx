@@ -27,7 +27,9 @@ export default function ArtistsPage({
             <small>{a.location}</small>
             <h2>{a.name}</h2>
             <p>{a.bio}</p>
-            <h3>Registros no Desvio</h3>
+            {works.some((w) => w.artistIds.includes(a.id)) && (
+              <h3>Registros no Desvio</h3>
+            )}
             {works
               .filter((w) => w.artistIds.includes(a.id))
               .map((w) => (

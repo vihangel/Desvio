@@ -61,6 +61,8 @@ O admin (`features/admin`) é dividido assim:
 
 As luzes e as cores ficam na sala (`ExhibitionRoom.lights` e `ambience`), em metros a partir do centro da sala; sem elas, a sala usa a luz original (`domain/lighting.ts`). As posições das obras continuam nas coordenadas do corredor. A cena (`gallery/`) foi dividida em `RoomShell` (piso, paredes e teto), `RoomLights`, `RoomWorks`, `Corridor` e `SceneLighting`, a luz geral que acompanha a sala visitada. Só a sala em vista e as vizinhas ficam com as luzes acesas, e só a sala em vista faz sombra.
 
+Na visita guiada, `domain/tour.ts` ordena as paradas pelo percurso (sala, profundidade e parede). `gallery/walkPath.ts` calcula onde parar e o caminho pelas portas e em volta dos pedestais; `Walk` avança por tempo, não por quadro; `Guide` é o boneco que vai na frente e `Player` leva a câmera atrás dele.
+
 `FormPage` é um `<form>` de verdade: Enter salva, e por isso todo outro botão dentro dele precisa de `type="button"` (`tests/forms.test.tsx` confere).
 
 `AuthService` e `MediaService` são portas do domínio; os componentes não importam Supabase nem adaptadores. O efeito da montagem demonstrativa foi retirado do App. Respostas de carregamentos antigos são descartadas após mudança de acesso.

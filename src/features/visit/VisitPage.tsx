@@ -1,9 +1,12 @@
 import type { GalleryNavigation } from "../../gallery/types";
-import { lazy, Suspense, useState, useCallback } from "react";
+import { lazy, Suspense, useState, useCallback, useMemo } from "react";
 import { Compass, Info, List, Volume2, VolumeX } from "lucide-react";
 import type { Artwork, ExhibitionRoom } from "../../domain/entities";
+import { tourStops } from "../../domain/tour";
+import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
 import MobileJoystick from "./MobileJoystick";
+import TourPanel from "./TourPanel";
 const Gallery = lazy(() => import("../../gallery/Gallery"));
 export default function VisitPage({
   works,
@@ -31,26 +34,51 @@ export default function VisitPage({
   );
   const [room, setRoom] = useState(0);
   const [listOpen, setListOpen] = useState(false);
+  const tour = useMemo(() => tourStops(works), [works]);
   const [jumpTo, setJumpTo] = useState<GalleryNavigation>(() => {
+    const first = initialGuided ? tour[0] : undefined;
+    if (first)
+      return {
+        room: first.room,
+        version: 0,
+        focus: first.placement,
+        walk: !prefersReducedMotion(),
+      };
     const work = works.find((w) => w.id === initialWorkId);
     return { room: work?.room ?? 0, version: 0, focus: work?.placement };
   });
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
-  const tour = works.filter((w) => w.rights !== "demo");
+  // On the way to the current stop of the guided visit.
+  const [walking, setWalking] = useState(!!jumpTo.walk);
   const index = tour.length ? stop % tour.length : 0;
   const current = tour[index];
   const activeRoom = rooms.find((r) => r.order === room) ?? rooms[0];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
-  const jump = (order: number) =>
+  const jump = (order: number) => {
+    setWalking(false);
     setJumpTo((j) => ({ room: order, version: j.version + 1 }));
-  // Walks the camera to a work, without opening it.
-  const goTo = (work: Artwork) =>
+  };
+  // Takes the visitor to a work, without opening it: at once, or on foot.
+  const goTo = (work: Artwork, walk = false) => {
+    setWalking(walk);
     setJumpTo((j) => ({
       room: work.room,
       version: j.version + 1,
       focus: work.placement,
+      walk,
     }));
+  };
+  const goToStop = (next: number) => {
+    setStop(next);
+    goTo(tour[next], !prefersReducedMotion());
+  };
+  const arrive = useCallback(() => setWalking(false), []);
+  const toggleGuided = () => {
+    setGuided(!guided);
+    if (guided) setWalking(false);
+    else if (current) goToStop(index);
+  };
   return (
     <main className="viewer" aria-labelledby="visit-title">
       <h1 id="visit-title" className="sr-only">
@@ -69,6 +97,8 @@ export default function VisitPage({
             onVideoFocus={videoFocus}
             enabled={!disabled}
             brightRooms={brightRooms}
+            guided={guided}
+            onArrive={arrive}
           />
         </Suspense>
       </div>
@@ -176,10 +206,7 @@ export default function VisitPage({
         <button
           className="guide-toggle"
           aria-pressed={guided}
-          onClick={() => {
-            setGuided(!guided);
-            if (!guided && current) jump(current.room);
-          }}
+          onClick={toggleGuided}
         >
           <Compass size={17} aria-hidden="true" />
           <span className="tool-label">
@@ -195,32 +222,17 @@ export default function VisitPage({
         virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
         “Obras desta sala”
       </p>
-      {guided &&
-        (current ? (
-          <aside className="tour" aria-label="Visita guiada">
-            <small>
-              VISITA GUIADA · {index + 1}/{tour.length}
-            </small>
-            <h3>{current.title}</h3>
-            <p>{current.author}</p>
-            <div className="actions">
-              <button onClick={() => onSelect(current)}>Ver registro</button>
-              <button
-                onClick={() => {
-                  const next = (index + 1) % tour.length;
-                  setStop(next);
-                  jump(tour[next].room);
-                }}
-              >
-                Próxima →
-              </button>
-            </div>
-          </aside>
-        ) : (
-          <aside className="tour" aria-label="Visita guiada">
-            <p>Nenhum registro disponível para a visita guiada.</p>
-          </aside>
-        ))}
+      {guided && (
+        <TourPanel
+          current={current}
+          index={index}
+          total={tour.length}
+          walking={walking}
+          onOpen={onSelect}
+          onSkip={() => goTo(current)}
+          onNext={() => goToStop((index + 1) % tour.length)}
+        />
+      )}
     </main>
   );
 }

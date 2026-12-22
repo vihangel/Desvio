@@ -52,8 +52,7 @@ export default function AboutPage({
       </section>
       <div className="about-strip" aria-hidden="true">
         <img src="/art/desvio-fios.svg" alt="" />
-        <img src="/art/desvio-manga.svg" alt="" />
-        <img src="/art/desvio-homem.svg" alt="" />
+        <img src="/art/desvio-emaranhados.svg" alt="" />
         <img src="/art/desvio-transformacao.svg" alt="" />
       </div>
 

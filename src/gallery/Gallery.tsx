@@ -30,6 +30,9 @@ export default function Gallery(props: {
   rooms: ExhibitionRoom[];
   jumpTo: GalleryNavigation;
   brightRooms?: boolean;
+  guided?: boolean;
+  // The guided walk reached the work.
+  onArrive?: () => void;
 }) {
   return (
     <Canvas

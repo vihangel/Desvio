@@ -1,14 +1,26 @@
-import type { GalleryNavigation } from "./types";
+import type { GalleryNavigation, GuideState } from "./types";
 import { useRef, useEffect } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mobileInput } from "./mobileControls";
+import Walk, { eachStep, facingError, turnTowards } from "./Walk";
+import { planPath, viewingSpot, type FloorPoint } from "./walkPath";
+const EYE_HEIGHT = 1.7;
+const STEP = 0.7; // metres covered by each step of the guided walk
 export default function Player({
   enabled,
   onRoom,
   jumpTo,
   roomCount,
+  guided,
+  obstacles,
+  guide,
+  onArrive,
 }: {
+  guide: React.RefObject<GuideState>;
+  guided: boolean;
+  obstacles: FloorPoint[];
+  onArrive: () => void;
   roomCount: number;
   enabled: boolean;
   onRoom: (room: number) => void;
@@ -23,10 +35,17 @@ export default function Player({
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const activePointer = useRef<number | null>(null);
+  // The guided walk in progress; the visitor's own controls wait for it.
+  const walk = useRef<{
+    path: Walk;
+    lookAt: [number, number, number];
+  } | null>(null);
+  const obstaclesRef = useRef(obstacles);
+  obstaclesRef.current = obstacles;
   let previousX = 0,
     previousY = 0;
   useEffect(() => {
-    camera.position.set(0, 1.7, 3.3);
+    camera.position.set(0, EYE_HEIGHT, 3.3);
     camera.rotation.order = "YXZ";
     const kd = (e: KeyboardEvent) => {
       if (!enabledRef.current) return;
@@ -52,7 +71,7 @@ export default function Player({
       keys.current[e.code] = false;
     };
     const down = (e: PointerEvent) => {
-      if (!enabledRef.current) return;
+      if (!enabledRef.current || walk.current) return;
       if (e.pointerType === "touch" && e.clientX < window.innerWidth * 0.42)
         return;
       if (e.target === gl.domElement) {
@@ -70,7 +89,7 @@ export default function Player({
       }
     };
     const move = (e: PointerEvent) => {
-      if (!enabledRef.current) return;
+      if (!enabledRef.current || walk.current) return;
       if (!look.current || e.pointerId !== activePointer.current) return;
       const dx = e.clientX - previousX,
         dy = e.clientY - previousY;
@@ -108,30 +127,75 @@ export default function Player({
     };
   }, [camera, gl]);
   useEffect(() => {
-    if (jumpTo.focus) {
-      const placement = jumpTo.focus;
-      // A 3D object's rotation is its own orientation, not a viewing
-      // direction: look at it from the room entrance side. Wall works face
-      // the direction of their wall (yaw only).
-      const object = placement.slotId.startsWith("pedestal");
-      const normal = new THREE.Vector3(0, 0, 1).applyEuler(
-        new THREE.Euler(0, object ? 0 : placement.rotation[1], 0),
-      );
-      camera.position
-        .fromArray(placement.position)
-        .addScaledVector(normal, object ? 3.6 : 3);
-      camera.position.y = 1.7;
-      camera.lookAt(
-        new THREE.Vector3(
-          placement.position[0],
-          object ? 1.4 : placement.position[1],
-          placement.position[2],
+    walk.current = null;
+    if (!jumpTo.focus) {
+      camera.position.set(0, EYE_HEIGHT, 3.3 - 12 * jumpTo.room);
+      return;
+    }
+    const spot = viewingSpot(jumpTo.focus, obstaclesRef.current);
+    if (jumpTo.walk) {
+      look.current = false;
+      walk.current = {
+        path: new Walk(
+          planPath(
+            { x: camera.position.x, z: camera.position.z },
+            spot,
+            obstaclesRef.current,
+          ),
         ),
-      );
-      yaw.current = camera.rotation.y;
-      pitch.current = camera.rotation.x;
-    } else camera.position.set(0, 1.7, 3.3 - 12 * jumpTo.room);
-  }, [camera, jumpTo.room, jumpTo.version, jumpTo.focus]);
+        lookAt: spot.lookAt,
+      };
+      return;
+    }
+    camera.position.set(spot.x, EYE_HEIGHT, spot.z);
+    camera.lookAt(new THREE.Vector3(...spot.lookAt));
+    yaw.current = camera.rotation.y;
+    pitch.current = camera.rotation.x;
+  }, [camera, jumpTo.room, jumpTo.version, jumpTo.focus, jumpTo.walk]);
+  // Leaving the guided visit halfway hands the controls back on the spot.
+  useEffect(() => {
+    if (!guided) walk.current = null;
+  }, [guided]);
+  // One frame of the guided walk: behind the guide and watching them, then
+  // turning to the work on arrival.
+  const stepWalk = (
+    { path, lookAt }: NonNullable<typeof walk.current>,
+    delta: number,
+  ) => {
+    const { x, z } = camera.position;
+    const leader = guide.current;
+    const following = leader.walking && path.remaining > 0.8;
+    const [tx, ty, tz] = following ? [leader.x, 1.25, leader.z] : lookAt;
+    const heading = Math.atan2(x - tx, z - tz);
+    const tilt = Math.atan2(
+      ty - EYE_HEIGHT,
+      Math.max(1.5, Math.hypot(tx - x, tz - z)),
+    );
+    yaw.current = turnTowards(yaw.current, heading, delta);
+    pitch.current = turnTowards(pitch.current, tilt, delta);
+    // Lets the guide get ahead before following.
+    const gap = Math.hypot(leader.x - x, leader.z - z);
+    path.advance(
+      delta,
+      following ? THREE.MathUtils.clamp((gap - 2.4) / 1.2, 0.12, 1) : 1,
+    );
+    const here = path.pointAhead();
+    camera.position.set(
+      here.x,
+      EYE_HEIGHT +
+        Math.sin((path.travelled * 2 * Math.PI) / STEP) * 0.022 * path.effort,
+      here.z,
+    );
+    camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+    if (
+      path.arrived &&
+      !following &&
+      facingError(yaw.current, heading) < 0.02
+    ) {
+      walk.current = null;
+      onArrive();
+    }
+  };
   useFrame((_, delta) => {
     if (!enabled) {
       keys.current = {};
@@ -140,8 +204,12 @@ export default function Player({
       mobileInput.strafe = 0;
       return;
     }
-    camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
-    if (enabled) {
+    if (walk.current) {
+      eachStep(delta, (part) => {
+        if (walk.current) stepWalk(walk.current, part);
+      });
+    } else {
+      camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
       const f = new THREE.Vector3();
       camera.getWorldDirection(f);
       f.y = 0;
@@ -177,8 +245,8 @@ export default function Player({
         }
         camera.position.copy(p);
       }
+      camera.position.y = EYE_HEIGHT;
     }
-    camera.position.y = 1.7;
     const room = THREE.MathUtils.clamp(
       Math.floor((6 - camera.position.z) / 12),
       0,
