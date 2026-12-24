@@ -1,0 +1,212 @@
+/* "Embasamento": a long article under "Sobre", sharing its type and colours. */
+.foundations [id] {
+  scroll-margin-top: 24px;
+}
+.foundations-back,
+.foundations-next a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.foundations-hero {
+  max-width: 820px;
+  margin: 24px 0 56px;
+}
+.foundations-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 16px 0 20px;
+}
+.foundations-hero h1 em {
+  color: var(--color-accent);
+}
+.foundations-hero p {
+  font-size: 20px;
+  margin: 0;
+}
+.foundations-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  padding-top: 40px;
+  border-top: 2px solid var(--color-ink);
+}
+
+/* Contents list: stays beside the text on wide screens */
+.foundations-toc {
+  display: block;
+  font-size: 15px;
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+}
+.foundations-toc h2 {
+  font:
+    700 12px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0 0 8px;
+}
+.foundations-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.foundations-toc a {
+  display: block;
+  padding: 8px 0;
+  line-height: 1.4;
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 1px solid #dedbd2;
+}
+.foundations-toc a:hover {
+  color: var(--color-accent-text);
+}
+
+/* Text */
+.foundations-text {
+  max-width: 700px;
+  font-size: 17px;
+}
+.foundations-text > section {
+  padding-bottom: 56px;
+}
+.foundations-text h2 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.15;
+  margin: 0 0 20px;
+}
+.foundations-text h2 span {
+  display: block;
+  font:
+    700 13px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: var(--color-accent-text);
+  margin-bottom: 10px;
+}
+.foundations-text p,
+.foundations-text li {
+  color: var(--color-text);
+  line-height: 1.7;
+}
+.foundations-text ul {
+  padding-left: 20px;
+}
+.foundations-text li + li {
+  margin-top: 8px;
+}
+.foundations-text .cite {
+  color: var(--color-accent-text);
+  text-underline-offset: 3px;
+}
+.foundations-choice {
+  margin-top: 28px;
+  padding: 22px 24px;
+  background: #e9e6df;
+  border-radius: 12px;
+}
+.foundations-choice h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+  color: var(--color-text);
+}
+.foundations-choice > :last-child {
+  margin-bottom: 0;
+}
+.foundations-heuristics {
+  margin: 28px 0 0;
+  border-top: 1px solid #dedbd2;
+}
+.foundations-heuristics div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid #dedbd2;
+  line-height: 1.6;
+}
+.foundations-heuristics dt {
+  font-weight: 600;
+}
+.foundations-heuristics dd {
+  margin: 0;
+}
+.foundations-text .foundations-references {
+  list-style: none;
+  padding: 0;
+  font-size: 15px;
+}
+.foundations-references li {
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.foundations-references li:target {
+  background: #e9e6df;
+}
+.foundations-references a {
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+.foundations-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding-top: 24px;
+  border-top: 1px solid #dedbd2;
+}
+
+/* Call to the article inside "Sobre" */
+.about-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .foundations-layout {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 28px;
+  }
+  .foundations-toc {
+    position: static;
+    max-height: none;
+  }
+  .foundations-toc a {
+    padding: 11px 0;
+  }
+}
+@media (max-width: 600px) {
+  .foundations-hero {
+    margin: 12px 0 36px;
+  }
+  .foundations-hero p {
+    font-size: 18px;
+  }
+  .foundations-heuristics div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .foundations-choice {
+    padding: 18px;
+  }
+}

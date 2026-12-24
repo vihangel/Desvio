@@ -1,7 +1,8 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Accessibility } from "lucide-react";
-import { routes, type Page } from "../app/routes";
+import type { Page } from "../app/routes";
 import AccessibilityPanel from "./AccessibilityPanel";
+import AppLink from "./AppLink";
 const items: [Page, string][] = [
   ["home", "Início"],
   ["visit", "Museu 3D"],
@@ -9,37 +10,6 @@ const items: [Page, string][] = [
   ["artists", "Artistas"],
   ["about", "Sobre"],
 ];
-// Real links (new tab, copy address, announced as links) that still navigate
-// inside the app on a plain click.
-function AppLink({
-  page,
-  go,
-  current,
-  className,
-  children,
-}: {
-  page: Page;
-  go: (page: Page) => void;
-  current?: Page | "not_found";
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <a
-      href={routes[page]}
-      className={className}
-      aria-current={current === page ? "page" : undefined}
-      onClick={(e: MouseEvent) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-          return;
-        e.preventDefault();
-        go(page);
-      }}
-    >
-      {children}
-    </a>
-  );
-}
 // On phones only "Museu 3D" stays visible; the rest opens under "Menu".
 export default function Header({
   go,

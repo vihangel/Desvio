@@ -7,6 +7,7 @@ const titles: Record<Page | "not_found", string> = {
   catalog: "Acervo",
   artists: "Artistas",
   about: "Sobre",
+  foundations: "Embasamento",
   admin: "Gestão do acervo",
   reset_password: "Senha",
   preview: "Prévia",

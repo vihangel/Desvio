@@ -29,6 +29,7 @@ import CatalogPage from "./features/catalog/CatalogPage";
 import ArtistsPage from "./features/artists/ArtistsPage";
 import VisitPage from "./features/visit/VisitPage";
 import AboutPage from "./features/about/AboutPage";
+import FoundationsPage from "./features/about/FoundationsPage";
 const LocalPreviewPage = import.meta.env.DEV
   ? lazy(() => import("./features/visit/LocalPreviewPage"))
   : null;
@@ -61,6 +62,8 @@ export default function App() {
     state?.published,
     dataMode === "demo",
   );
+  // Institutional texts do not wait for the collection.
+  const needsCollection = page !== "about" && page !== "foundations";
   const works =
     snapshot && snapshot.exhibition.status === "published"
       ? selectArtworks(snapshot)
@@ -87,8 +90,10 @@ export default function App() {
               navigate("visit");
             }}
             onCollection={() => navigate("catalog")}
+            go={navigate}
           />
         )}
+        {page === "foundations" && <FoundationsPage go={navigate} />}
         {dataMode === "demo" && import.meta.env.DEV && page === "home" && (
           <aside className="local-preview-link" aria-label="Prévia local">
             <span>Obras de Linscker disponíveis para montagem local.</span>
@@ -111,12 +116,12 @@ export default function App() {
             {previewError}
           </p>
         )}
-        {loading && page !== "about" && (
+        {loading && needsCollection && (
           <main className="admin" role="status">
             Carregando acervo…
           </main>
         )}
-        {error && page !== "about" && (
+        {error && needsCollection && (
           <main className="admin">
             <p role="alert">{error}</p>
             <button onClick={() => void reload()}>Tentar novamente</button>

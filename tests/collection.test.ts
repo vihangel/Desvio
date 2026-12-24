@@ -177,6 +177,7 @@ describe("domain and navigation", () => {
     expect(pageForPath("/obras")).toBe("catalog");
     expect(pageForPath("/acervo")).toBe("catalog");
     expect(pageForPath("/sobre")).toBe("about");
+    expect(pageForPath("/sobre/embasamento/")).toBe("foundations");
     expect(pageForPath("/artistas/")).toBe("artists");
     expect(pageForPath("/museu")).toBe("visit");
     expect(pageForPath("/admin")).toBe("admin");

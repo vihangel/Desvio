@@ -7,6 +7,8 @@ import {
   Scale,
   Sprout,
 } from "lucide-react";
+import AppLink from "../../shared/AppLink";
+import type { Page } from "../../app/routes";
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
 const facts = [
@@ -23,9 +25,11 @@ const residency = [
 export default function AboutPage({
   onVisit,
   onCollection,
+  go,
 }: {
   onVisit: (guided?: boolean) => void;
   onCollection: () => void;
+  go: (page: Page) => void;
 }) {
   return (
     <main className="about">
@@ -88,6 +92,14 @@ export default function AboutPage({
             experimentação e preservação de produções que costumam ficar fora
             dos circuitos tradicionais.
           </p>
+          <p>
+            As escolhas do museu, da visita em 3D à acessibilidade, partem de
+            leituras sobre museologia e interação. Reunimos essas fontes em um
+            texto próprio.
+          </p>
+          <AppLink page="foundations" go={go} className="about-more">
+            Ler o embasamento <ArrowRight size={16} aria-hidden="true" />
+          </AppLink>
         </div>
       </section>
 

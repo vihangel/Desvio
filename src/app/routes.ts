@@ -4,6 +4,7 @@ export const routes = {
   catalog: "/acervo",
   artists: "/artistas",
   about: "/sobre",
+  foundations: "/sobre/embasamento",
   admin: "/admin",
   reset_password: "/admin/redefinir-senha",
   preview: "/previa/linscker",

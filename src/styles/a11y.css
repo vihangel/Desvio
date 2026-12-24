@@ -217,6 +217,8 @@ header {
     .artist-grid article,
     .public-work-card,
     .about-people li,
+    .foundations-choice,
+    .foundations-references li:target,
     .about-closing article,
     .about-card,
     .form-section,

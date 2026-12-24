@@ -9,7 +9,7 @@ header nav {
   margin: 0;
   padding: 0;
 }
-nav a[aria-current="page"] {
+header nav a:is([aria-current="page"], [aria-current="true"]) {
   color: var(--color-accent-text);
   font-weight: 600;
 }
