@@ -1,48 +1,37 @@
-import { useEffect, useState } from "react";
-import { mobileInput } from "../../gallery/mobileControls";
+import { useCallback, useEffect, useState } from "react";
+import {
+  mobileInput,
+  readStick,
+  releaseStick,
+} from "../../gallery/mobileControls";
+const CENTRE = { x: 0, y: 0 };
 export default function MobileJoystick({ disabled }: { disabled: boolean }) {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState(CENTRE);
   // A short hint at the start of the visit; it would cover the scene otherwise.
   const [hint, setHint] = useState(true);
   useEffect(() => {
     const timer = window.setTimeout(() => setHint(false), 6000);
     return () => window.clearTimeout(timer);
   }, []);
-  useEffect(
-    () => () => {
-      mobileInput.forward = 0;
-      mobileInput.strafe = 0;
-    },
-    [],
-  );
+  useEffect(() => releaseStick, []);
+  const reset = useCallback(() => {
+    releaseStick();
+    setPosition(CENTRE);
+  }, []);
   useEffect(() => {
-    if (disabled) {
-      mobileInput.forward = 0;
-      mobileInput.strafe = 0;
-      setPosition({ x: 0, y: 0 });
-    }
-  }, [disabled]);
-  const reset = () => {
-    mobileInput.forward = 0;
-    mobileInput.strafe = 0;
-    setPosition({ x: 0, y: 0 });
-  };
+    if (disabled) reset();
+  }, [disabled, reset]);
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     const box = e.currentTarget.getBoundingClientRect();
-    const radius = box.width * 0.34;
-    const x = Math.max(
-      -1,
-      Math.min(1, (e.clientX - (box.left + box.width / 2)) / radius),
+    const { x, y, forward, turn } = readStick(
+      e.clientX - (box.left + box.width / 2),
+      e.clientY - (box.top + box.height / 2),
+      box.width * 0.34,
     );
-    const y = Math.max(
-      -1,
-      Math.min(1, (e.clientY - (box.top + box.height / 2)) / radius),
-    );
-    const length = Math.max(1, Math.hypot(x, y));
-    mobileInput.strafe = x / length;
-    mobileInput.forward = -y / length;
-    setPosition({ x: x / length, y: y / length });
+    mobileInput.forward = forward;
+    mobileInput.turn = turn;
+    setPosition({ x, y });
   };
   return (
     <div className="mobile-controls">
@@ -69,7 +58,7 @@ export default function MobileJoystick({ disabled }: { disabled: boolean }) {
       </div>
       {hint && (
         <span className="look-hint" aria-hidden="true">
-          Use o círculo para andar e arraste a tela para olhar
+          O círculo anda e vira. Arraste a tela para olhar em volta.
         </span>
       )}
     </div>

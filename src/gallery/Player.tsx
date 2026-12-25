@@ -4,7 +4,14 @@ import type { Seat } from "../domain/libraryLayout";
 import { prefersReducedMotion } from "../shared/motion";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { mobileInput } from "./mobileControls";
+import {
+  mobileInput,
+  releaseStick,
+  settle,
+  slowSpin,
+  spinAfter,
+  TOUCH_LOOK,
+} from "./mobileControls";
 import Walk, {
   eachStep,
   facingError,
@@ -31,6 +38,8 @@ const isTyping = (target: EventTarget | null) =>
 const EYE_HEIGHT = 1.7;
 const SITTING_DOWN = 0.7; // seconds, and the same to stand up
 const STEP = 0.7; // metres covered by each step of the guided walk
+const PACE = 3.2; // metres per second
+const TURN = 1.9; // radians per second
 export default function Player({
   enabled,
   onSpace,
@@ -69,6 +78,9 @@ export default function Player({
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const activePointer = useRef<number | null>(null);
+  // The on-screen stick, eased, and the turn left over from a finger's swipe.
+  const stick = useRef({ forward: 0, turn: 0 });
+  const spin = useRef(0);
   // The guided walk in progress; the visitor's own controls wait for it.
   const walk = useRef<{
     path: Walk;
@@ -93,7 +105,9 @@ export default function Player({
     done: number;
   } | null>(null);
   let previousX = 0,
-    previousY = 0;
+    previousY = 0,
+    movedAt = 0,
+    speed = 0;
   useEffect(() => {
     // Everyone comes in through the reception.
     const start = arrival.current(RECEPTION);
@@ -125,13 +139,16 @@ export default function Player({
     };
     const down = (e: PointerEvent) => {
       if (!enabledRef.current || walk.current) return;
-      if (e.pointerType === "touch" && e.clientX < window.innerWidth * 0.42)
-        return;
+      // Another finger on the screen does not take over from the first.
+      if (e.pointerType === "touch" && look.current) return;
       if (e.target === gl.domElement) {
         look.current = true;
         activePointer.current = e.pointerId;
         previousX = e.clientX;
         previousY = e.clientY;
+        movedAt = e.timeStamp;
+        speed = 0;
+        spin.current = 0;
         gl.domElement.setPointerCapture?.(e.pointerId);
       }
     };
@@ -139,6 +156,13 @@ export default function Player({
       if (e.pointerId === activePointer.current) {
         look.current = false;
         activePointer.current = null;
+        if (
+          e.type === "pointerup" &&
+          e.pointerType === "touch" &&
+          !walk.current &&
+          !prefersReducedMotion()
+        )
+          spin.current = spinAfter(speed, e.timeStamp - movedAt);
       }
     };
     const move = (e: PointerEvent) => {
@@ -148,9 +172,14 @@ export default function Player({
         dy = e.clientY - previousY;
       previousX = e.clientX;
       previousY = e.clientY;
-      yaw.current -= dx * 0.004;
+      const touch = e.pointerType === "touch";
+      const turned = -dx * (touch ? TOUCH_LOOK.yaw : 0.004);
+      yaw.current += turned;
+      const elapsed = Math.max(1, e.timeStamp - movedAt) / 1000;
+      speed += (turned / elapsed - speed) * Math.min(1, elapsed * 25);
+      movedAt = e.timeStamp;
       pitch.current = THREE.MathUtils.clamp(
-        pitch.current - dy * 0.004,
+        pitch.current - dy * (touch ? TOUCH_LOOK.pitch : 0.004),
         -1.2,
         1.2,
       );
@@ -159,8 +188,7 @@ export default function Player({
       keys.current = {};
       look.current = false;
       activePointer.current = null;
-      mobileInput.forward = 0;
-      mobileInput.strafe = 0;
+      releaseStick();
     };
     window.addEventListener("blur", blur);
     window.addEventListener("keydown", kd);
@@ -206,6 +234,7 @@ export default function Player({
   }, [camera, seat]);
   useEffect(() => {
     walk.current = null;
+    spin.current = 0;
     if (glide.current && !sitting.current) {
       camera.position.copy(glide.current.to);
       glide.current = null;
@@ -285,9 +314,14 @@ export default function Player({
     if (!enabled) {
       keys.current = {};
       look.current = false;
-      mobileInput.forward = 0;
-      mobileInput.strafe = 0;
+      releaseStick();
+      stick.current = { forward: 0, turn: 0 };
+      spin.current = 0;
       return;
+    }
+    if (glide.current || walk.current) {
+      stick.current = { forward: 0, turn: 0 };
+      spin.current = 0;
     }
     if (glide.current) {
       const { from, to, turn } = glide.current;
@@ -309,6 +343,19 @@ export default function Player({
         if (walk.current) stepWalk(walk.current, part);
       });
     } else {
+      const time = Math.min(delta, 0.05);
+      const { forward, turn: steer } = stick.current;
+      stick.current = {
+        forward: settle(forward, mobileInput.forward, time),
+        turn: settle(steer, mobileInput.turn, time),
+      };
+      // Turning by keyboard: looking around without a mouse or touch screen.
+      const turn =
+        (keys.current.ArrowLeft || keys.current.KeyQ ? 1 : 0) -
+        (keys.current.ArrowRight || keys.current.KeyE ? 1 : 0);
+      if (stick.current.turn) spin.current = 0;
+      yaw.current += ((turn - stick.current.turn) * TURN + spin.current) * time;
+      spin.current = slowSpin(spin.current, time);
       camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
       const f = new THREE.Vector3();
       camera.getWorldDirection(f);
@@ -322,17 +369,11 @@ export default function Player({
       if (keys.current.KeyS || keys.current.ArrowDown) d.sub(f);
       if (keys.current.KeyA) d.sub(s);
       if (keys.current.KeyD) d.add(s);
-      // Turning by keyboard: looking around without a mouse or touch screen.
-      const turn =
-        (keys.current.ArrowLeft || keys.current.KeyQ ? 1 : 0) -
-        (keys.current.ArrowRight || keys.current.KeyE ? 1 : 0);
-      if (turn) yaw.current += turn * Math.min(delta, 0.05) * 1.9;
-      d.addScaledVector(f, mobileInput.forward);
-      d.addScaledVector(s, mobileInput.strafe);
+      d.normalize().addScaledVector(f, stick.current.forward);
       if (sitting.current) {
         if (d.lengthSq()) onStand();
       } else if (d.lengthSq()) {
-        d.normalize().multiplyScalar(Math.min(delta, 0.05) * 3.2);
+        d.clampLength(0, 1).multiplyScalar(time * PACE);
         const { x, z } = stepTo(
           plan,
           camera.position,
