@@ -170,7 +170,7 @@
 .room-works li > button small {
   color: var(--color-muted);
 }
-.room-works li:not(:has(button)) {
+.room-works li:not(:has(button, a)) {
   padding: 10px 12px;
   color: var(--color-muted);
 }
@@ -656,4 +656,136 @@
   .viewer {
     height: calc(100dvh - 70px);
   }
+}
+/* The conversation, inside "Pessoas no museu". */
+.unread {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-accent-text);
+  color: #fff;
+  font-size: 12px;
+}
+.conversation {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.conversation h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.museum-people-panel .conversation ul {
+  max-height: min(190px, 22dvh);
+  overflow: auto;
+  align-content: start;
+}
+.museum-people-panel .conversation li {
+  align-items: flex-start;
+}
+.conversation li .person-color {
+  margin-top: 4px;
+}
+.museum-people-panel .conversation li p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.conversation li button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+}
+.conversation li button:hover {
+  background: #ebe6dc;
+}
+.conversation form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.conversation input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  /* Smaller text makes iPhones zoom in on the field. */
+  font-size: 16px;
+}
+.conversation form button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent-text);
+  color: #fff;
+}
+.conversation form button:disabled {
+  opacity: 0.45;
+}
+.museum-people-panel .conversation .conversation-problem {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.museum-people-panel .conversation .conversation-note {
+  margin: 0;
+  font-size: 12px;
+}
+/* What someone has just said, over their figure. */
+.speech {
+  width: max-content;
+  max-width: 220px;
+  margin: 0;
+  padding: 8px 12px;
+  transform: translate(-50%, -100%);
+  border-radius: 14px;
+  background: #fffaf3;
+  color: #2b2724;
+  box-shadow: 0 4px 14px #0003;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .viewer-tools .unread {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+}
+/* The library's list of books. */
+.room-works li > a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 6px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.room-works li > a:hover {
+  background: #ebe6dc;
+}
+.room-works li > a small {
+  color: var(--color-muted);
 }

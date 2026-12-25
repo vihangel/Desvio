@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import AppLink from "../../shared/AppLink";
 import type { Page } from "../../app/routes";
-import { references, type ReferenceId } from "./references";
+import { references, type ReferenceId } from "../../shared/references";
 const sections = [
   ["museu", "Que museu queremos ser"],
   ["virtual", "O que faz um museu ser virtual"],

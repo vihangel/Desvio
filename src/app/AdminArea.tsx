@@ -6,6 +6,7 @@ import type { useAuth } from "../features/auth/useAuth";
 import {
   artistAccounts,
   authService,
+  chat,
   dataMode,
   hasLocalDraft,
   loadLocalDraftForMigration,
@@ -52,6 +53,7 @@ export default function AdminArea({
         repository={repository}
         access={artistId ? { kind: "artist", artistId } : { kind: "curator" }}
         accounts={auth.editor ? artistAccounts : undefined}
+        chat={chat}
         mediaService={mediaService}
         onChange={onChange}
         onExit={onExit}

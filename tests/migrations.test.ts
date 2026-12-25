@@ -268,3 +268,20 @@ it("supports YouTube and narration in the incremental migration", async () => {
     ),
   ).not.toContain("AUTHORIZATION-VOICE");
 });
+it("keeps the library's books with the exhibition, and shows them to visitors", async () => {
+  await role("authenticated", editorId);
+  const load = async () =>
+    (
+      await db.query<{ state: ReturnType<typeof createSeed> }>(
+        "select public.desvio_load_collection() state",
+      )
+    ).rows[0].state;
+  const { draft, revision } = await load();
+  const books = [
+    { id: "a", title: "Livro", author: "", url: "https://example.com" },
+  ];
+  await command("save_exhibition", { ...draft.exhibition, books }, revision);
+  await command("publish", {}, revision + 1);
+  await role("anon");
+  expect((await load()).published.exhibition.books).toEqual(books);
+});

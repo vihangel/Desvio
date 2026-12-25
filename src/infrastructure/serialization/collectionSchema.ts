@@ -138,6 +138,17 @@ export const snapshotSchema = z.object({
     beginsAt: z.string(),
     endsAt: z.string(),
     notice: z.string(),
+    books: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          title: z.string(),
+          author: z.string(),
+          // Never anything a browser could run.
+          url: z.string().regex(/^https?:\/\//i),
+        }),
+      )
+      .optional(),
   }),
 });
 export const stateSchema = z.object({

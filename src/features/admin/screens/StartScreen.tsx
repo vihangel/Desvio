@@ -92,6 +92,16 @@ export function StartScreen({ admin }: { admin: AdminContext }) {
               onClick: () => open("rooms"),
             },
             {
+              text: "Escolher os livros da biblioteca do museu.",
+              action: "Biblioteca",
+              onClick: () => open("library"),
+            },
+            {
+              text: "Ligar a conversa entre visitantes, esconder mensagens e bloquear pessoas.",
+              action: "Mensagens",
+              onClick: () => open("messages"),
+            },
+            {
               text: "Ver o museu como visitante, com rascunhos.",
               action: "Prévia 3D",
               onClick: () => open("preview"),

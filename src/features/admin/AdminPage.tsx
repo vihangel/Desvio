@@ -5,12 +5,15 @@ import type {
 } from "../../domain/entities";
 import type { MediaService } from "../../domain/media";
 import type { CollectionRepository } from "../../domain/repository";
+import type { ChatModeration } from "../../domain/chat";
 import type { ArtistAccountService } from "../../domain/accounts";
 import { isOnAir } from "../../domain/publication";
 import { CURATOR, scopedSnapshot, type Access } from "../../domain/access";
 import GatePage from "../../shared/GatePage";
 import AdminBanner from "./AdminBanner";
 import { ArtistScreen, ArtistsListScreen } from "./screens/ArtistScreens";
+import { BookScreen, LibraryScreen } from "./screens/LibraryScreens";
+import { MessagesScreen } from "./screens/MessagesScreen";
 import { PreviewScreen } from "./screens/PreviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { StartScreen } from "./screens/StartScreen";
@@ -37,6 +40,7 @@ type Props = {
   repository: CollectionRepository;
   access?: Access;
   accounts?: ArtistAccountService;
+  chat?: ChatModeration;
   accountEmail?: string;
   onChange: (state: CollectionState) => void;
   onExit: () => void;
@@ -56,6 +60,7 @@ function AdminShell({
   mediaService,
   access: signedAccess = CURATOR,
   accounts: accountService,
+  chat,
   accountEmail,
   onChange,
   onExit,
@@ -117,6 +122,11 @@ function AdminShell({
     }
     if (current.draft?.record.id !== route.id) current.edit(route.id);
   }, [route]);
+  // On phones the tabs scroll sideways: brings the current one into view.
+  const activeTab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeTab.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [route, entered]);
   if (!entered)
     return (
       <GatePage>
@@ -158,6 +168,12 @@ function AdminShell({
       ? ([["artists", "Artistas"]] as [AdminSection, string][])
       : ([["profile", "Seu perfil"]] as [AdminSection, string][])),
     ["rooms", curator ? "Salas e exposição" : "Suas salas"],
+    ...(curator
+      ? ([
+          ["library", "Biblioteca"],
+          ...(chat ? [["messages", "Mensagens"]] : []),
+        ] as [AdminSection, string][])
+      : []),
     ["preview", "Prévia 3D"],
   ];
   const preview = section === "preview";
@@ -183,6 +199,14 @@ function AdminShell({
       ) : (
         <ArtistsListScreen admin={admin} accounts={accounts} />
       )
+    ) : section === "library" && curator ? (
+      id ? (
+        <BookScreen admin={admin} id={id} />
+      ) : (
+        <LibraryScreen admin={admin} />
+      )
+    ) : section === "messages" && curator && chat ? (
+      <MessagesScreen admin={admin} service={chat} />
     ) : section === "rooms" ? (
       id && staging ? (
         <RoomStageScreen admin={admin} id={id} onPreview={(path) => go(path)} />
@@ -240,6 +264,7 @@ function AdminShell({
             <button
               type="button"
               key={tab}
+              ref={section === tab ? activeTab : undefined}
               aria-current={section === tab ? "page" : undefined}
               className={section === tab ? "active" : undefined}
               onClick={() => admin.open(tab)}

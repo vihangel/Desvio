@@ -1,26 +1,23 @@
-import type { RealtimeChannel } from "@supabase/supabase-js";
 import type { CompanyConnection, Person } from "../../domain/company";
 import type { RemoteClient } from "./client";
+import { RealtimeLines } from "./RealtimeLines";
 const STEP = "step";
 // Carries the company over Supabase Realtime. Nothing is written to the
 // database: steps are only relayed, and presence lives while the tab is open.
 export class SupabaseCompany implements CompanyConnection {
-  #client: RemoteClient;
-  // A topic can only be opened again once it has been closed.
-  #closing = new Map<string, Promise<unknown>>();
+  #lines: RealtimeLines;
   constructor(client: RemoteClient) {
-    this.#client = client;
+    this.#lines = new RealtimeLines(client);
   }
   museum(id: string, onPeople: (people: unknown[]) => void) {
     let person: Person | undefined;
-    const line = this.#open(
+    const line = this.#lines.open(
       "museu",
       { config: { presence: { key: id } } },
       (channel) =>
         channel.on("presence", { event: "sync" }, () =>
           onPeople(Object.values(channel.presenceState()).flat()),
         ),
-      // Also after the connection drops and comes back.
       () => person && void line.channel?.track(person),
     );
     return {
@@ -32,7 +29,7 @@ export class SupabaseCompany implements CompanyConnection {
     };
   }
   space(id: string, onMessage: (message: unknown) => void) {
-    const line = this.#open(`museu:${id}`, undefined, (channel) =>
+    const line = this.#lines.open(`museu:${id}`, undefined, (channel) =>
       channel.on("broadcast", { event: STEP }, ({ payload }) =>
         onMessage(payload),
       ),
@@ -45,37 +42,5 @@ export class SupabaseCompany implements CompanyConnection {
       },
       leave: line.close,
     };
-  }
-  #open(
-    topic: string,
-    options: Parameters<RemoteClient["channel"]>[1],
-    listen: (channel: RealtimeChannel) => void,
-    onJoined?: () => void,
-  ) {
-    let closed = false;
-    const line = {
-      channel: undefined as RealtimeChannel | undefined,
-      joined: false,
-      close: () => {
-        closed = true;
-        line.joined = false;
-        if (!line.channel) return;
-        this.#closing.set(
-          topic,
-          this.#client.removeChannel(line.channel).catch(() => undefined),
-        );
-      },
-    };
-    void (this.#closing.get(topic) ?? Promise.resolve()).then(() => {
-      if (closed) return;
-      const channel = this.#client.channel(topic, options);
-      line.channel = channel;
-      listen(channel);
-      channel.subscribe((status) => {
-        line.joined = !closed && status === "SUBSCRIBED";
-        if (line.joined) onJoined?.();
-      });
-    });
-    return line;
   }
 }

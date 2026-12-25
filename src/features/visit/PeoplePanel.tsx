@@ -1,6 +1,8 @@
 import { Users } from "lucide-react";
 import { animalName, personColor, type Person } from "../../domain/company";
 import type { CompanyState } from "../../domain/companySession";
+import Conversation from "./Conversation";
+import type { Chat } from "./useChat";
 const Name = ({ person, note }: { person: Person; note: string }) => (
   <li>
     <span
@@ -15,12 +17,17 @@ const Name = ({ person, note }: { person: Person; note: string }) => (
 export default function PeoplePanel({
   state,
   alone,
+  chat,
+  unread,
   open,
   onToggle,
   onAlone,
 }: {
   state: CompanyState | null;
   alone: boolean;
+  chat: Chat | null;
+  // Messages that arrived with the panel closed.
+  unread: number;
   open: boolean;
   onToggle: () => void;
   onAlone: (alone: boolean) => void;
@@ -42,6 +49,11 @@ export default function PeoplePanel({
         {!alone && (
           <span className="tool-count">{people.length + (self ? 1 : 0)}</span>
         )}
+        {unread > 0 && (
+          <span className="unread">
+            {unread} {unread === 1 ? "nova" : "novas"}
+          </span>
+        )}
       </button>
       {open && (
         <section
@@ -58,6 +70,8 @@ export default function PeoplePanel({
             </p>
           ) : (
             <>
+              {/* First, so the line to write is in sight on small screens. */}
+              {chat && self && <Conversation chat={chat} self={self.id} />}
               <ul>
                 {self && <Name person={self} note="você" />}
                 {people.map((person) => (

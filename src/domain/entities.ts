@@ -115,6 +115,13 @@ export interface Placement {
   rotation: Vector3;
   scale: Vector3;
 }
+// A book in the library, which leads to its text elsewhere.
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  url: string;
+}
 export interface Exhibition {
   id: Id;
   title: string;
@@ -123,6 +130,8 @@ export interface Exhibition {
   beginsAt: string;
   endsAt: string;
   notice: string;
+  // Absent until the curators change the shelf (see shared/library).
+  books?: Book[];
 }
 export interface CollectionSnapshot {
   artists: Artist[];

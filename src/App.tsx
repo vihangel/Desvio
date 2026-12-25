@@ -8,6 +8,7 @@ import {
   preferences,
   usePreferences,
 } from "./shared/preferences";
+import { booksOf } from "./shared/library";
 import VLibras from "./shared/VLibras";
 import type { Artwork } from "./domain/entities";
 import { selectArtworks } from "./domain/selectors";
@@ -19,6 +20,7 @@ import {
   loadLinsckerPreview,
   dataMode,
   authService,
+  chat,
   company,
 } from "./app/services";
 import AdminArea from "./app/AdminArea";
@@ -162,11 +164,13 @@ export default function App() {
               <VisitPage
                 works={works}
                 rooms={snapshot.rooms}
+                books={booksOf(snapshot.exhibition)}
                 onSelect={setSelected}
                 disabled={!!selected}
                 initialGuided={guided}
                 onAbout={() => navigate("about")}
                 connection={company}
+                chatService={chat}
               />
             )}
             {page === "preview" && LocalPreviewPage && (

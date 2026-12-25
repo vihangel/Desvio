@@ -1,3 +1,4 @@
+import { validateBooks } from "../../domain/library";
 import { SupabaseMediaService } from "./SupabaseMediaService";
 import { youtubeWatchUrl } from "../../domain/youtube";
 import { isLocalOnlyUrl, isSessionUrl } from "../../domain/mediaUrls";
@@ -138,7 +139,8 @@ export class SupabaseCollectionRepository implements CollectionRepository {
   deleteRecord(id: string, revision: number) {
     return this.command("delete_record", { id }, revision);
   }
-  saveExhibition(exhibition: Exhibition, revision: number) {
+  async saveExhibition(exhibition: Exhibition, revision: number) {
+    validateBooks(exhibition.books);
     return this.command("save_exhibition", exhibition, revision);
   }
   saveArtist(artist: Artist, revision: number) {

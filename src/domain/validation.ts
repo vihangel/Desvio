@@ -1,3 +1,4 @@
+import { validateBooks } from "./library";
 import { youtubeId } from "./youtube";
 import type {
   Artist,
@@ -165,6 +166,7 @@ export function validateExhibition(snapshot: CollectionSnapshot): void {
     exhibition.endsAt < exhibition.beginsAt
   )
     throw new Error("O encerramento deve ser posterior ao início.");
+  validateBooks(exhibition.books);
 }
 // Rules for a work that is (or goes) live; drafts may be incomplete.
 export function validateLiveRecord(

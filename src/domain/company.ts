@@ -1,6 +1,6 @@
 // Several people in the museum at once. Each one gets an animal for a name and
-// is seen walking by those in the same space. Nothing they type or choose is
-// sent: names and colours travel as numbers, so nobody can write to others.
+// is seen walking by those in the same space. Names and colours travel as
+// numbers: what people write goes only through the chat (see chat.ts).
 export const ANIMALS = [
   "Capivara",
   "Tuiuiú",

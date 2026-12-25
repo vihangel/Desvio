@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Artwork } from "../../../domain/entities";
 import { selectArtworks } from "../../../domain/selectors";
+import { booksOf } from "../../../shared/library";
 import ArtworkDialog from "../../../shared/ArtworkDialog";
 import VisitPage from "../../visit/VisitPage";
 import type { AdminContext } from "./types";
@@ -32,6 +33,7 @@ export function PreviewScreen({
         key={focus ?? "preview"}
         works={selectArtworks(view)}
         rooms={view.rooms}
+        books={booksOf(view.exhibition)}
         onSelect={setSelected}
         disabled={!!selected}
         initialWorkId={focus}

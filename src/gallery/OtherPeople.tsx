@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Billboard, Text } from "@react-three/drei";
+import { Billboard, Html, Text } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -19,18 +19,23 @@ export interface Company {
   here: Person[];
   // Where each one is, read on every frame.
   others: React.RefObject<ReadonlyMap<string, Other>>;
+  // What each one has just said, by person.
+  speech?: ReadonlyMap<string, string>;
 }
 function OtherPerson({
   person,
   others,
+  said,
 }: {
   person: Person;
+  said?: string;
   others: Company["others"];
 }) {
   const { camera } = useThree();
   const body = useRef<THREE.Group>(null);
   const figure = useRef<THREE.Group>(null);
   const placed = useRef(false);
+  const bubble = useRef<HTMLParagraphElement>(null);
   const stride = useRef<Stride>({ travelled: 0, effort: 0 });
   useFrame((_, frame) => {
     const target = others.current.get(person.id);
@@ -71,6 +76,10 @@ function OtherPerson({
         camera.position.x - position.x,
         camera.position.z - position.z,
       ) > 0.9;
+    if (bubble.current)
+      bubble.current.style.visibility = body.current.visible
+        ? "visible"
+        : "hidden";
   });
   return (
     <group ref={body} visible={false}>
@@ -92,12 +101,28 @@ function OtherPerson({
           {animalName(person)}
         </Text>
       </Billboard>
+      {said && (
+        <Html
+          position={[0, 2, 0]}
+          zIndexRange={[4, 0]}
+          style={{ pointerEvents: "none" }}
+        >
+          <p ref={bubble} className="speech">
+            {said}
+          </p>
+        </Html>
+      )}
     </group>
   );
 }
 // The other visitors in the same space.
-export default function OtherPeople({ here, others }: Company) {
+export default function OtherPeople({ here, others, speech }: Company) {
   return here.map((person) => (
-    <OtherPerson key={person.id} person={person} others={others} />
+    <OtherPerson
+      key={person.id}
+      person={person}
+      others={others}
+      said={speech?.get(person.id)}
+    />
   ));
 }

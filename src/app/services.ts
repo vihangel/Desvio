@@ -7,6 +7,8 @@ import { localMediaService } from "../infrastructure/local/LocalMediaService";
 import { createRemoteClient } from "../infrastructure/supabase/client";
 import { SupabaseCollectionRepository } from "../infrastructure/supabase/SupabaseCollectionRepository";
 import { SupabaseMediaService } from "../infrastructure/supabase/SupabaseMediaService";
+import { LocalChat } from "../infrastructure/local/LocalChat";
+import { SupabaseChat } from "../infrastructure/supabase/SupabaseChat";
 import { LocalCompany } from "../infrastructure/local/LocalCompany";
 import { SupabaseCompany } from "../infrastructure/supabase/SupabaseCompany";
 import { SupabaseArtistAccounts } from "../infrastructure/supabase/SupabaseArtistAccounts";
@@ -70,6 +72,12 @@ export const company =
   dataMode === "demo"
     ? new LocalCompany()
     : remoteClient && new SupabaseCompany(remoteClient);
+
+// What those people say to each other, and its moderation in the admin.
+export const chat =
+  dataMode === "demo"
+    ? new LocalChat(() => window.localStorage)
+    : remoteClient && new SupabaseChat(remoteClient);
 
 const localDraftKey = "desvio:collection:v3";
 export function hasLocalDraft() {

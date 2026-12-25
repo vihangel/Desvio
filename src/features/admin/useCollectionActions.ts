@@ -107,6 +107,9 @@ export function useCollectionActions(
         () => repository.saveExhibition(exhibition, revision),
         "Dados da exposição salvos.",
       ),
+    // Same data as the exhibition, with its own message.
+    saveLibrary: (exhibition: Exhibition, message: string) =>
+      run(() => repository.saveExhibition(exhibition, revision), message),
     publish: () =>
       run(
         () => repository.publish(revision),

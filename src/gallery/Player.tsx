@@ -7,6 +7,7 @@ import Walk, { eachStep, facingError, turnTowards } from "./Walk";
 import { planPath, viewingSpot } from "./walkPath";
 import {
   arrivalSpot,
+  arrivalYaw,
   scatteredArrival,
   RECEPTION,
   spaceAt,
@@ -16,6 +17,10 @@ import {
   type FloorPlan,
   type FloorPoint,
 } from "../domain/floorPlan";
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 const EYE_HEIGHT = 1.7;
 const STEP = 0.7; // metres covered by each step of the guided walk
 export default function Player({
@@ -74,7 +79,8 @@ export default function Player({
     camera.position.set(start.x, EYE_HEIGHT, start.z);
     camera.rotation.order = "YXZ";
     const kd = (e: KeyboardEvent) => {
-      if (!enabledRef.current) return;
+      // Letters typed in a field are not steps.
+      if (!enabledRef.current || isTyping(e.target)) return;
       if (
         [
           "KeyW",
@@ -157,7 +163,7 @@ export default function Player({
     if (!jumpTo.focus) {
       const { x, z } = arrival.current(jumpTo.space);
       camera.position.set(x, EYE_HEIGHT, z);
-      yaw.current = 0;
+      yaw.current = arrivalYaw(spaceById(planRef.current, jumpTo.space));
       pitch.current = 0;
       return;
     }

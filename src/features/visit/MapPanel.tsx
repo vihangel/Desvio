@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   planBounds,
   planWalls,
+  LIBRARY,
   RECEPTION,
   spaceById,
   spaceColor,
@@ -60,6 +61,7 @@ export default function MapPanel({
     ...plan.spaces
       .filter((s) => s.room)
       .sort((a, b) => a.room!.order - b.room!.order),
+    spaceById(plan, LIBRARY),
   ];
   return (
     <div className="museum-map">

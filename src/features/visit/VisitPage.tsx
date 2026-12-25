@@ -4,17 +4,20 @@ import {
   BookOpen,
   Compass,
   FileText,
+  Library,
   Info,
   List,
   Map,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import type { ChatService } from "../../domain/chat";
 import type { CompanyConnection } from "../../domain/company";
-import type { Artwork, ExhibitionRoom } from "../../domain/entities";
+import type { Artwork, Book, ExhibitionRoom } from "../../domain/entities";
 import {
   arrivalSpot,
   floorPlan,
+  LIBRARY,
   placeInPlan,
   RECEPTION,
   spaceById,
@@ -24,32 +27,39 @@ import { tourStops } from "../../domain/tour";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
+import BookDialog from "./BookDialog";
 import MapPanel from "./MapPanel";
 import MobileJoystick from "./MobileJoystick";
 import PeoplePanel from "./PeoplePanel";
 import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
+import { useChat } from "./useChat";
 import { useCompany } from "./useCompany";
 // What to do in the spaces that are not rooms.
 const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
   lounge: "Uma pausa entre as salas.",
+  library: "Escolha um livro da estante para abrir o texto.",
   passage: "Liga as salas dos dois lados do museu.",
   room: "",
 };
 const Gallery = lazy(() => import("../../gallery/Gallery"));
+type Panel = "works" | "map" | "people" | "books";
 export default function VisitPage({
   works: storedWorks,
   rooms,
+  books = [],
   onSelect,
   disabled,
   initialGuided,
   initialWorkId,
   onAbout,
   connection,
+  chatService,
 }: {
   works: Artwork[];
   rooms: ExhibitionRoom[];
+  books?: Book[];
   onSelect: (art: Artwork) => void;
   disabled: boolean;
   initialGuided: boolean;
@@ -57,6 +67,8 @@ export default function VisitPage({
   onAbout?: () => void;
   // Without it, the visit is solitary.
   connection?: CompanyConnection;
+  // Without it, those people do not talk.
+  chatService?: ChatService;
 }) {
   const { sound, brightRooms, alone } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
@@ -76,9 +88,8 @@ export default function VisitPage({
     ...arrivalSpot(spaceById(plan, RECEPTION)),
     yaw: 0,
   });
-  const [open, setOpen] = useState<"works" | "map" | "people" | null>(null);
-  const toggle = (panel: "works" | "map" | "people") =>
-    setOpen(open === panel ? null : panel);
+  const [open, setOpen] = useState<Panel | null>(null);
+  const toggle = (panel: Panel) => setOpen(open === panel ? null : panel);
   const tour = useMemo(() => tourStops(works, plan), [works, plan]);
   const [jumpTo, setJumpTo] = useState<GalleryNavigation>(() => {
     const first = initialGuided ? tour[0] : undefined;
@@ -98,6 +109,13 @@ export default function VisitPage({
   });
   const [here, setHere] = useState(initialWorkId ? jumpTo.space : RECEPTION);
   const company = useCompany(connection, alone, here, visitor);
+  const { chat, speech, unread } = useChat(
+    chatService,
+    company.state?.self,
+    here,
+    open === "people",
+  );
+  const [book, setBook] = useState<Book | null>(null);
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
   // On the way to the current stop of the guided visit.
@@ -114,6 +132,7 @@ export default function VisitPage({
     ...[...rooms]
       .sort((a, b) => a.order - b.order)
       .map((r) => ({ id: r.id, label: `${r.order + 1} · ${r.name}` })),
+    { id: LIBRARY, label: "Biblioteca" },
   ];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
   const jump = useCallback((id: string) => {
@@ -160,14 +179,16 @@ export default function VisitPage({
             onAbout={onAbout}
             onReadTexts={readTexts}
             onVideoFocus={videoFocus}
-            enabled={!disabled && !reading}
+            books={books}
+            onOpenBook={setBook}
+            enabled={!disabled && !reading && !book}
             brightRooms={brightRooms}
             guided={guided}
             onArrive={arrive}
             shared={!!connection && !alone}
             company={
               company.state
-                ? { here: company.state.here, others: company.others }
+                ? { here: company.state.here, others: company.others, speech }
                 : undefined
             }
           />
@@ -250,6 +271,8 @@ export default function VisitPage({
           <PeoplePanel
             state={company.state}
             alone={alone}
+            chat={chat}
+            unread={unread}
             open={open === "people"}
             onToggle={() => toggle("people")}
             onAlone={(alone) => preferences.set({ alone })}
@@ -274,6 +297,35 @@ export default function VisitPage({
             <FileText size={18} aria-hidden="true" />
             <span className="tool-label">Textos da sala</span>
           </button>
+        )}
+        {here === LIBRARY && (
+          <div className="room-works">
+            <button
+              aria-expanded={open === "books"}
+              aria-controls="library-list"
+              onClick={() => toggle("books")}
+            >
+              <Library size={18} aria-hidden="true" />
+              <span className="tool-label">Livros</span>
+              <span className="tool-count">{books.length}</span>
+            </button>
+            {open === "books" && (
+              <ul id="library-list">
+                {books.map(({ id, title, author, url }) => (
+                  <li key={id}>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      <b>{title}</b>
+                      <small>
+                        {author}
+                        <span className="sr-only"> (abre em outra aba)</span>
+                      </small>
+                    </a>
+                  </li>
+                ))}
+                {!books.length && <li>A estante ainda não tem livros.</li>}
+              </ul>
+            )}
+          </div>
         )}
         {activeRoom && (
           <div className="room-works">
@@ -332,6 +384,7 @@ export default function VisitPage({
         virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
         “Obras desta sala”
       </p>
+      {book && <BookDialog book={book} onClose={() => setBook(null)} />}
       {reading && exhibited && (
         <RoomTextsDialog
           title={exhibited.name}

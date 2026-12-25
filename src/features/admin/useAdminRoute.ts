@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { focusPageHeading } from "../../shared/pageFocus";
 export type AdminSection =
-  "start" | "works" | "artists" | "rooms" | "preview" | "profile";
+  | "start"
+  | "works"
+  | "artists"
+  | "rooms"
+  | "library"
+  | "messages"
+  | "preview"
+  | "profile";
 // `id` is "nova" for a new item, an id to edit, or undefined for the list.
 // `view` opens a part of the item, such as the room's 3D editor ("montar").
 interface AdminRoute {
@@ -15,6 +22,8 @@ const segments: Record<string, AdminSection> = {
   obras: "works",
   artistas: "artists",
   salas: "rooms",
+  biblioteca: "library",
+  mensagens: "messages",
   previa: "preview",
   perfil: "profile",
 };
@@ -32,7 +41,10 @@ export function parseAdminPath(pathname: string, search = ""): AdminRoute {
   const section = segments[name ?? ""] ?? "start";
   const focus = new URLSearchParams(search).get("obra") ?? undefined;
   const single =
-    section === "preview" || section === "start" || section === "profile";
+    section !== "works" &&
+    section !== "artists" &&
+    section !== "rooms" &&
+    section !== "library";
   return {
     section,
     id: single ? undefined : id,

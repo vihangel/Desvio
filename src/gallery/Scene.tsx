@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
-import type { Artwork } from "../domain/entities";
+import type { Artwork, Book } from "../domain/entities";
 import {
   connected,
   roomSpace,
@@ -8,6 +8,7 @@ import {
   type FloorPlan,
 } from "../domain/floorPlan";
 import { roomAmbience } from "../domain/lighting";
+import Bookcase from "./Bookcase";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
 import OtherPeople, { type Company } from "./OtherPeople";
@@ -29,6 +30,8 @@ export interface SceneProps {
   onGoTo: (space: string) => void;
   onAbout?: () => void;
   onReadTexts?: () => void;
+  books: Book[];
+  onOpenBook: (book: Book) => void;
   enabled: boolean;
   // Works already placed in the plan (see placeInPlan).
   works: Artwork[];
@@ -50,6 +53,8 @@ export default function Scene({
   onGoTo,
   onAbout,
   onReadTexts,
+  books,
+  onOpenBook,
   enabled,
   works,
   jumpTo,
@@ -117,9 +122,15 @@ export default function Scene({
         onAbout={onAbout}
       />
       <DoorSigns plan={plan} />
+      <group
+        position={[plan.bookcase.x, 0, plan.bookcase.z]}
+        rotation={[0, -Math.PI / 2, 0]}
+      >
+        <Bookcase books={books} onOpen={enabled ? onOpenBook : undefined} />
+      </group>
       {plan.spaces.map((space) => {
         const { room } = space;
-        if (space.kind === "lounge")
+        if (space.kind === "lounge" || space.kind === "library")
           return <Lounge key={space.id} space={space} />;
         if (space.kind === "passage")
           return <Passage key={space.id} space={space} />;

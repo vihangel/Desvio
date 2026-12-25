@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import FoundationsPage from "../src/features/about/FoundationsPage";
 import AboutPage from "../src/features/about/AboutPage";
 import Header from "../src/shared/Header";
-import { references } from "../src/features/about/references";
+import { references } from "../src/shared/references";
 const noop = () => {};
 describe("foundations article", () => {
   const html = renderToStaticMarkup(<FoundationsPage go={noop} />);

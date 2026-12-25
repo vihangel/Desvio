@@ -108,9 +108,29 @@ As posições seguem as fotos da montagem: o vídeo é projetado na parede da en
 
 Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.
 
+## Biblioteca
+
+O último espaço do lado direito da planta é sempre a biblioteca: uma estante em frente aos bancos, em que cada livro abre um link em outra aba. Com número par de salas, sobra um lugar do lado esquerdo, que vira o convívio.
+
+- `src/domain/library.ts`: limite de livros e validação dos links (só `http` e `https`).
+- Os livros ficam em `exhibition.books`, dentro dos dados da exposição, e por isso não precisaram de migração. Enquanto a curadoria não muda a estante, ela mostra as referências da página Embasamento (`src/shared/library.ts`).
+- `src/gallery/Bookcase.tsx` desenha a estante; o botão "Livros" lista o mesmo conteúdo para quem não usa a cena 3D. No admin, `/admin/biblioteca`.
+
+## Mensagens entre visitantes
+
+Quem está no mesmo espaço pode conversar, no painel "Pessoas no museu"; a fala também aparece sobre a figura por alguns segundos. A conversa começa **desligada** e só a curadoria liga, em `/admin/mensagens`.
+
+- `supabase/migrations/20261225090000_desvio_chat.sql`: tabelas e funções. Visitantes não leem nem escrevem nas tabelas; tudo passa por `desvio_chat_read` e `desvio_chat_say`, que aplicam tamanho, limite por minuto e bloqueios. A curadoria usa `desvio_chat_review` e `desvio_chat_moderate`.
+- O Realtime só avisa que algo mudou (canal `museu-conversa`, sem o texto); cada página então relê o banco. Assim, esconder uma mensagem a tira de todas as telas.
+- Cada visita tem um segredo aleatório. Os outros veem só um código feito a partir dele, então ninguém fala no lugar de outra pessoa.
+- O bloqueio dura um dia e vale para a visita e para a rede dela, guardada como código embaralhado, nunca como endereço. Quem divide a mesma rede também fica sem escrever.
+- Mensagens são apagadas um dia depois, na próxima vez que alguém usa a conversa.
+- Não há análise automática do conteúdo. O rascunho com o Gemini ficou no ramo local `claude/rascunho-analise-odio`.
+- Sem a migração, o museu funciona normalmente e a conversa não aparece.
+
 ## Várias pessoas no museu
 
-Quem abre o Museu 3D recebe um nome de animal sorteado e vê andar quem está no mesmo espaço. Não há mensagens, cadastro nem histórico: nomes e cores viajam como números de uma lista, então ninguém consegue escrever para os outros.
+Quem abre o Museu 3D recebe um nome de animal sorteado e vê andar quem está no mesmo espaço. Não há cadastro nem histórico do percurso: nomes e cores viajam como números de uma lista. O que as pessoas escrevem passa só pela conversa, descrita acima.
 
 - `src/domain/company.ts`: nomes, cores, limites e a leitura do que chega de outros navegadores (o que for estranho é descartado).
 - `src/domain/companySession.ts`: a visita em companhia: entrar, trocar de espaço, enviar passos, perceber quem saiu.

@@ -100,3 +100,28 @@
   line-height: 1.7;
   margin: 0 0 16px;
 }
+.modal-book {
+  width: min(520px, 100%);
+}
+.book {
+  padding: 44px clamp(20px, 6vw, 48px) 40px;
+}
+.book h2 {
+  margin: 12px 0;
+  font-size: clamp(24px, 3.4vw, 32px);
+  line-height: 1.25;
+}
+.book > p {
+  margin: 0 0 24px;
+  color: var(--color-muted);
+}
+.book .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.book .book-address {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
