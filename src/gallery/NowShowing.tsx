@@ -1,17 +1,26 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text, useCursor, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
 import type { Space } from "../domain/floorPlan";
+import { mediaPlayback } from "../shared/mediaPlayback";
 import { prefersReducedMotion } from "../shared/motion";
+import { preferences, usePreferences } from "../shared/preferences";
 import { ModelBoundary } from "./BakedSpace";
-// A short clip without sound, played over and over. Until it plays, or if the
-// browser does not let it, the screen shows the images of the works.
+// A short clip played over and over, silent until the visitor turns the sound
+// on. Until it plays, or if the browser does not let it, the screen shows the
+// images of the works.
 const CLIP = {
   src: "/video/em-cartaz.mp4",
   credit:
-    "Trecho de “Emaranhados Psíquicos”, de Linscker Marim. Imagens: Vitor Costa.",
+    "Trecho de “Emaranhados Psíquicos”, de Linscker Marim.\nImagens: Vitor Costa. Trilha sonora: Alma Miranda.",
 };
 const SCREEN = { width: 5.6, height: 3.15 };
 const INK = "#1c1a18";
@@ -62,9 +71,46 @@ function Slides({ images }: { images: string[] }) {
     );
   });
 }
+const gestures = ["click", "keydown"] as const;
+function SoundSwitch() {
+  const { sound } = usePreferences();
+  const [hovered, setHovered] = useState(false);
+  useCursor(hovered);
+  return (
+    <group
+      position={[SCREEN.width / 2, -SCREEN.height / 2 - 0.16, 0]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerOut={() => setHovered(false)}
+      onClick={(e) => {
+        if (e.delta > 4) return;
+        e.stopPropagation();
+        preferences.set({ sound: !sound });
+      }}
+    >
+      <mesh position={[-0.55, -0.08, 0]} visible={false}>
+        <planeGeometry args={[1.2, 0.42]} />
+      </mesh>
+      <Text
+        anchorX="right"
+        anchorY="top"
+        fontSize={0.16}
+        color={hovered ? INK : RED}
+      >
+        {sound ? "Desligar som" : "Ligar o som"}
+      </Text>
+    </group>
+  );
+}
 function Clip({ src, playing }: { src: string; playing: boolean }) {
   const [texture, setTexture] = useState<THREE.VideoTexture | null>(null);
   const [started, setStarted] = useState(false);
+  // Any other video or narration the visitor plays comes first.
+  const busy =
+    useSyncExternalStore(mediaPlayback.subscribe, mediaPlayback.current) !==
+    null;
   useEffect(() => {
     const video = document.createElement("video");
     Object.assign(video, { src, muted: true, loop: true, playsInline: true });
@@ -81,10 +127,31 @@ function Clip({ src, playing }: { src: string; playing: boolean }) {
   }, [src]);
   useEffect(() => {
     const video = texture?.image as HTMLVideoElement | undefined;
-    // When the browser does not let it play, the images stay.
-    if (playing) video?.play().catch(() => {});
-    else video?.pause();
-  }, [texture, playing]);
+    if (!video || !playing || busy) return;
+    const play = () => {
+      if (document.hidden) return video.pause();
+      video.muted = !preferences.get().sound;
+      video.play().catch((error: DOMException) => {
+        // Sound left on in an earlier visit waits for the first click or key.
+        if (error.name !== "NotAllowedError" || video.muted) return;
+        video.muted = true;
+        video.play().catch(() => {}); // The images stay.
+        gestures.forEach((name) =>
+          document.addEventListener(name, play, { once: true }),
+        );
+      });
+    };
+    play();
+    // Right in the click that turns the sound on, as phones require.
+    const unsubscribe = preferences.subscribe(play);
+    document.addEventListener("visibilitychange", play);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", play);
+      gestures.forEach((name) => document.removeEventListener(name, play));
+      video.pause();
+    };
+  }, [texture, playing, busy]);
   return (
     texture &&
     started && (
@@ -151,10 +218,12 @@ export default function NowShowing({
           anchorX="left"
           anchorY="top"
           fontSize={0.12}
+          lineHeight={1.4}
           color="#4c453e"
         >
           {CLIP.credit}
         </Text>
+        <SoundSwitch />
       </group>
       <group
         position={[1.45, 3.75, 0.01]}
