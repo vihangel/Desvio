@@ -68,7 +68,7 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
 - `20261224090000_desvio_room_capacity.sql`: **ainda não aplicada**. Aumenta de 4 para 10 o número de objetos 3D por sala, para caberem todas as peças de "Entre Fios & Tramas". Não altera dados. Sem ela, o site e o botão "Montar como na exposição" funcionam; só não dá para salvar uma sala com mais de 4 objetos 3D.
 
 - `20261225090000_desvio_chat.sql`: conversa entre visitantes. **Aplicada.**
-- `20261226090000_desvio_chat_accounts.sql`: **ainda não aplicada**. Escrever na conversa passa a exigir conta. Depende da anterior. No painel do Supabase, em Authentication, deixe ligado "Allow new users to sign up" e desligue "Confirm email". A concessão inicial de administração deixa de valer quando já existe uma pessoa administradora; em um banco vazio, crie essa conta antes de abrir os cadastros.
+- `20261226090000_desvio_chat_accounts.sql`: **aplicada em 25/12/2026**. Escrever na conversa passa a exigir conta. Depende da anterior. No painel do Supabase, em Authentication, deixe ligado "Allow new users to sign up" e desligue "Confirm email". A concessão inicial de administração deixa de valer quando já existe uma pessoa administradora; em um banco vazio, crie essa conta antes de abrir os cadastros.
 
 ## Tarefas avulsas
 
