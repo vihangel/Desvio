@@ -32,6 +32,7 @@ export function PreviewScreen({
       <VisitPage
         key={focus ?? "preview"}
         works={selectArtworks(view)}
+        artists={view.artists}
         rooms={view.rooms}
         books={booksOf(view.exhibition)}
         onSelect={setSelected}

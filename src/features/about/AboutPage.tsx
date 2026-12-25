@@ -9,7 +9,12 @@ import {
 } from "lucide-react";
 import AppLink from "../../shared/AppLink";
 import type { Page } from "../../app/routes";
-import { ABOUT_INTRO, ABOUT_QUOTE } from "../../shared/aboutMuseum";
+import {
+  ABOUT_COLLECTION,
+  ABOUT_INTRO,
+  ABOUT_QUOTE,
+  RESIDENCY,
+} from "../../shared/aboutMuseum";
 import { references, type ReferenceId } from "../../shared/references";
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
@@ -47,12 +52,6 @@ const foundations: [title: string, text: string, sources: ReferenceId[]][] = [
     ["caswell", "tmdc"],
   ],
 ];
-const residency = [
-  ["Sala própria", "Cada pessoa residente tem uma sala no museu."],
-  ["Autoria da expografia", "A pessoa artista decide como montar a sala."],
-  ["Revisão curatorial", "A curadoria acompanha e revisa as propostas."],
-  ["Arquivo histórico", "Exposições anteriores ficam registradas."],
-];
 export default function AboutPage({
   onVisit,
   onCollection,
@@ -85,11 +84,7 @@ export default function AboutPage({
         </h2>
         <div>
           <p className="about-quote">{ABOUT_QUOTE}</p>
-          <p>
-            O acervo combina obras em duas e três dimensões, exposições
-            temporárias e novas linguagens imersivas, respeitando autoria,
-            contexto, acessibilidade e direitos de reprodução.
-          </p>
+          <p>{ABOUT_COLLECTION}</p>
           <p>
             Mais do que copiar salas físicas, o Desvio quer permitir contemplar
             obras em 2D, experienciar objetos 3D e acessar narrativas de forma
@@ -178,7 +173,7 @@ export default function AboutPage({
           <div className="eyebrow">05 · RESIDÊNCIAS</div>
           <h2>Uma sala para cada pessoa residente</h2>
           <ol>
-            {residency.map(([title, text]) => (
+            {RESIDENCY.map(([title, text]) => (
               <li key={title}>
                 <b>{title}</b>
                 <span>{text}</span>

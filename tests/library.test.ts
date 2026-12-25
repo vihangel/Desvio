@@ -6,6 +6,8 @@ import {
   freeSeat,
   floorPlan,
   LIBRARY,
+  MEMORY,
+  planRoute,
   seatAt,
   seatsIn,
   spaceAt,
@@ -43,7 +45,7 @@ describe("library", () => {
       expect(library.kind).toBe("library");
       expect(canStand(plan, arrivalSpot(library))).toBe(true);
       // The library closes the museum, from one side to the other.
-      expect(library.width).toBe(spaceById(plan, "passage").width);
+      expect(library.width).toBe(spaceById(plan, MEMORY).width);
       // Nobody walks through the furniture.
       for (const { x, z } of plan.taken)
         expect(canStand(plan, { x, z })).toBe(false);
@@ -56,13 +58,29 @@ describe("library", () => {
     for (const seat of plan.seats) {
       expect(canStand(plan, seat), seat.id).toBe(false);
       expect(canStand(plan, seat.exit), seat.id).toBe(true);
-      expect(["reception", LIBRARY]).toContain(spaceAt(plan, seat).id);
+      expect(["reception", LIBRARY, MEMORY]).toContain(spaceAt(plan, seat).id);
       expect(spaceAt(plan, seat.exit)).toBe(spaceAt(plan, seat));
       // Positions reach the others rounded to the centimetre.
       const short = (n: number) => Math.round(n * 100) / 100;
       expect(seatAt(plan, { x: short(seat.x), z: short(seat.z) })).toBe(seat);
       expect(seatAt(plan, seat.exit)).toBeUndefined();
     }
+  });
+  it("leaves the way suggested on the map clear in the memory space", () => {
+    const plan = floorPlan(seed.rooms);
+    const route = planRoute(plan);
+    const spots = route.slice(1).flatMap((to, i) =>
+      Array.from({ length: 101 }, (_, n) => ({
+        x: route[i].x + ((to.x - route[i].x) * n) / 100,
+        z: route[i].z + ((to.z - route[i].z) * n) / 100,
+      })),
+    );
+    // Away from the doors, whose walls are not furniture.
+    const { z, depth } = spaceById(plan, MEMORY);
+    const inside = spots.filter((p) => p.z < z + depth / 2 - 0.5);
+    expect(inside.length).toBeGreaterThan(100);
+    for (const spot of inside)
+      expect(canStand(plan, spot), JSON.stringify(spot)).toBe(true);
   });
   it("offers the closest seat nobody has taken", () => {
     const plan = floorPlan(seed.rooms);

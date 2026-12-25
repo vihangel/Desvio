@@ -2,15 +2,21 @@ import type { Artwork, ExhibitionRoom } from "./entities";
 import { ROOM_DEPTH } from "./constants";
 import { LIBRARY_FURNITURE, LIBRARY_SEATS, type Seat } from "./libraryLayout";
 import { roomAmbience } from "./lighting";
+import {
+  MEMORY_DEPTH,
+  MEMORY_FURNITURE,
+  MEMORY_SEATS,
+  MEMORY_WAY,
+} from "./memoryLayout";
 // The museum's floor plan, derived from the list of rooms. The 3D scene, the
 // walking limits, the guided route and the map all read it, so a room added in
 // the admin shows up in every one of them.
 //
-//   passage            passage           The rooms go in along the left side and
+//   memory             memory            The rooms go in along the left side and
 //   ┌─────────┐        ┌─────────┐       come back along the right one, ending
 //   │ library │        │ library │       at the reception again. The library
-//   ├────┬────┤        ├────┬────┤       takes the whole far end; an odd number
-//   │ 1  │ 2  │        │ 2  │ ·  │       of rooms leaves a lounge (·).
+//   ├────┬────┤        ├────┬────┤       and the memory space take the far end;
+//   │ 1  │ 2  │        │ 2  │ ·  │       an odd number of rooms leaves a lounge (·).
 //   └────┴────┘        ├────┼────┤
 //    reception         │ 1  │ 3  │
 //                      └────┴────┘
@@ -21,7 +27,7 @@ export interface FloorPoint {
   x: number;
   z: number;
 }
-export type SpaceKind = "reception" | "room" | "lounge" | "library" | "passage";
+export type SpaceKind = "reception" | "room" | "lounge" | "library" | "memory";
 export interface Space {
   id: string;
   kind: SpaceKind;
@@ -53,18 +59,18 @@ export interface FloorPlan {
   // Floor taken by benches and planters. `shift` is how far each set is from
   // the reception's, which is the one modelled in Blender.
   furniture: (Area & { shift: FloorPoint })[];
-  // Floor nobody walks on: that furniture and the library's.
+  // Floor nobody walks on: that furniture and the one in the spaces at the end.
   taken: Area[];
   // Where people can sit.
   seats: Seat[];
 }
 export const RECEPTION = "reception";
 export const LIBRARY = "library";
+export const MEMORY = "memory";
 export const DOOR_WIDTH = 3.4;
 export const DOOR_HEIGHT = 3.1;
 export const WING = 5.1; // from the centre line to the middle of a room
 const HALF_ROOM = ROOM_DEPTH / 2;
-const PASSAGE_DEPTH = 3.4;
 // The reception matches the model made by tools/reception/build.py.
 export const RECEPTION_SPACE = {
   left: -7.4,
@@ -164,19 +170,19 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     outline: rectangle(0, -rows * ROOM_DEPTH, WING * 4, ROOM_DEPTH),
   };
   const end = library.z - HALF_ROOM;
-  const passage: Space = {
-    id: "passage",
-    kind: "passage",
-    name: "Passagem",
+  const memory: Space = {
+    id: MEMORY,
+    kind: "memory",
+    name: "Memória",
     x: 0,
-    z: end - PASSAGE_DEPTH / 2,
+    z: end - MEMORY_DEPTH / 2,
     width: WING * 4,
-    depth: PASSAGE_DEPTH,
-    outline: rectangle(0, end - PASSAGE_DEPTH / 2, WING * 4, PASSAGE_DEPTH),
+    depth: MEMORY_DEPTH,
+    outline: rectangle(0, end - MEMORY_DEPTH / 2, WING * 4, MEMORY_DEPTH),
   };
   const entrance = reception();
   const doors = [left, right].flatMap((wing, side) => {
-    const chain = [entrance, ...wing, library, passage];
+    const chain = [entrance, ...wing, library, memory];
     return chain.slice(1).map((space, i): Door => ({
       x: side ? WING : -WING,
       z: HALF_ROOM - i * ROOM_DEPTH,
@@ -203,15 +209,20 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       exit: moved(seat.exit, by),
     }));
   return {
-    spaces: [entrance, ...left, ...right, library, passage],
+    spaces: [entrance, ...left, ...right, library, memory],
     doors,
     furniture,
-    taken: [...furniture, ...LIBRARY_FURNITURE.map((f) => moved(f, library))],
+    taken: [
+      ...furniture,
+      ...LIBRARY_FURNITURE.map((f) => moved(f, library)),
+      ...MEMORY_FURNITURE.map((f) => moved(f, memory)),
+    ],
     seats: [
       ...furniture.flatMap(({ shift }, i) =>
         seats(BENCH_SEATS, shift, i ? "-convivio" : ""),
       ),
       ...seats(LIBRARY_SEATS, library),
+      ...seats(MEMORY_SEATS, memory),
     ],
   };
 }
@@ -262,7 +273,7 @@ export function stepTo(plan: FloorPlan, from: FloorPoint, to: FloorPoint) {
 // Where people arrive in a space: a few steps in, looking further ahead.
 export function arrivalSpot({ kind, x, z }: Space): FloorPoint {
   if (kind === "reception") return { x: 0, z: RECEPTION_SPACE.front - 1.1 };
-  return { x, z: kind === "passage" ? z : z + 5.2 };
+  return { x, z: z + (kind === "memory" ? 4.5 : 5.2) };
 }
 // The seat at a point, if any. Nobody can stand on one, so whoever is there is
 // sitting, and there is no need to say so to the others.
@@ -304,9 +315,11 @@ export function scatteredArrival(
   random: () => number = Math.random,
 ): FloorPoint {
   const spot = arrivalSpot(space);
+  // Closer together where there is a phrase to read, which a phone would crop.
+  const [aside, ahead] = space.kind === "memory" ? [0.8, 0.5] : [3.6, 1.6];
   const { x, z } = stepTo(plan, spot, {
-    x: spot.x + (random() - 0.5) * 3.6,
-    z: spot.z - random() * 1.6,
+    x: spot.x + (random() - 0.5) * aside,
+    z: spot.z - random() * ahead,
   });
   return { x, z };
 }
@@ -357,27 +370,28 @@ export const spaceById = (plan: FloorPlan, id: string) =>
 // Colour of each space on the map: rooms take the colour of their walls.
 const SHARED_COLORS: Partial<Record<SpaceKind, string>> = {
   library: "#e9cfa1",
+  memory: "#f1c3b8",
   lounge: "#d5e3cf",
 };
 export const spaceColor = ({ kind, room }: Space) =>
   room ? roomAmbience(room).wallColor : (SHARED_COLORS[kind] ?? "#ffffff");
+const MARKS: Partial<Record<SpaceKind, string>> = {
+  library: "B",
+  memory: "M",
+  lounge: "C",
+};
 // What identifies a space on the map, in the drawing and in the list: the
 // number of a room, or a letter.
 export const mapMark = ({ kind, room }: Space) =>
-  room
-    ? String(room.order + 1)
-    : kind === "library"
-      ? "B"
-      : kind === "lounge"
-        ? "C"
-        : "";
-// The spaces with a mark: rooms in order, then the library and the lounge.
+  room ? String(room.order + 1) : (MARKS[kind] ?? "");
+// The spaces with a mark: rooms in order, then the others.
 export const markedSpaces = (plan: FloorPlan) => [
   ...plan.spaces
     .filter((s) => s.room)
     .sort((a, b) => a.room!.order - b.room!.order),
-  ...plan.spaces.filter((s) => s.kind === "library"),
-  ...plan.spaces.filter((s) => s.kind === "lounge"),
+  ...(["library", "memory", "lounge"] as const).flatMap((kind) =>
+    plan.spaces.filter((s) => s.kind === kind),
+  ),
 ];
 export const roomSpace = (plan: FloorPlan, roomId: string) =>
   plan.spaces.find((s) => s.room?.id === roomId);
@@ -432,12 +446,12 @@ export function planRoute(plan: FloorPlan): FloorPoint[] {
     plan.doors.filter((d) => Math.sign(d.x) === side);
   const left = wing(-1);
   const right = wing(1);
-  const passage = plan.spaces.find((s) => s.kind === "passage")!;
+  const way = spaceById(plan, MEMORY).z + MEMORY_WAY;
   return [
     { x: 0, z: 9 },
     { x: left[0].x, z: left[0].z + 1.5 },
-    { x: left[0].x, z: passage.z },
-    { x: right[0].x, z: passage.z },
+    { x: left[0].x, z: way },
+    { x: right[0].x, z: way },
     { x: right[0].x, z: right[0].z + 1.5 },
   ];
 }

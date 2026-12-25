@@ -14,13 +14,19 @@ import {
 } from "lucide-react";
 import type { ChatService } from "../../domain/chat";
 import type { CompanyConnection } from "../../domain/company";
-import type { Artwork, Book, ExhibitionRoom } from "../../domain/entities";
+import type {
+  Artist,
+  Artwork,
+  Book,
+  ExhibitionRoom,
+} from "../../domain/entities";
 import {
   arrivalSpot,
   floorPlan,
   freeSeat,
   seatsIn,
   LIBRARY,
+  MEMORY,
   placeInPlan,
   RECEPTION,
   spaceById,
@@ -45,13 +51,14 @@ const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
   lounge: "Uma pausa entre as salas.",
   library: "Escolha um livro para abrir o texto, ou uma cadeira para sentar.",
-  passage: "Liga as salas dos dois lados do museu.",
+  memory: "O acervo no mapa de Mato Grosso.",
   room: "",
 };
 const Gallery = lazy(() => import("../../gallery/Gallery"));
 type Panel = "works" | "map" | "people" | "books";
 export default function VisitPage({
   works: storedWorks,
+  artists,
   rooms,
   books = [],
   onSelect,
@@ -63,6 +70,7 @@ export default function VisitPage({
   chatService,
 }: {
   works: Artwork[];
+  artists: Artist[];
   rooms: ExhibitionRoom[];
   books?: Book[];
   onSelect: (art: Artwork) => void;
@@ -153,6 +161,7 @@ export default function VisitPage({
       .sort((a, b) => a.order - b.order)
       .map((r) => ({ id: r.id, label: `${r.order + 1} · ${r.name}` })),
     { id: LIBRARY, label: "Biblioteca" },
+    { id: MEMORY, label: "Memória" },
   ];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
   const jump = useCallback((id: string) => {
@@ -201,6 +210,7 @@ export default function VisitPage({
             onAbout={onAbout}
             onReadTexts={readTexts}
             onVideoFocus={videoFocus}
+            artists={artists}
             books={books}
             onOpenBook={setBook}
             seat={seat}
@@ -250,7 +260,7 @@ export default function VisitPage({
         <label className="room-select">
           <span className="sr-only">Ir para a sala</span>
           <select value={here} onChange={(e) => jump(e.target.value)}>
-            {/* The lounge and the passage are only listed while there. */}
+            {/* The lounge is only listed while there. */}
             {!destinations.some((d) => d.id === here) && (
               <option value={here}>{space.name}</option>
             )}

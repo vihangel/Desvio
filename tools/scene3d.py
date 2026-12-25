@@ -1,5 +1,6 @@
 """What the museum's modelled spaces share: materials, furniture, plants and the
-light "baked" into the textures. Used by tools/reception and tools/library.
+light "baked" into the textures. Used by the build.py of
+each space (tools/reception, tools/library, tools/memory).
 
 Coordinates are the site's (x right, y up, z towards the entrance).
 """
@@ -236,6 +237,11 @@ def lettering(body, x, y, z, size, mat, spacing=1.0, line=1.0, bold=False):
 
 
 # --- furniture and plants ----------------------------------------------------
+def place(x, z, angle=0.0):
+    """Turned by `angle` from facing +z, towards +x."""
+    return Matrix.Translation((x, 0, z)) @ Matrix.Rotation(angle, 4, "Y")
+
+
 def bench(x, z, length):
     """Runs along z, facing the room."""
     box("bench-seat", x - 0.3, x + 0.3, 0.36, 0.42, z - length / 2, z + length / 2, WOOD, "bench", bevel=0.006)

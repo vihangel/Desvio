@@ -111,8 +111,6 @@ function throughDoors(
     );
     const next = door.between.find((id) => id !== here.id);
     here = plan.spaces.find((s) => s.id === next) ?? here;
-    if (i < doors.length - 1 && here.kind === "passage")
-      points.push({ x: 0, z: here.z });
     if (i < doors.length - 1 && here.kind === "reception")
       points.push({ x: 0, z: door.z + 2.6 });
   });

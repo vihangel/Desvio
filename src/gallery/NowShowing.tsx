@@ -1,27 +1,15 @@
-import {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Suspense, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text, useCursor, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
 import type { Space } from "../domain/floorPlan";
-import { mediaPlayback } from "../shared/mediaPlayback";
 import { prefersReducedMotion } from "../shared/motion";
 import { preferences, usePreferences } from "../shared/preferences";
 import { ModelBoundary } from "./BakedSpace";
-// A short clip played over and over, silent until the visitor turns the sound
-// on. Until it plays, or if the browser does not let it, the screen shows the
+import ScreenClip, { CLIP } from "./ScreenClip";
+// Until the clip plays, or if the browser does not let it, the screen shows the
 // images of the works.
-const CLIP = {
-  src: "/video/em-cartaz.mp4",
-  credit:
-    "Trecho de “Emaranhados Psíquicos”, de Linscker Marim.\nImagens: Vitor Costa. Trilha sonora: Alma Miranda.",
-};
 const SCREEN = { width: 5.6, height: 3.15 };
 const INK = "#1c1a18";
 const RED = "#b3260f";
@@ -71,7 +59,6 @@ function Slides({ images }: { images: string[] }) {
     );
   });
 }
-const gestures = ["click", "keydown"] as const;
 function SoundSwitch() {
   const { sound } = usePreferences();
   const [hovered, setHovered] = useState(false);
@@ -102,64 +89,6 @@ function SoundSwitch() {
         {sound ? "Desligar som" : "Ligar o som"}
       </Text>
     </group>
-  );
-}
-function Clip({ src, playing }: { src: string; playing: boolean }) {
-  const [texture, setTexture] = useState<THREE.VideoTexture | null>(null);
-  const [started, setStarted] = useState(false);
-  // Any other video or narration the visitor plays comes first.
-  const busy =
-    useSyncExternalStore(mediaPlayback.subscribe, mediaPlayback.current) !==
-    null;
-  useEffect(() => {
-    const video = document.createElement("video");
-    Object.assign(video, { src, muted: true, loop: true, playsInline: true });
-    video.addEventListener("playing", () => setStarted(true), { once: true });
-    const own = new THREE.VideoTexture(video);
-    own.colorSpace = THREE.SRGBColorSpace;
-    setTexture(own);
-    return () => {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      own.dispose();
-    };
-  }, [src]);
-  useEffect(() => {
-    const video = texture?.image as HTMLVideoElement | undefined;
-    if (!video || !playing || busy) return;
-    const play = () => {
-      if (document.hidden) return video.pause();
-      video.muted = !preferences.get().sound;
-      video.play().catch((error: DOMException) => {
-        // Sound left on in an earlier visit waits for the first click or key.
-        if (error.name !== "NotAllowedError" || video.muted) return;
-        video.muted = true;
-        video.play().catch(() => {}); // The images stay.
-        gestures.forEach((name) =>
-          document.addEventListener(name, play, { once: true }),
-        );
-      });
-    };
-    play();
-    // Right in the click that turns the sound on, as phones require.
-    const unsubscribe = preferences.subscribe(play);
-    document.addEventListener("visibilitychange", play);
-    return () => {
-      unsubscribe();
-      document.removeEventListener("visibilitychange", play);
-      gestures.forEach((name) => document.removeEventListener(name, play));
-      video.pause();
-    };
-  }, [texture, playing, busy]);
-  return (
-    texture &&
-    started && (
-      <mesh position={[0, 0, 0.012]}>
-        <planeGeometry args={[SCREEN.width, SCREEN.height]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-    )
   );
 }
 // The exhibition of the first room, on the wall the reception's benches face.
@@ -212,7 +141,7 @@ export default function NowShowing({
             </Suspense>
           </ModelBoundary>
         )}
-        <Clip src={CLIP.src} playing={here && !stopped} />
+        <ScreenClip {...SCREEN} playing={here && !stopped} />
         <Text
           position={[-SCREEN.width / 2, -SCREEN.height / 2 - 0.17, 0]}
           anchorX="left"

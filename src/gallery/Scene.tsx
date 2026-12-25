@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
-import type { Artwork, Book } from "../domain/entities";
+import type { Artist, Artwork, Book } from "../domain/entities";
 import {
   connected,
   LIBRARY,
+  MEMORY,
   RECEPTION,
   roomSpace,
   spaceById,
@@ -14,6 +15,7 @@ import { roomAmbience } from "../domain/lighting";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
 import Library from "./Library";
+import Memory from "./Memory";
 import Seats from "./Seats";
 import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
@@ -22,7 +24,7 @@ import RoomLights from "./RoomLights";
 import RoomShell from "./RoomShell";
 import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
-import { Lounge, Passage } from "./SharedSpaces";
+import { Lounge } from "./SharedSpaces";
 import RoomSet from "./scenery/RoomSet";
 import { standsInTheWay } from "./walkPath";
 export interface SceneProps {
@@ -34,6 +36,7 @@ export interface SceneProps {
   onGoTo: (space: string) => void;
   onAbout?: () => void;
   onReadTexts?: () => void;
+  artists: Artist[];
   books: Book[];
   onOpenBook: (book: Book) => void;
   // Where the visitor is sitting, if they are.
@@ -62,6 +65,7 @@ export default function Scene({
   onGoTo,
   onAbout,
   onReadTexts,
+  artists,
   books,
   onOpenBook,
   seat,
@@ -95,10 +99,13 @@ export default function Scene({
     [works, plan],
   );
   const here = spaceById(plan, current).room;
-  // The library's model waits until the visitor is next to it.
-  const [nearLibrary, setNearLibrary] = useState(false);
+  // The models at the far end wait until the visitor is next to them.
+  const [near, setNear] = useState({ library: false, memory: false });
   useEffect(() => {
-    if (connected(plan, current, LIBRARY)) setNearLibrary(true);
+    setNear((was) => ({
+      library: was.library || connected(plan, current, LIBRARY),
+      memory: was.memory || connected(plan, current, MEMORY),
+    }));
   }, [plan, current]);
   return (
     <>
@@ -155,15 +162,28 @@ export default function Scene({
               plan={plan}
               space={space}
               books={books}
-              ready={nearLibrary}
+              ready={near.library}
               active={enabled && current === LIBRARY}
               onOpenBook={onOpenBook}
             />
           );
         if (space.kind === "lounge")
           return <Lounge key={space.id} space={space} />;
-        if (space.kind === "passage")
-          return <Passage key={space.id} space={space} />;
+        if (space.kind === "memory")
+          return (
+            <Memory
+              key={space.id}
+              plan={plan}
+              space={space}
+              artists={artists}
+              works={works}
+              books={books}
+              ready={near.memory}
+              active={enabled && current === MEMORY}
+              onSelect={onSelect}
+              onOpenBook={onOpenBook}
+            />
+          );
         if (!room) return null;
         return (
           <group key={space.id}>

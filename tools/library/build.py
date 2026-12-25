@@ -212,11 +212,6 @@ for y in (1.3, 1.92, 2.54):
 
 
 # --- furniture ---------------------------------------------------------------
-def place(x, z, angle=0.0):
-    """Turned by `angle` from facing +z, towards +x."""
-    return Matrix.Translation((x, 0, z)) @ Matrix.Rotation(angle, 4, "Y")
-
-
 def leg(frame, x, z, top, lean_x=0.0, lean_z=0.0, r=0.019, mat=OAK, group="chairs"):
     base = Matrix.Translation((x, 0, z)) @ Matrix.Shear("XZ", 4, (0, 0))
     corners = []

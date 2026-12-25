@@ -163,6 +163,7 @@ export default function App() {
             {page === "visit" && (
               <VisitPage
                 works={works}
+                artists={snapshot.artists}
                 rooms={snapshot.rooms}
                 books={booksOf(snapshot.exhibition)}
                 onSelect={setSelected}

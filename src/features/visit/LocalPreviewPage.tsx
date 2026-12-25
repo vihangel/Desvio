@@ -130,6 +130,7 @@ export default function LocalPreviewPage({
         <VisitPage
           key={focusId}
           works={works}
+          artists={snapshot.artists}
           rooms={snapshot.rooms}
           initialWorkId={focusId}
           initialGuided={false}
