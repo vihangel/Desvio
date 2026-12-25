@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   planBounds,
   planWalls,
-  LIBRARY,
+  mapMark,
+  markedSpaces,
   RECEPTION,
   spaceById,
   spaceColor,
+  WING,
   type FloorPlan,
   type FloorPoint,
 } from "../../domain/floorPlan";
@@ -56,13 +58,8 @@ export default function MapPanel({
     follow();
     return () => cancelAnimationFrame(frame);
   }, [open, visitor]);
-  const places = [
-    spaceById(plan, RECEPTION),
-    ...plan.spaces
-      .filter((s) => s.room)
-      .sort((a, b) => a.room!.order - b.room!.order),
-    spaceById(plan, LIBRARY),
-  ];
+  const marked = markedSpaces(plan);
+  const places = [spaceById(plan, RECEPTION), ...marked];
   return (
     <div className="museum-map">
       <button
@@ -92,14 +89,16 @@ export default function MapPanel({
               />
             ))}
             <path className="map-walls" d={walls} />
-            {plan.spaces.map(
-              ({ id, room, x, z }) =>
-                room && (
-                  <text key={id} x={x} y={z}>
-                    {room.order + 1}
-                  </text>
-                ),
-            )}
+            {marked.map((space) => (
+              <text
+                key={space.id}
+                // Beside the table, where people arrive and sit.
+                x={space.x - (space.kind === "library" ? WING : 0)}
+                y={space.z}
+              >
+                {mapMark(space)}
+              </text>
+            ))}
             <g ref={pin} className="map-pin">
               <path d="M0 -4.6L2.6 -1.2H-2.6Z" />
               <circle r="1.7" />
@@ -110,17 +109,21 @@ export default function MapPanel({
               Você está aqui: <b>{spaceById(plan, here).name}</b>
             </p>
             <ul>
-              {places.map(({ id, name, room }) => (
-                <li key={id}>
-                  <button
-                    aria-current={id === here ? "location" : undefined}
-                    onClick={() => onGoTo(id)}
-                  >
-                    <b>{room ? `${room.order + 1} · ${name}` : name}</b>
-                    {room?.subtitle && <small>{room.subtitle}</small>}
-                  </button>
-                </li>
-              ))}
+              {places.map((space) => {
+                const { id, name, room } = space;
+                const mark = mapMark(space);
+                return (
+                  <li key={id}>
+                    <button
+                      aria-current={id === here ? "location" : undefined}
+                      onClick={() => onGoTo(id)}
+                    >
+                      <b>{mark ? `${mark} · ${name}` : name}</b>
+                      {room?.subtitle && <small>{room.subtitle}</small>}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>

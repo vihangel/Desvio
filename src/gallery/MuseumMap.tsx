@@ -3,6 +3,8 @@ import { Line, Text } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
+  mapMark,
+  markedSpaces,
   planBounds,
   planRoute,
   planWalls,
@@ -94,9 +96,7 @@ export default function MuseumMap({
     const [x, y] = at(visitor.current);
     marker.current?.position.set(x, y, 0.012);
   });
-  const rooms = plan.spaces
-    .filter((s) => s.room)
-    .sort((a, b) => a.room!.order - b.room!.order);
+  const places = markedSpaces(plan);
   const go =
     (id: string) => (e: { delta: number; stopPropagation(): void }) => {
       // Dragging to look around is not a click.
@@ -108,7 +108,7 @@ export default function MuseumMap({
   const listWidth = 1.78 - list;
   const row = Math.min(
     0.36,
-    (DRAWING.top - DRAWING.bottom - 0.42) / rooms.length,
+    (DRAWING.top - DRAWING.bottom - 0.42) / places.length,
   );
   const size = Math.min(0.12, row * 0.4);
   return (
@@ -139,15 +139,21 @@ export default function MuseumMap({
             <shapeGeometry args={[shape]} />
             {flat(spaceColor(space))}
           </mesh>
-          {/* Beside the route, which runs through the middle. */}
-          {space.room && (
+          {/* Beside the route, which runs through the middle of the rooms. */}
+          {mapMark(space) && (
             <Text
-              position={[...at({ x: space.x - 2.9, z: space.z }), 0.01]}
+              position={[
+                ...at({
+                  x: space.x - (space.kind === "library" ? 0 : 2.9),
+                  z: space.z,
+                }),
+                0.01,
+              ]}
               fontSize={Math.min(0.16, 5 * drawing.scale)}
               color={INK}
               raycast={ignorePointer}
             >
-              {space.room.order + 1}
+              {mapMark(space)}
             </Text>
           )}
         </group>
@@ -183,7 +189,7 @@ export default function MuseumMap({
         toneMapped={false}
         raycast={ignorePointer}
       />
-      {rooms.map((space, i) => (
+      {places.map((space, i) => (
         <group
           key={space.id}
           position={[list, DRAWING.top - i * row, 0]}
@@ -200,7 +206,7 @@ export default function MuseumMap({
             maxWidth={listWidth}
             whiteSpace="nowrap"
           >
-            {`${space.room!.order + 1}   ${space.name}`}
+            {`${mapMark(space)}   ${space.name}`}
           </Text>
           <Text
             position={[size * 1.55, -size * 1.4, 0]}
@@ -210,7 +216,7 @@ export default function MuseumMap({
             maxWidth={listWidth - size * 1.55}
             color="#6b6259"
           >
-            {space.room!.subtitle}
+            {space.room?.subtitle ?? ""}
           </Text>
         </group>
       ))}

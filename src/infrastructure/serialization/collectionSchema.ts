@@ -146,6 +146,10 @@ export const snapshotSchema = z.object({
           author: z.string(),
           // Never anything a browser could run.
           url: z.string().regex(/^https?:\/\//i),
+          theme: z
+            .enum(["artists", "zines", "archive", "theory"])
+            .optional()
+            .catch(undefined),
         }),
       )
       .optional(),

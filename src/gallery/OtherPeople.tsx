@@ -8,7 +8,8 @@ import {
   type Other,
   type Person,
 } from "../domain/company";
-import Figure, { type Stride } from "./Figure";
+import { seatAt, type FloorPlan } from "../domain/floorPlan";
+import Figure, { SITTING_DROP, type Stride } from "./Figure";
 import { turnTowards } from "./Walk";
 const INK = "#2b2724";
 const WALKING_SPEED = 3.2; // metres a second, as in Player
@@ -26,24 +27,29 @@ function OtherPerson({
   person,
   others,
   said,
+  plan,
 }: {
   person: Person;
+  plan: FloorPlan;
   said?: string;
   others: Company["others"];
 }) {
   const { camera } = useThree();
   const body = useRef<THREE.Group>(null);
   const figure = useRef<THREE.Group>(null);
+  const caption = useRef<THREE.Group>(null);
   const placed = useRef(false);
   const bubble = useRef<HTMLParagraphElement>(null);
-  const stride = useRef<Stride>({ travelled: 0, effort: 0 });
+  const stride = useRef<Stride>({ travelled: 0, effort: 0, sitting: 0 });
   useFrame((_, frame) => {
     const target = others.current.get(person.id);
     if (!body.current || !figure.current || !target) return;
     const delta = Math.min(frame, 0.1);
     const { position } = body.current;
     const away = Math.hypot(target.x - position.x, target.z - position.z);
-    const heading = target.yaw + Math.PI;
+    const seat = seatAt(plan, target);
+    // Sitting, only the head would follow the eyes.
+    const heading = (seat?.yaw ?? target.yaw) + Math.PI;
     let walked = 0;
     if (!placed.current || away > JUMP) {
       position.set(target.x, 0, target.z);
@@ -70,6 +76,14 @@ function OtherPerson({
       8,
       delta,
     );
+    current.sitting = THREE.MathUtils.damp(
+      current.sitting ?? 0,
+      seat && away < 0.3 ? 1 : 0,
+      6,
+      delta,
+    );
+    if (caption.current)
+      caption.current.position.y = -SITTING_DROP * current.sitting;
     // Never fills the visitor's view when they cross paths.
     body.current.visible =
       Math.hypot(
@@ -91,37 +105,45 @@ function OtherPerson({
           shadow={false}
         />
       </group>
-      <Billboard position={[0, 1.84, 0]}>
-        <Text
-          fontSize={0.13}
-          color={INK}
-          outlineWidth={0.03}
-          outlineColor="#fffaf3"
-        >
-          {animalName(person)}
-        </Text>
-      </Billboard>
-      {said && (
-        <Html
-          position={[0, 2, 0]}
-          zIndexRange={[4, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <p ref={bubble} className="speech">
-            {said}
-          </p>
-        </Html>
-      )}
+      <group ref={caption}>
+        <Billboard position={[0, 1.84, 0]}>
+          <Text
+            fontSize={0.13}
+            color={INK}
+            outlineWidth={0.03}
+            outlineColor="#fffaf3"
+          >
+            {animalName(person)}
+          </Text>
+        </Billboard>
+        {said && (
+          <Html
+            position={[0, 2, 0]}
+            zIndexRange={[4, 0]}
+            style={{ pointerEvents: "none" }}
+          >
+            <p ref={bubble} className="speech">
+              {said}
+            </p>
+          </Html>
+        )}
+      </group>
     </group>
   );
 }
 // The other visitors in the same space.
-export default function OtherPeople({ here, others, speech }: Company) {
+export default function OtherPeople({
+  here,
+  others,
+  speech,
+  plan,
+}: Company & { plan: FloorPlan }) {
   return here.map((person) => (
     <OtherPerson
       key={person.id}
       person={person}
       others={others}
+      plan={plan}
       said={speech?.get(person.id)}
     />
   ));

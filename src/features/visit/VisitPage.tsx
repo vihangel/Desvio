@@ -1,6 +1,7 @@
 import type { GalleryNavigation, VisitorState } from "../../gallery/types";
 import { lazy, Suspense, useState, useCallback, useMemo, useRef } from "react";
 import {
+  Armchair,
   BookOpen,
   Compass,
   FileText,
@@ -17,11 +18,14 @@ import type { Artwork, Book, ExhibitionRoom } from "../../domain/entities";
 import {
   arrivalSpot,
   floorPlan,
+  freeSeat,
   LIBRARY,
   placeInPlan,
   RECEPTION,
   spaceById,
 } from "../../domain/floorPlan";
+import { themeLabel, themeOf } from "../../domain/library";
+import type { Seat } from "../../domain/libraryLayout";
 import { scenographyFor } from "../../domain/scenography";
 import { tourStops } from "../../domain/tour";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
@@ -39,7 +43,7 @@ import { useCompany } from "./useCompany";
 const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
   lounge: "Uma pausa entre as salas.",
-  library: "Escolha um livro da estante para abrir o texto.",
+  library: "Escolha um livro para abrir o texto, ou uma cadeira para sentar.",
   passage: "Liga as salas dos dois lados do museu.",
   room: "",
 };
@@ -115,6 +119,21 @@ export default function VisitPage({
     here,
     open === "people",
   );
+  const [seat, setSeat] = useState<Seat | null>(null);
+  const { others } = company;
+  // On that seat, unless someone took it, or on the closest one.
+  const sit = useCallback(
+    (wanted?: Seat) => {
+      const free = freeSeat(
+        plan,
+        wanted ?? visitor.current,
+        others.current.values(),
+      );
+      if (free && (!wanted || free.id === wanted.id)) setSeat(free);
+    },
+    [plan, others],
+  );
+  const stand = useCallback(() => setSeat(null), []);
   const [book, setBook] = useState<Book | null>(null);
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
@@ -136,11 +155,13 @@ export default function VisitPage({
   ];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
   const jump = useCallback((id: string) => {
+    setSeat(null);
     setWalking(false);
     setJumpTo((j) => ({ space: id, version: j.version + 1 }));
   }, []);
   // Takes the visitor to a work, without opening it: at once, or on foot.
   const goTo = (work: Artwork, walk = false) => {
+    setSeat(null);
     setWalking(walk);
     setJumpTo((j) => ({
       space: work.roomId,
@@ -181,6 +202,9 @@ export default function VisitPage({
             onVideoFocus={videoFocus}
             books={books}
             onOpenBook={setBook}
+            seat={seat}
+            onSit={sit}
+            onStand={stand}
             enabled={!disabled && !reading && !book}
             brightRooms={brightRooms}
             guided={guided}
@@ -197,7 +221,7 @@ export default function VisitPage({
       <p className="sr-only" aria-live="polite">
         {activeRoom
           ? `Sala ${activeRoom.order + 1} de ${rooms.length}: ${activeRoom.name}. ${roomWorks.length} obra(s).`
-          : `${space.name}.`}
+          : `${space.name}.${seat ? " Você se sentou." : ""}`}
       </p>
       <div className="viewer-top">
         <div className="scene-title">
@@ -299,6 +323,16 @@ export default function VisitPage({
           </button>
         )}
         {here === LIBRARY && (
+          <button
+            className="sit-toggle"
+            data-sitting={!!seat}
+            onClick={() => (seat ? stand() : sit())}
+          >
+            <Armchair size={18} aria-hidden="true" />
+            <span className="tool-label">{seat ? "Levantar" : "Sentar"}</span>
+          </button>
+        )}
+        {here === LIBRARY && (
           <div className="room-works">
             <button
               aria-expanded={open === "books"}
@@ -311,12 +345,14 @@ export default function VisitPage({
             </button>
             {open === "books" && (
               <ul id="library-list">
-                {books.map(({ id, title, author, url }) => (
-                  <li key={id}>
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      <b>{title}</b>
+                {books.map((b) => (
+                  <li key={b.id}>
+                    <a href={b.url} target="_blank" rel="noopener noreferrer">
+                      <b>{b.title}</b>
                       <small>
-                        {author}
+                        {[b.author, themeLabel(themeOf(b))]
+                          .filter(Boolean)
+                          .join(" · ")}
                         <span className="sr-only"> (abre em outra aba)</span>
                       </small>
                     </a>

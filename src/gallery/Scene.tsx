@@ -1,16 +1,18 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import type { Artwork, Book } from "../domain/entities";
 import {
   connected,
+  LIBRARY,
   roomSpace,
   spaceById,
   type FloorPlan,
 } from "../domain/floorPlan";
+import type { Seat } from "../domain/libraryLayout";
 import { roomAmbience } from "../domain/lighting";
-import Bookcase from "./Bookcase";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
+import Library from "./Library";
 import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
 import Reception from "./Reception";
@@ -32,6 +34,11 @@ export interface SceneProps {
   onReadTexts?: () => void;
   books: Book[];
   onOpenBook: (book: Book) => void;
+  // Where the visitor is sitting, if they are.
+  seat: Seat | null;
+  onSit: (seat: Seat) => void;
+  // Asked to walk while sitting.
+  onStand: () => void;
   enabled: boolean;
   // Works already placed in the plan (see placeInPlan).
   works: Artwork[];
@@ -55,6 +62,9 @@ export default function Scene({
   onReadTexts,
   books,
   onOpenBook,
+  seat,
+  onSit,
+  onStand,
   enabled,
   works,
   jumpTo,
@@ -83,6 +93,11 @@ export default function Scene({
     [works, plan],
   );
   const here = spaceById(plan, current).room;
+  // The library's model waits until the visitor is next to it.
+  const [nearLibrary, setNearLibrary] = useState(false);
+  useEffect(() => {
+    if (connected(plan, current, LIBRARY)) setNearLibrary(true);
+  }, [plan, current]);
   return (
     <>
       <color attach="background" args={["#dfdad0"]} />
@@ -103,9 +118,11 @@ export default function Scene({
         obstacles={obstacles}
         guide={guide}
         shared={shared}
+        seat={seat}
+        onStand={onStand}
         onArrive={() => onArrive?.()}
       />
-      {company && <OtherPeople {...company} />}
+      {company && <OtherPeople {...company} plan={plan} />}
       {guided && (
         <Guide
           plan={plan}
@@ -122,15 +139,23 @@ export default function Scene({
         onAbout={onAbout}
       />
       <DoorSigns plan={plan} />
-      <group
-        position={[plan.bookcase.x, 0, plan.bookcase.z]}
-        rotation={[0, -Math.PI / 2, 0]}
-      >
-        <Bookcase books={books} onOpen={enabled ? onOpenBook : undefined} />
-      </group>
       {plan.spaces.map((space) => {
         const { room } = space;
-        if (space.kind === "lounge" || space.kind === "library")
+        if (space.kind === "library")
+          return (
+            <Library
+              key={space.id}
+              plan={plan}
+              space={space}
+              books={books}
+              ready={nearLibrary}
+              active={enabled && current === LIBRARY}
+              seat={seat}
+              onOpenBook={onOpenBook}
+              onSit={onSit}
+            />
+          );
+        if (space.kind === "lounge")
           return <Lounge key={space.id} space={space} />;
         if (space.kind === "passage")
           return <Passage key={space.id} space={space} />;

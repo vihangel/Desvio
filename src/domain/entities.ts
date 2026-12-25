@@ -121,7 +121,10 @@ export interface Book {
   title: string;
   author: string;
   url: string;
+  // The shelf it stands on (see library.ts).
+  theme?: BookTheme;
 }
+export type BookTheme = "artists" | "zines" | "archive" | "theory";
 export interface Exhibition {
   id: Id;
   title: string;

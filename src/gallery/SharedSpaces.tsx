@@ -21,8 +21,7 @@ function Skylight({ width, depth }: { width: number; depth: number }) {
     </mesh>
   );
 }
-// A place to rest or, with the bookcase, the library. Its benches and plants
-// come with the reception's.
+// A place to rest. Its benches and plants come with the reception's.
 export function Lounge({ space }: { space: Space }) {
   return (
     <group position={[space.x, 0, space.z]}>

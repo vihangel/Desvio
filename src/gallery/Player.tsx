@@ -1,5 +1,7 @@
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import { useRef, useEffect } from "react";
+import type { Seat } from "../domain/libraryLayout";
+import { prefersReducedMotion } from "../shared/motion";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mobileInput } from "./mobileControls";
@@ -7,7 +9,6 @@ import Walk, { eachStep, facingError, turnTowards } from "./Walk";
 import { planPath, viewingSpot } from "./walkPath";
 import {
   arrivalSpot,
-  arrivalYaw,
   scatteredArrival,
   RECEPTION,
   spaceAt,
@@ -22,6 +23,7 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable ||
     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 const EYE_HEIGHT = 1.7;
+const SITTING_DOWN = 0.7; // seconds, and the same to stand up
 const STEP = 0.7; // metres covered by each step of the guided walk
 export default function Player({
   enabled,
@@ -34,7 +36,12 @@ export default function Player({
   guide,
   onArrive,
   shared = false,
+  seat,
+  onStand,
 }: {
+  // Where the visitor is sitting; asking to walk stands them up.
+  seat: Seat | null;
+  onStand: () => void;
   // There may be other people arriving at the same spot.
   shared?: boolean;
   guide: React.RefObject<GuideState>;
@@ -71,6 +78,14 @@ export default function Player({
       ? scatteredArrival(planRef.current, space)
       : arrivalSpot(space);
   });
+  const sitting = useRef<Seat | null>(null);
+  // Sitting down or standing up.
+  const glide = useRef<{
+    from: THREE.Vector3;
+    to: THREE.Vector3;
+    turn?: { from: number; by: number };
+    done: number;
+  } | null>(null);
   let previousX = 0,
     previousY = 0;
   useEffect(() => {
@@ -158,12 +173,41 @@ export default function Player({
       gl.domElement.removeEventListener("pointermove", move);
     };
   }, [camera, gl]);
+  // Before the effect below: going somewhere else wins over standing up.
+  useEffect(() => {
+    const before = sitting.current;
+    sitting.current = seat;
+    if (!seat && !before) return;
+    walk.current = null;
+    const from = camera.position.clone();
+    const to = seat
+      ? new THREE.Vector3(seat.x, seat.eye, seat.z)
+      : new THREE.Vector3(before!.exit.x, EYE_HEIGHT, before!.exit.z);
+    glide.current = {
+      from,
+      to,
+      turn: seat
+        ? {
+            from: yaw.current,
+            by: Math.atan2(
+              Math.sin(seat.yaw - yaw.current),
+              Math.cos(seat.yaw - yaw.current),
+            ),
+          }
+        : undefined,
+      done: prefersReducedMotion() ? 1 : 0,
+    };
+  }, [camera, seat]);
   useEffect(() => {
     walk.current = null;
+    if (glide.current && !sitting.current) {
+      camera.position.copy(glide.current.to);
+      glide.current = null;
+    }
     if (!jumpTo.focus) {
       const { x, z } = arrival.current(jumpTo.space);
       camera.position.set(x, EYE_HEIGHT, z);
-      yaw.current = arrivalYaw(spaceById(planRef.current, jumpTo.space));
+      yaw.current = 0;
       pitch.current = 0;
       return;
     }
@@ -244,7 +288,22 @@ export default function Player({
       mobileInput.strafe = 0;
       return;
     }
-    if (walk.current) {
+    if (glide.current) {
+      const { from, to, turn } = glide.current;
+      glide.current.done = Math.min(
+        1,
+        glide.current.done + Math.min(delta, 0.05) / SITTING_DOWN,
+      );
+      const { done } = glide.current;
+      const share = done * done * (3 - 2 * done);
+      camera.position.lerpVectors(from, to, share);
+      if (turn) {
+        yaw.current = turn.from + turn.by * share;
+        pitch.current *= 1 - share;
+      }
+      camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+      if (done === 1) glide.current = null;
+    } else if (walk.current) {
       eachStep(delta, (part) => {
         if (walk.current) stepWalk(walk.current, part);
       });
@@ -269,7 +328,9 @@ export default function Player({
       if (turn) yaw.current += turn * Math.min(delta, 0.05) * 1.9;
       d.addScaledVector(f, mobileInput.forward);
       d.addScaledVector(s, mobileInput.strafe);
-      if (d.lengthSq()) {
+      if (sitting.current) {
+        if (d.lengthSq()) onStand();
+      } else if (d.lengthSq()) {
         d.normalize().multiplyScalar(Math.min(delta, 0.05) * 3.2);
         const { x, z } = stepTo(
           plan,
@@ -278,7 +339,7 @@ export default function Player({
         );
         camera.position.set(x, EYE_HEIGHT, z);
       }
-      camera.position.y = EYE_HEIGHT;
+      camera.position.y = sitting.current?.eye ?? EYE_HEIGHT;
     }
     const { x, z } = camera.position;
     visitor.current = { x, z, yaw: yaw.current };

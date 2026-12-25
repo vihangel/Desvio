@@ -1,6 +1,11 @@
 import { useMemo } from "react";
 import type { Book } from "../../../domain/entities";
-import { MAX_BOOKS } from "../../../domain/library";
+import {
+  BOOK_THEMES,
+  MAX_BOOKS,
+  themeLabel,
+  themeOf,
+} from "../../../domain/library";
 import { booksOf } from "../../../shared/library";
 import {
   FormPage,
@@ -8,6 +13,7 @@ import {
   ListPage,
   NotFound,
   Section,
+  SelectField,
   TextField,
   UnsavedPill,
   UrlField,
@@ -35,7 +41,7 @@ export function LibraryScreen({ admin }: { admin: AdminContext }) {
   return (
     <ListPage
       title="Biblioteca"
-      description={`A estante em frente aos bancos do museu. Cada livro leva a um artigo ou página. ${books.length} de ${MAX_BOOKS} livros.`}
+      description={`As estantes da biblioteca do museu, por tema. Cada livro leva a um artigo ou página, e os últimos da lista também aparecem em destaque na parede. ${books.length} de ${MAX_BOOKS} livros.`}
       action={
         <button
           type="button"
@@ -52,7 +58,10 @@ export function LibraryScreen({ admin }: { admin: AdminContext }) {
           <li key={book.id} className="room-item">
             <ItemCard thumb={null} onOpen={() => open("library", book.id)}>
               <b>{book.title}</b>
-              <small>{book.author || new URL(book.url).hostname}</small>
+              <small>
+                {themeLabel(themeOf(book))} ·{" "}
+                {book.author || new URL(book.url).hostname}
+              </small>
             </ItemCard>
             <div className="reorder">
               <button
@@ -154,6 +163,13 @@ function BookForm({
           hint="Quem escreveu (opcional)."
           value={value.author}
           onChange={(author) => change({ author })}
+        />
+        <SelectField
+          label="Estante"
+          hint="O tema em que o livro fica guardado."
+          value={themeOf(value)}
+          options={BOOK_THEMES}
+          onChange={(theme) => change({ theme })}
         />
         <UrlField
           label="Link"

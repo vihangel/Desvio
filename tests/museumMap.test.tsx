@@ -32,5 +32,11 @@ it("follows the rooms created in the admin", () => {
   const after = render(RECEPTION, [...rooms, created]);
   expect(before).not.toContain("Sala nova");
   expect(after).toContain("4 · Sala nova");
-  expect(after.match(/<text/g)).toHaveLength(rooms.length + 1);
+  // An odd number of rooms leaves a lounge too.
+  expect(before.match(/<text/g)).toHaveLength(rooms.length + 1);
+  expect(before).toContain("B · Biblioteca");
+  expect(before).not.toContain("Convívio");
+  expect(after.match(/<text/g)).toHaveLength(rooms.length + 3);
+  expect(after).toContain("C · Convívio");
+  expect(after).toContain("B · Biblioteca");
 });

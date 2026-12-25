@@ -3,10 +3,14 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 const STEP = 0.7; // metres covered by each step
 // How far the figure has walked, and how much it is walking: 0 still, 1 full.
+// `sitting` goes from 0, on their feet, to 1.
 export interface Stride {
   travelled: number;
   effort: number;
+  sitting?: number;
 }
+// How much lower the body is when sitting.
+export const SITTING_DROP = 0.33;
 // One arm or leg, hanging from the point it swings around.
 function Limb({
   joint,
@@ -15,7 +19,9 @@ function Limb({
   length,
   color,
   shadow,
+  children,
 }: {
+  children?: React.ReactNode;
   joint: React.RefObject<THREE.Group | null>;
   position: [number, number, number];
   radius: number;
@@ -29,6 +35,7 @@ function Limb({
         <capsuleGeometry args={[radius, length - radius * 2, 4, 10]} />
         <meshStandardMaterial color={color} roughness={0.8} />
       </mesh>
+      {children}
     </group>
   );
 }
@@ -47,18 +54,25 @@ export default function Figure({
   const body = useRef<THREE.Group>(null);
   const leftLeg = useRef<THREE.Group>(null);
   const rightLeg = useRef<THREE.Group>(null);
+  const leftKnee = useRef<THREE.Group>(null);
+  const rightKnee = useRef<THREE.Group>(null);
   const leftArm = useRef<THREE.Group>(null);
   const rightArm = useRef<THREE.Group>(null);
   useFrame(() => {
-    const { effort, travelled } = stride.current;
+    const { effort, travelled, sitting = 0 } = stride.current;
     const phase = (travelled * Math.PI) / STEP;
     const swing = Math.sin(phase) * effort;
     if (body.current)
-      body.current.position.y = Math.abs(Math.cos(phase)) * 0.03 * effort;
-    if (leftLeg.current) leftLeg.current.rotation.x = swing * 0.55;
-    if (rightLeg.current) rightLeg.current.rotation.x = -swing * 0.55;
-    if (leftArm.current) leftArm.current.rotation.x = -swing * 0.45;
-    if (rightArm.current) rightArm.current.rotation.x = swing * 0.45;
+      body.current.position.y =
+        Math.abs(Math.cos(phase)) * 0.03 * effort - SITTING_DROP * sitting;
+    const bend = (sitting * Math.PI) / 2;
+    if (leftLeg.current) leftLeg.current.rotation.x = swing * 0.55 - bend;
+    if (rightLeg.current) rightLeg.current.rotation.x = -swing * 0.55 - bend;
+    if (leftKnee.current) leftKnee.current.rotation.x = bend;
+    if (rightKnee.current) rightKnee.current.rotation.x = bend;
+    const rest = sitting * 0.7;
+    if (leftArm.current) leftArm.current.rotation.x = -swing * 0.45 - rest;
+    if (rightArm.current) rightArm.current.rotation.x = swing * 0.45 - rest;
   });
   return (
     <group ref={body}>
@@ -80,12 +94,12 @@ export default function Figure({
       </mesh>
       {(
         [
-          [leftLeg, [0.09, 0.84, 0], 0.075, 0.82],
-          [rightLeg, [-0.09, 0.84, 0], 0.075, 0.82],
-          [leftArm, [0.225, 1.25, 0], 0.05, 0.6],
-          [rightArm, [-0.225, 1.25, 0], 0.05, 0.6],
+          [leftLeg, [0.09, 0.84, 0], 0.075, 0.49, leftKnee],
+          [rightLeg, [-0.09, 0.84, 0], 0.075, 0.49, rightKnee],
+          [leftArm, [0.225, 1.25, 0], 0.05, 0.6, null],
+          [rightArm, [-0.225, 1.25, 0], 0.05, 0.6, null],
         ] as const
-      ).map(([joint, position, radius, length], i) => (
+      ).map(([joint, position, radius, length, knee], i) => (
         <Limb
           key={i}
           joint={joint}
@@ -94,7 +108,19 @@ export default function Figure({
           length={length}
           color={color}
           shadow={shadow}
-        />
+        >
+          {knee && (
+            <Limb
+              joint={knee}
+              // The two halves overlap by the roundness of the knee.
+              position={[0, -0.34, 0]}
+              radius={0.074}
+              length={0.48}
+              color={color}
+              shadow={shadow}
+            />
+          )}
+        </Limb>
       ))}
     </group>
   );

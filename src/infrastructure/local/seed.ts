@@ -12,6 +12,7 @@ import type {
   CollectionState,
 } from "../../domain/entities";
 import { arrangeAsExhibited } from "../../domain/arrangement";
+import { removeRoom } from "../../domain/roomOperations";
 import { roomSlots } from "../../domain/slots";
 // Stable UUIDs keep fixtures importable into Postgres; slugs from v2 are migration-only.
 export const seedId = (n: number) =>
@@ -100,6 +101,9 @@ export function fromLegacy(works: LegacyArtwork[]): CollectionSnapshot {
 }
 export function createSeed(): CollectionState {
   const draft = fromLegacy(legacyWorks);
+  // O Sol's room left the museum with the works. Only here, not in the list of
+  // rooms, so the others keep the ids they share with the database.
+  removeRoom(draft, seedId(11));
   for (const room of draft.rooms) {
     const mountings = arrangeAsExhibited(
       room,

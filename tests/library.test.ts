@@ -3,11 +3,20 @@ import type { Book } from "../src/domain/entities";
 import {
   arrivalSpot,
   canStand,
+  freeSeat,
   floorPlan,
   LIBRARY,
+  seatAt,
+  spaceAt,
   spaceById,
 } from "../src/domain/floorPlan";
-import { MAX_BOOKS, validateBooks } from "../src/domain/library";
+import {
+  BOOK_THEMES,
+  MAX_BOOKS,
+  shelveBooks,
+  themeOf,
+  validateBooks,
+} from "../src/domain/library";
 import { LocalCollectionRepository } from "../src/infrastructure/local/LocalCollectionRepository";
 import { createSeed } from "../src/infrastructure/local/seed";
 import { snapshotSchema } from "../src/infrastructure/serialization/collectionSchema";
@@ -32,10 +41,59 @@ describe("library", () => {
       const library = spaceById(plan, LIBRARY);
       expect(library.kind).toBe("library");
       expect(canStand(plan, arrivalSpot(library))).toBe(true);
-      // Nobody walks into the bookcase, but one can stand right before it.
-      const { x, z } = plan.bookcase;
-      expect(canStand(plan, { x, z })).toBe(false);
-      expect(canStand(plan, { x: x - 0.6, z })).toBe(true);
+      // The library closes the museum, from one side to the other.
+      expect(library.width).toBe(spaceById(plan, "passage").width);
+      // Nobody walks through the furniture.
+      for (const { x, z } of plan.taken)
+        expect(canStand(plan, { x, z })).toBe(false);
+    }
+  });
+  it("has seats people can reach, leave and be seen on", () => {
+    const plan = floorPlan(seed.rooms);
+    expect(new Set(plan.seats.map((s) => s.id)).size).toBe(plan.seats.length);
+    for (const seat of plan.seats) {
+      expect(canStand(plan, seat), seat.id).toBe(false);
+      expect(canStand(plan, seat.exit), seat.id).toBe(true);
+      expect(spaceAt(plan, seat).id).toBe(LIBRARY);
+      // Positions reach the others rounded to the centimetre.
+      const short = (n: number) => Math.round(n * 100) / 100;
+      expect(seatAt(plan, { x: short(seat.x), z: short(seat.z) })).toBe(seat);
+      expect(seatAt(plan, seat.exit)).toBeUndefined();
+    }
+  });
+  it("offers the closest seat nobody has taken", () => {
+    const plan = floorPlan(seed.rooms);
+    const [first] = plan.seats;
+    expect(freeSeat(plan, first, [])).toBe(first);
+    expect(freeSeat(plan, first, [first])).not.toBe(first);
+    expect(freeSeat(plan, first, plan.seats)).toBeUndefined();
+  });
+  it("finds room for every book however the themes are divided", () => {
+    const themes = BOOK_THEMES.map((t) => t.value);
+    for (const counts of [
+      [0, 0, 0, 0],
+      [36, 0, 0, 0],
+      [10, 10, 10, 6],
+      [1, 1, 1, 33],
+      [0, 0, 4, 18],
+    ]) {
+      const books = counts.flatMap((n, t) =>
+        Array.from({ length: n }, (_, i) => ({
+          ...book(`${t}-${i}`),
+          theme: themes[t],
+        })),
+      );
+      const bays = shelveBooks(books);
+      expect(bays).toHaveLength(8);
+      expect(bays.slice(0, 4).map((b) => b.theme)).toEqual(themes);
+      for (const { theme, rows } of bays)
+        for (const row of rows) {
+          expect(row.length).toBeLessThanOrEqual(3);
+          for (const b of row) expect(themeOf(b)).toBe(theme);
+        }
+      const shelved = bays.flatMap((b) => b.rows.flat());
+      expect(new Set(shelved).size).toBe(books.length);
+      expect(shelved).toHaveLength(books.length);
     }
   });
   it("starts with the readings behind the museum, until the shelf changes", () => {

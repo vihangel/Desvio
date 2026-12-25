@@ -7,14 +7,14 @@ import { stateSchema } from "../src/infrastructure/local/schema";
 import { validateRecord } from "../src/domain/validation";
 it("supports additional rooms and reorders physical positions with their room", () => {
   const state = createSeed();
-  const room = { ...state.draft.rooms[0], id: crypto.randomUUID(), order: 3 };
+  const room = { ...state.draft.rooms[0], id: crypto.randomUUID(), order: 2 };
   state.draft.rooms.push(room);
-  expect(stateSchema.parse(state).draft.rooms).toHaveLength(4);
+  expect(stateSchema.parse(state).draft.rooms).toHaveLength(3);
   const placement = state.draft.placements[0];
   const before = [...placement.position];
   reflowRooms(state.draft, [
     room.id,
-    ...state.draft.rooms.slice(0, 3).map((r) => r.id),
+    ...state.draft.rooms.slice(0, 2).map((r) => r.id),
   ]);
   expect(placement.position[2]).toBe(before[2] - 12);
   expect(() => removeRoom(state.draft, placement.roomId)).toThrow("Mova");
@@ -55,7 +55,7 @@ it("rejects incompatible presentation and shrinking occupied rooms", async () =>
   ).toThrow("incompatível");
   await expect(
     repo.saveRoom(
-      { ...state.draft.rooms[2], pedestalSlots: 0 },
+      { ...state.draft.rooms[1], pedestalSlots: 0 },
       state.revision,
     ),
   ).rejects.toThrow("Mova");

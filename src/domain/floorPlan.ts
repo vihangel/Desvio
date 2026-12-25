@@ -1,17 +1,20 @@
 import type { Artwork, ExhibitionRoom } from "./entities";
 import { ROOM_DEPTH } from "./constants";
+import { LIBRARY_FURNITURE, LIBRARY_SEATS, type Seat } from "./libraryLayout";
 import { roomAmbience } from "./lighting";
 // The museum's floor plan, derived from the list of rooms. The 3D scene, the
 // walking limits, the guided route and the map all read it, so a room added in
 // the admin shows up in every one of them.
 //
 //   passage            passage           The rooms go in along the left side and
-//   ┌────┬────┐        ┌────┬────┐       come back along the right one, ending
-//   │ ·  │ B  │        │ 2  │ B  │       at the reception again. The library
-//   ├────┼────┤        ├────┼────┤       (B) is always at the far end; an even
-//   │ 1  │ 2  │        │ 1  │ 3  │       number leaves a lounge across (·).
-//   └────┴────┘        └────┴────┘
-//    reception          reception
+//   ┌─────────┐        ┌─────────┐       come back along the right one, ending
+//   │ library │        │ library │       at the reception again. The library
+//   ├────┬────┤        ├────┬────┤       takes the whole far end; an odd number
+//   │ 1  │ 2  │        │ 2  │ ·  │       of rooms leaves a lounge (·).
+//   └────┴────┘        ├────┼────┤
+//    reception         │ 1  │ 3  │
+//                      └────┴────┘
+//                       reception
 //
 // x runs left to right and z towards the entrance, in metres.
 export interface FloorPoint {
@@ -50,14 +53,16 @@ export interface FloorPlan {
   // Floor taken by benches and planters. `shift` is how far each set is from
   // the reception's, which is the one modelled in Blender.
   furniture: (Area & { shift: FloorPoint })[];
-  // Floor taken by the library's bookcase, against the wall the benches face.
-  bookcase: Area;
+  // Floor nobody walks on: that furniture and the library's.
+  taken: Area[];
+  // Where people can sit.
+  seats: Seat[];
 }
 export const RECEPTION = "reception";
 export const LIBRARY = "library";
 export const DOOR_WIDTH = 3.4;
 export const DOOR_HEIGHT = 3.1;
-const WING = 5.1; // from the centre line to the middle of a room
+export const WING = 5.1; // from the centre line to the middle of a room
 const HALF_ROOM = ROOM_DEPTH / 2;
 const PASSAGE_DEPTH = 3.4;
 // The reception matches the model made by tools/reception/build.py.
@@ -72,9 +77,6 @@ export const RECEPTION_SPACE = {
 };
 // The reception's benches and planters, along the glass wall.
 const FURNITURE: Area = { x: -6, z: 12.9, width: 2.9, depth: 7.2 };
-// Room for the longest shelf, and how far it stands from the wall.
-export const BOOKCASE = { length: 7, depth: 0.34 };
-const WALL_THICKNESS = 0.2;
 const rectangle = (
   x: number,
   z: number,
@@ -107,7 +109,7 @@ function reception(): Space {
 }
 export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
   const ordered = [...rooms].sort((a, b) => a.order - b.order);
-  const rows = Math.ceil((ordered.length + 1) / 2);
+  const rows = Math.ceil(ordered.length / 2);
   const cell = (
     side: -1 | 1,
     row: number,
@@ -126,25 +128,31 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
   };
   const asRoom = (side: -1 | 1, row: number, room: ExhibitionRoom) =>
     cell(side, row, { id: room.id, kind: "room", name: room.name, room });
-  const middle = Math.ceil(ordered.length / 2);
-  const left = ordered.slice(0, middle).map((room, i) => asRoom(-1, i, room));
-  if (left.length < rows)
-    left.push(
-      cell(-1, rows - 1, { id: "lounge", kind: "lounge", name: "Convívio" }),
+  const left = ordered.slice(0, rows).map((room, i) => asRoom(-1, i, room));
+  const right = ordered
+    .slice(rows)
+    .reverse()
+    .map((room, i) => asRoom(1, i, room));
+  if (right.length < rows)
+    right.push(
+      cell(1, rows - 1, { id: "lounge", kind: "lounge", name: "Convívio" }),
     );
-  const library = cell(1, rows - 1, {
+  const library: Space = {
     id: LIBRARY,
     kind: "library",
     name: "Biblioteca",
+    x: 0,
+    z: -rows * ROOM_DEPTH,
+    width: WING * 4,
+    depth: ROOM_DEPTH,
+    outline: rectangle(0, -rows * ROOM_DEPTH, WING * 4, ROOM_DEPTH),
+  };
+  const inLibrary = <T extends FloorPoint>(spot: T): T => ({
+    ...spot,
+    x: library.x + spot.x,
+    z: library.z + spot.z,
   });
-  const right = [
-    ...ordered
-      .slice(middle)
-      .reverse()
-      .map((room, i) => asRoom(1, i, room)),
-    library,
-  ];
-  const end = -(rows - 1) * ROOM_DEPTH - HALF_ROOM;
+  const end = library.z - HALF_ROOM;
   const passage: Space = {
     id: "passage",
     kind: "passage",
@@ -156,38 +164,38 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     outline: rectangle(0, end - PASSAGE_DEPTH / 2, WING * 4, PASSAGE_DEPTH),
   };
   const entrance = reception();
-  const doors = [left, right].flatMap((wing) => {
-    const chain = [entrance, ...wing, passage];
+  const doors = [left, right].flatMap((wing, side) => {
+    const chain = [entrance, ...wing, library, passage];
     return chain.slice(1).map((space, i): Door => ({
-      x: wing[0].x,
+      x: side ? WING : -WING,
       z: HALF_ROOM - i * ROOM_DEPTH,
       between: [chain[i].id, space.id],
     }));
   });
+  const furniture = [
+    { x: 0, z: 0 },
+    ...right
+      .filter((s) => s.kind === "lounge")
+      .map((s) => ({
+        // Off the wall, so the leaves do not go through it.
+        x: s.x - WING + 0.95 - RECEPTION_SPACE.left,
+        z: s.z - FURNITURE.z,
+      })),
+  ].map((shift) => ({
+    ...FURNITURE,
+    x: FURNITURE.x + shift.x,
+    z: FURNITURE.z + shift.z,
+    shift,
+  }));
   return {
-    spaces: [entrance, ...left, ...right, passage],
+    spaces: [entrance, ...left, ...right, library, passage],
     doors,
-    furniture: [
-      { x: 0, z: 0 },
-      ...[...left, ...right]
-        .filter((s) => s.kind === "lounge" || s.kind === "library")
-        .map((s) => ({
-          // Off the wall, so the leaves do not go through it.
-          x: s.x - WING + 0.95 - RECEPTION_SPACE.left,
-          z: s.z - FURNITURE.z,
-        })),
-    ].map((shift) => ({
-      ...FURNITURE,
-      x: FURNITURE.x + shift.x,
-      z: FURNITURE.z + shift.z,
-      shift,
+    furniture,
+    taken: [...furniture, ...LIBRARY_FURNITURE.map(inLibrary)],
+    seats: LIBRARY_SEATS.map((seat) => ({
+      ...inLibrary(seat),
+      exit: inLibrary(seat.exit),
     })),
-    bookcase: {
-      x: library.x + WING - WALL_THICKNESS - BOOKCASE.depth / 2,
-      z: library.z,
-      width: BOOKCASE.depth,
-      depth: BOOKCASE.length,
-    },
   };
 }
 // How deep inside the space a point is: distance to the closest wall, negative
@@ -210,7 +218,7 @@ const WALL_MARGIN = 0.45;
 // Whether someone can stand there: inside a space or crossing a doorway.
 export function canStand(plan: FloorPlan, { x, z }: FloorPoint) {
   if (
-    [...plan.furniture, plan.bookcase].some(
+    plan.taken.some(
       (f) =>
         Math.abs(x - f.x) < f.width / 2 + 0.3 &&
         Math.abs(z - f.z) < f.depth / 2 + 0.3,
@@ -239,8 +247,23 @@ export function arrivalSpot({ kind, x, z }: Space): FloorPoint {
   if (kind === "reception") return { x: 0, z: RECEPTION_SPACE.front - 1.1 };
   return { x, z: kind === "passage" ? z : z + 5.2 };
 }
-// Which way people look on arrival: ahead or, in the library, to the books.
-export const arrivalYaw = ({ kind }: Space) => (kind === "library" ? -0.75 : 0);
+// The seat at a point, if any. Nobody can stand on one, so whoever is there is
+// sitting, and there is no need to say so to the others.
+export const seatAt = (plan: Pick<FloorPlan, "seats">, { x, z }: FloorPoint) =>
+  plan.seats.find((s) => Math.hypot(s.x - x, s.z - z) < 0.05);
+// The closest seat nobody has taken.
+export const freeSeat = (
+  plan: FloorPlan,
+  from: FloorPoint,
+  people: Iterable<FloorPoint>,
+) => {
+  const taken = new Set([...people].map((p) => seatAt(plan, p)));
+  const distance = (s: Seat) => Math.hypot(s.x - from.x, s.z - from.z);
+  return plan.seats
+    .filter((s) => !taken.has(s))
+    .sort((a, b) => distance(a) - distance(b))
+    .at(0);
+};
 // The point itself or, when nobody could stand there (a work turned to the
 // wall, for example), the closest one on the way to the middle of the space.
 export function standingSpot(plan: FloorPlan, point: FloorPoint) {
@@ -313,8 +336,30 @@ export const connected = (plan: FloorPlan, a: string, b: string) =>
 export const spaceById = (plan: FloorPlan, id: string) =>
   plan.spaces.find((s) => s.id === id) ?? plan.spaces[0];
 // Colour of each space on the map: rooms take the colour of their walls.
-export const spaceColor = ({ room }: Space) =>
-  room ? roomAmbience(room).wallColor : "#ffffff";
+const SHARED_COLORS: Partial<Record<SpaceKind, string>> = {
+  library: "#e9cfa1",
+  lounge: "#d5e3cf",
+};
+export const spaceColor = ({ kind, room }: Space) =>
+  room ? roomAmbience(room).wallColor : (SHARED_COLORS[kind] ?? "#ffffff");
+// What identifies a space on the map, in the drawing and in the list: the
+// number of a room, or a letter.
+export const mapMark = ({ kind, room }: Space) =>
+  room
+    ? String(room.order + 1)
+    : kind === "library"
+      ? "B"
+      : kind === "lounge"
+        ? "C"
+        : "";
+// The spaces with a mark: rooms in order, then the library and the lounge.
+export const markedSpaces = (plan: FloorPlan) => [
+  ...plan.spaces
+    .filter((s) => s.room)
+    .sort((a, b) => a.room!.order - b.room!.order),
+  ...plan.spaces.filter((s) => s.kind === "library"),
+  ...plan.spaces.filter((s) => s.kind === "lounge"),
+];
 export const roomSpace = (plan: FloorPlan, roomId: string) =>
   plan.spaces.find((s) => s.room?.id === roomId);
 // Placements are stored along a corridor (z = −order × depth), which is what

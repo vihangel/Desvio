@@ -111,6 +111,7 @@
   max-width: min(360px, calc(100% - 50px));
 }
 .sound-toggle,
+.sit-toggle,
 .about-museum,
 .room-texts-button,
 .museum-map > button,
@@ -127,7 +128,8 @@
   color: var(--color-text);
   font-weight: 600;
 }
-.sound-toggle[aria-pressed="true"] {
+.sound-toggle[aria-pressed="true"],
+.sit-toggle[data-sitting="true"] {
   background: var(--color-ink);
   border-color: var(--color-ink);
   color: #fff;
@@ -567,6 +569,7 @@
     white-space: nowrap;
   }
   .viewer-tools .sound-toggle,
+  .viewer-tools .sit-toggle,
   .viewer-tools .about-museum,
   .viewer-tools .room-texts-button,
   .viewer-tools .museum-map > button,
