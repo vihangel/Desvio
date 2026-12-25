@@ -69,6 +69,8 @@ O admin (`features/admin`) é dividido assim:
 - `AdminPage`: casca da área (sessão, navegação, aviso de saída). Decide a tela pela URL.
 - `screens/`: uma tela por rota; liga listas e formulários às ações.
 - `works/`, `artists/`, `rooms/`: listas e formulários de cada assunto. `RecordEditor` coordena dados editoriais; `MediaFields` cuida do arquivo e seus direitos; `AudioFields`, da narração; `PlacementFields`, da montagem. `mounting` e `roomOperations` concentram operações puras e transacionais de organização.
+- O caminho é sala → obras da sala → obra. A sala abre em `RoomWorks` (`/admin/salas/<id>`: as obras, criar uma nova ali, trazer de outra sala); `RoomNav` leva a "Montar em 3D" (`/montar`) e "Dados da sala" (`/dados`). Uma obra aberta pela sala leva `?sala=<id>` no endereço, para "voltar" retornar à sala. A lista geral de obras é separada por sala.
+- A ficha da obra tem três abas (`ui/Tabs`): sobre a obra, imagem ou 3D e lugar na sala. As abas escondidas continuam na página, e "Salvar" vale para todas.
 - `ui/`: peças sem regra de negócio: `FormPage`, `ListPage`, campos (`TextField`, `UrlField`, `SelectField`, `NumberField`, `YearField`), `UploadBox`, confirmação e avisos. Todo campo novo usa essas peças.
 - Hooks: `useAdminEditor` junta `useCollectionActions` (comandos, um por vez), `useRecordDraft` (a obra aberta), `useMediaUploads` (arquivos) e `useNotice`. `useFormDraft` guarda o rascunho dos formulários de artista, sala e exposição; `useArtistAccounts`, os acessos.
 

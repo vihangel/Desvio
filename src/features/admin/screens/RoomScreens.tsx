@@ -8,7 +8,9 @@ import { isOnAir } from "../../../domain/publication";
 import LocalImport from "../LocalImport";
 import ExhibitionEditor from "../rooms/ExhibitionEditor";
 import RoomEditor, { newRoom } from "../rooms/RoomEditor";
+import RoomNav, { type RoomPage } from "../rooms/RoomNav";
 import RoomsList from "../rooms/RoomsList";
+import RoomWorks from "../rooms/RoomWorks";
 import { NotFound, useConfirm } from "../ui";
 import RoomStage from "../stage/RoomStage";
 import { adminPath } from "../useAdminRoute";
@@ -80,7 +82,17 @@ export function RoomsListScreen({
     </RoomsList>
   );
 }
-export function RoomScreen({ admin, id }: { admin: AdminContext; id: string }) {
+// A room has three pages: its works (where it opens), its details ("dados")
+// and the 3D editor ("montar").
+export function RoomScreen({
+  admin,
+  id,
+  view: page,
+}: {
+  admin: AdminContext;
+  id: string;
+  view?: string;
+}) {
   const { state, view, access, curator, editor, setDirty, open, toList } =
     admin;
   const isNew = id === "nova" && curator;
@@ -93,6 +105,25 @@ export function RoomScreen({ admin, id }: { admin: AdminContext; id: string }) {
         onBack={() => toList("rooms")}
       />
     );
+  const openPage = (next: RoomPage) =>
+    open("rooms", initial.id, next === "obras" ? undefined : next);
+  if (!isNew && page !== "dados")
+    return (
+      <RoomWorks
+        key={initial.id}
+        room={initial}
+        snapshot={view}
+        access={access}
+        busy={editor.busy}
+        onBack={() => open("rooms")}
+        onPage={openPage}
+        onOpenWork={(work) => admin.openWork(work, initial.id)}
+        onCreate={() => admin.openWork("nova", initial.id)}
+        onBring={
+          curator ? (work) => editor.moveToRoom(work, initial) : undefined
+        }
+      />
+    );
   return (
     <RoomEditor
       key={`${initial.id}:${state.revision}`}
@@ -103,7 +134,7 @@ export function RoomScreen({ admin, id }: { admin: AdminContext; id: string }) {
       busy={editor.busy}
       onDirty={setDirty}
       onBack={() => open("rooms")}
-      onStage={isNew ? undefined : () => open("rooms", initial.id, "montar")}
+      nav={isNew ? undefined : <RoomNav current="dados" onOpen={openPage} />}
       onSave={async (room) => {
         const ok = await editor.saveRoom(room);
         if (ok && isNew) await admin.replaceWithSaved("rooms", room.id);

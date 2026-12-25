@@ -32,6 +32,7 @@ import {
   adminPath,
   useAdminRoute,
   useUnloadWarning,
+  workPath,
   type AdminSection,
 } from "./useAdminRoute";
 import { useArtistAccounts } from "./useArtistAccounts";
@@ -120,8 +121,11 @@ function AdminShell({
       return;
     }
     if (route.id === "nova") {
-      if (!current.create())
-        void go(adminPath("works"), { replace: true, force: true });
+      if (!current.create(route.room))
+        void go(
+          route.room ? adminPath("rooms", route.room) : adminPath("works"),
+          { replace: true, force: true },
+        );
       return;
     }
     if (current.draft?.record.id !== route.id) current.edit(route.id);
@@ -159,19 +163,23 @@ function AdminShell({
     editor,
     setDirty,
     open: (section, id, view) => void go(adminPath(section, id, view)),
+    openWork: (id, roomId) => void go(workPath(id, roomId)),
     toList: (section) => void go(adminPath(section), { force: true }),
     replaceWithSaved: (section, id) =>
-      go(adminPath(section, id), { replace: true, force: true }),
+      go(
+        section === "works" ? workPath(id, route.room) : adminPath(section, id),
+        { replace: true, force: true },
+      ),
   };
   const { section, id, view } = route;
   const staging = section === "rooms" && !!id && view === "montar";
   const tabs: [AdminSection, string][] = [
     ["start", "Início"],
+    ["rooms", curator ? "Salas" : "Suas salas"],
     ["works", "Obras"],
     ...(curator
       ? ([["artists", "Artistas"]] as [AdminSection, string][])
       : ([["profile", "Seu perfil"]] as [AdminSection, string][])),
-    ["rooms", curator ? "Salas e exposição" : "Suas salas"],
     ...(curator
       ? ([
           ["library", "Biblioteca"],
@@ -193,6 +201,7 @@ function AdminShell({
         <WorkScreen
           admin={admin}
           id={id}
+          roomId={route.room}
           onPreview={(path) => go(path, { force: true })}
         />
       ) : (
@@ -218,7 +227,7 @@ function AdminShell({
       id && staging ? (
         <RoomStageScreen admin={admin} id={id} onPreview={(path) => go(path)} />
       ) : id ? (
-        <RoomScreen admin={admin} id={id} />
+        <RoomScreen admin={admin} id={id} view={view} />
       ) : (
         <RoomsListScreen
           admin={admin}

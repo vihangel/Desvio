@@ -8,7 +8,11 @@ import {
   scopedSnapshot,
   type Access,
 } from "../src/domain/access";
-import { parseAdminPath, adminPath } from "../src/features/admin/useAdminRoute";
+import {
+  parseAdminPath,
+  adminPath,
+  workPath,
+} from "../src/features/admin/useAdminRoute";
 import { pageForPath } from "../src/app/routes";
 import { assertArtistUnused } from "../src/domain/validation";
 describe("artist access", () => {
@@ -72,6 +76,14 @@ describe("admin routes", () => {
       section: "rooms",
       id: "r1",
       view: "montar",
+    });
+    // A work opened from a room knows the way back.
+    expect(workPath("w1", "r1")).toBe("/admin/obras/w1?sala=r1");
+    expect(workPath("w1")).toBe("/admin/obras/w1");
+    expect(parseAdminPath("/admin/obras/w1", "?sala=r1")).toMatchObject({
+      section: "works",
+      id: "w1",
+      room: "r1",
     });
     expect(parseAdminPath("/admin/perfil")).toMatchObject({
       section: "profile",

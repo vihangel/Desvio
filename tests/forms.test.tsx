@@ -6,6 +6,7 @@ import { selectRecordDraft } from "../src/domain/selectors";
 import { CURATOR } from "../src/domain/access";
 import ArtistEditor from "../src/features/admin/artists/ArtistEditor";
 import RecordEditor from "../src/features/admin/works/RecordEditor";
+import RoomWorks from "../src/features/admin/rooms/RoomWorks";
 import RoomEditor from "../src/features/admin/rooms/RoomEditor";
 import ExhibitionEditor from "../src/features/admin/rooms/ExhibitionEditor";
 import { NumberField, TextField, YearField } from "../src/features/admin/ui";
@@ -145,6 +146,43 @@ describe("admin forms", () => {
         renderToStaticMarkup(recordEditor({ rights: "licensed", narration })),
       ),
     ).toBe(1);
+  });
+  it("splits a work in three parts without leaving any field out", () => {
+    const html = renderToStaticMarkup(recordEditor());
+    expect(html.match(/role="tab"/g)).toHaveLength(3);
+    expect(html.match(/role="tabpanel"/g)).toHaveLength(3);
+    // Hidden parts stay in the page, so "Salvar" covers all of them.
+    for (const label of ["Título", "Tipo de mídia", "Posição na sala"])
+      expect(html).toContain(label);
+    expect(html.match(/hidden=""/g)).toHaveLength(2);
+  });
+  it("opens a room on its works and tells how many still fit", () => {
+    const room = snapshot.rooms[0];
+    const page = (rooms: typeof snapshot.rooms) =>
+      renderToStaticMarkup(
+        <RoomWorks
+          room={rooms[0]}
+          snapshot={{ ...snapshot, rooms }}
+          access={CURATOR}
+          busy={false}
+          onBack={noop}
+          onPage={noop}
+          onOpenWork={noop}
+          onCreate={noop}
+          onBring={save}
+        />,
+      );
+    const html = page(snapshot.rooms);
+    for (const record of snapshot.records) {
+      const here = snapshot.placements.some(
+        (p) => p.recordId === record.id && p.roomId === room.id,
+      );
+      expect(
+        html.includes(`<b>${record.title.replace("&", "&amp;")}</b>`),
+      ).toBe(here);
+    }
+    expect(html).toContain("lugares livres");
+    expect(html).toContain("Trazer uma obra de outra sala");
   });
   it("offers the technical sheet shown on the public record", () => {
     const html = renderToStaticMarkup(recordEditor());

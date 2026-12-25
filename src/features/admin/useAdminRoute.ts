@@ -17,6 +17,8 @@ interface AdminRoute {
   id?: string;
   view?: string;
   focus?: string;
+  // The room a work was opened from, so "back" returns to it.
+  room?: string;
 }
 const segments: Record<string, AdminSection> = {
   inicio: "start",
@@ -37,11 +39,15 @@ export const adminPath = (
   const name = Object.keys(segments).find((k) => segments[k] === section)!;
   return `/admin/${name}${id ? `/${id}` : ""}${id && view ? `/${view}` : ""}`;
 };
+export const workPath = (id: string, roomId?: string) =>
+  `${adminPath("works", id)}${roomId ? `?sala=${roomId}` : ""}`;
 export function parseAdminPath(pathname: string, search = ""): AdminRoute {
   const [, , name, id, view] = pathname.replace(/\/$/, "").split("/");
   // "/admin" opens the start page; unknown sections fall back to it too.
   const section = segments[name ?? ""] ?? "start";
-  const focus = new URLSearchParams(search).get("obra") ?? undefined;
+  const query = new URLSearchParams(search);
+  const focus = query.get("obra") ?? undefined;
+  const room = query.get("sala") ?? undefined;
   const single =
     section !== "works" &&
     section !== "artists" &&
@@ -52,6 +58,7 @@ export function parseAdminPath(pathname: string, search = ""): AdminRoute {
     id: single ? undefined : id,
     view: single ? undefined : view,
     focus,
+    room,
   };
 }
 // Sub-navigation inside /admin. Leaving a form with unsaved changes asks

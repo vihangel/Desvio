@@ -17,6 +17,8 @@ export type AdminContext = {
   setDirty: (dirty: boolean) => void;
   // Ask before leaving unsaved changes.
   open: (section: AdminSection, id?: string, view?: string) => void;
+  // Opens a work; from a room, "back" returns to that room.
+  openWork: (id: string, roomId?: string) => void;
   // Back to a list when nothing is left to lose.
   toList: (section: AdminSection) => void;
   // Replaces "nova" in the address once the new item has its id.

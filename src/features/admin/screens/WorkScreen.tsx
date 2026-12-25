@@ -5,30 +5,35 @@ import RecordEditor from "../works/RecordEditor";
 import WorksList from "../works/WorksList";
 import type { AdminContext } from "./types";
 export function WorksListScreen({ admin }: { admin: AdminContext }) {
-  const { view, access, open } = admin;
+  const { view, access, open, openWork } = admin;
   return (
     <WorksList
       snapshot={view}
       access={access}
       canCreate={view.rooms.length > 0}
-      onOpen={(id) => open("works", id)}
-      onCreate={() => open("works", "nova")}
+      onOpen={(id) => openWork(id)}
+      onCreate={() => openWork("nova")}
+      onOpenRoom={(id) => open("rooms", id)}
     />
   );
 }
 export function WorkScreen({
   admin,
   id,
+  roomId,
   onPreview,
 }: {
   admin: AdminContext;
   id: string;
+  // The room it was opened from, if any.
+  roomId?: string;
   onPreview: (path: string) => Promise<unknown>;
 }) {
   const { state, view, access, curator, remote, editor, open, toList } = admin;
   const confirm = useConfirm();
   const { draft } = editor;
   const isNew = id === "nova";
+  const from = view.rooms.find((r) => r.id === roomId);
   const ready =
     draft &&
     (isNew
@@ -68,7 +73,8 @@ export function WorkScreen({
         if (editor.dirty && !(await saveWork())) return;
         await onPreview(`${adminPath("preview")}?obra=${draft.record.id}`);
       }}
-      onBack={() => open("works")}
+      backLabel={from?.name ?? "Obras"}
+      onBack={() => (from ? open("rooms", from.id) : open("works"))}
       onDiscard={async () => {
         if (
           await confirm({
@@ -91,8 +97,10 @@ export function WorkScreen({
             tone: "danger",
           })) &&
           (await editor.remove())
-        )
-          toList("works");
+        ) {
+          if (from) open("rooms", from.id);
+          else toList("works");
+        }
       }}
       onSwap={editor.swap}
       onReview={editor.review}

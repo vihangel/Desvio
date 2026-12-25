@@ -173,6 +173,7 @@
   border-color: var(--color-ink);
 }
 .item-card > img,
+.room-thumbs img,
 .item-thumb {
   width: 52px;
   height: 52px;
@@ -192,6 +193,39 @@
     normal 24px Georgia,
     serif;
   color: var(--color-ink);
+}
+.room-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.room-thumbs img,
+.room-thumbs .item-thumb {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+.list-header + .card-list {
+  margin-top: 20px;
+}
+/* Works grouped by the room they stand in */
+.work-group {
+  margin-top: 24px;
+}
+.work-group h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.work-group h2 .link-button {
+  min-height: 44px;
+  font-size: 14px;
+  flex-shrink: 0;
 }
 .item-text {
   flex: 1;

@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import type { CollectionSnapshot } from "../../../domain/entities";
 import { ROOM_LIMIT } from "../../../domain/constants";
 import { editableRooms, type Access } from "../../../domain/access";
+import { freeSlots } from "../../../domain/mounting";
 import { ItemCard, ListPage } from "../ui";
+import { WorkThumb, workItem } from "../works/WorkCard";
 export default function RoomsList({
   snapshot,
   access,
@@ -34,8 +36,8 @@ export default function RoomsList({
       title={curator ? "Salas" : "Suas salas"}
       description={
         curator
-          ? "A visita percorre as salas nesta ordem. Toque em uma sala para editar nome, texto, capacidade e artistas."
-          : "Toque em uma sala para editar o nome, o texto e quantas obras ela comporta. Mudanças na sala aparecem direto no site."
+          ? "Toque em uma sala para ver e mudar as obras dela. A visita segue esta ordem."
+          : "Toque em uma sala para ver as obras dela, montar em 3D ou mudar o nome e o texto. Mudanças na sala aparecem direto no site."
       }
       action={
         curator && (
@@ -52,9 +54,10 @@ export default function RoomsList({
     >
       <ol className="card-list">
         {rooms.map((room, index) => {
-          const works = snapshot.placements.filter(
-            (p) => p.roomId === room.id,
-          ).length;
+          const works = snapshot.records
+            .map((r) => workItem(snapshot, r))
+            .filter((w) => w.room?.id === room.id);
+          const free = freeSlots(snapshot, room).length;
           return (
             <li key={room.id} className="room-item">
               <ItemCard
@@ -67,10 +70,21 @@ export default function RoomsList({
               >
                 <b>{room.name}</b>
                 <small>
-                  {works} obra(s) · {(room.wallSlots ?? 3) * 2} na parede ·{" "}
-                  {room.pedestalSlots ?? 2} objeto(s) 3D
+                  {works.length === 1 ? "1 obra" : `${works.length} obras`} ·{" "}
+                  {free === 0
+                    ? "sala cheia"
+                    : free === 1
+                      ? "1 lugar livre"
+                      : `${free} lugares livres`}
                 </small>
-                {room.subtitle && <small>{room.subtitle}</small>}
+                {works.length > 0 && (
+                  <span className="room-thumbs" aria-hidden="true">
+                    {works.slice(0, 6).map((w) => (
+                      <WorkThumb key={w.record.id} work={w} />
+                    ))}
+                    {works.length > 6 && <small>+{works.length - 6}</small>}
+                  </span>
+                )}
               </ItemCard>
               {curator && rooms.length > 1 && (
                 <span className="reorder">

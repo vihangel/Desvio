@@ -1,21 +1,35 @@
-import type { CollectionSnapshot, RecordDraft, MediaAsset } from "./entities";
+import type {
+  CollectionSnapshot,
+  ExhibitionRoom,
+  RecordDraft,
+  MediaAsset,
+} from "./entities";
 import { mountingOf, roomSlots, slotSupports } from "./slots";
-export function newRecordDraft(snapshot: CollectionSnapshot): RecordDraft {
-  const available = snapshot.rooms.flatMap((room) =>
-    roomSlots(room)
-      .filter(
-        (slot) =>
-          !snapshot.placements.some(
-            (p) => p.roomId === room.id && p.slotId === slot.id,
-          ),
-      )
-      .map((slot) => ({ room, slot })),
+// The places of a room where no work stands.
+export const freeSlots = (snapshot: CollectionSnapshot, room: ExhibitionRoom) =>
+  roomSlots(room).filter(
+    (slot) =>
+      !snapshot.placements.some(
+        (p) => p.roomId === room.id && p.slotId === slot.id,
+      ),
   );
+// Starts in the given room, or in the first one with a free place.
+export function newRecordDraft(
+  snapshot: CollectionSnapshot,
+  roomId?: string,
+): RecordDraft {
+  const available = snapshot.rooms
+    .filter((room) => !roomId || room.id === roomId)
+    .flatMap((room) =>
+      freeSlots(snapshot, room).map((slot) => ({ room, slot })),
+    );
   const location =
     available.find((x) => x.slot.type === "image") ?? available[0];
   if (!location)
     throw new Error(
-      "As salas estão cheias. Adicione uma sala ou libere uma posição.",
+      roomId
+        ? "Esta sala está cheia. Aumente a capacidade em Dados da sala ou leve uma obra para outra sala."
+        : "As salas estão cheias. Adicione uma sala ou libere uma posição.",
     );
   const { room, slot } = location;
   const id = crypto.randomUUID();

@@ -1,52 +1,18 @@
 import { useState } from "react";
 import type { CollectionSnapshot } from "../../../domain/entities";
-import { posterOf } from "../../../domain/selectors";
 import {
   RECORD_STATUSES,
-  asRecordStatus,
-  recordStatusLabels,
   type RecordStatus,
 } from "../../../domain/publication";
 import { canEditRecord, type Access } from "../../../domain/access";
-import { ItemCard, ListPage, StatusPill } from "../ui";
+import { ListPage } from "../ui";
+import WorkCard, { workItem, type WorkItem } from "./WorkCard";
 const filterLabels: Record<RecordStatus, string> = {
   published: "Publicadas",
   draft: "Rascunhos",
   archived: "Desativadas",
 };
-const mediaIcons = { video: "▶", model: "◈", image: "▣" };
 type Filter = RecordStatus | "review" | "all";
-function workItems(snapshot: CollectionSnapshot, access: Access) {
-  return snapshot.records
-    .filter((record) => canEditRecord(access, snapshot, record.id))
-    .map((record) => {
-      const media = snapshot.media.find((m) => m.recordId === record.id);
-      const placement = snapshot.placements.find(
-        (p) => p.recordId === record.id,
-      );
-      return {
-        record,
-        status: asRecordStatus(record.status),
-        image:
-          media?.type === "image"
-            ? media.src
-            : media?.type === "model" && media.src
-              ? posterOf(media.src)
-              : undefined,
-        icon: mediaIcons[media?.type ?? "image"],
-        author: [
-          ...record.credits.map(
-            (c) => snapshot.artists.find((a) => a.id === c.artistId)?.name,
-          ),
-          record.creditNote,
-        ]
-          .filter(Boolean)
-          .join(" e "),
-        room: snapshot.rooms.find((r) => r.id === placement?.roomId)?.name,
-      };
-    });
-}
-type WorkItem = ReturnType<typeof workItems>[number];
 const matchesFilter = (work: WorkItem, filter: Filter) =>
   filter === "all" ||
   (filter === "review"
@@ -57,28 +23,41 @@ export default function WorksList({
   access,
   onOpen,
   onCreate,
+  onOpenRoom,
   canCreate,
 }: {
   snapshot: CollectionSnapshot;
   access: Access;
   onOpen: (id: string) => void;
   onCreate: () => void;
+  onOpenRoom: (id: string) => void;
   canCreate: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const artist = access.kind === "artist";
-  const works = workItems(snapshot, access);
+  const works = snapshot.records
+    .filter((record) => canEditRecord(access, snapshot, record.id))
+    .map((record) => workItem(snapshot, record));
   const count = (f: Filter) => works.filter((w) => matchesFilter(w, f)).length;
   const term = query.trim().toLocaleLowerCase("pt-BR");
   const visible = works.filter(
     (w) =>
       matchesFilter(w, filter) &&
       (!term ||
-        `${w.record.title} ${w.author} ${w.room}`
+        `${w.record.title} ${w.author} ${w.room?.name ?? ""}`
           .toLocaleLowerCase("pt-BR")
           .includes(term)),
   );
+  const groups = [
+    ...[...snapshot.rooms].sort((a, b) => a.order - b.order),
+    undefined,
+  ]
+    .map((room) => ({
+      room,
+      works: visible.filter((w) => w.room?.id === room?.id),
+    }))
+    .filter((group) => group.works.length > 0);
   const filters: Filter[] = [
     "all",
     ...(count("review") ? (["review"] as const) : []),
@@ -90,7 +69,7 @@ export default function WorksList({
       description={
         artist
           ? "Toque em uma obra para editar. Obras novas ou editadas vão para a curadoria antes de aparecer no site."
-          : "Toque em uma obra para editar. Só obras Publicadas aparecem no site."
+          : "Todas as obras, separadas por sala. Só as Publicadas aparecem no site."
       }
       action={
         canCreate && (
@@ -129,44 +108,34 @@ export default function WorksList({
           ))}
         </div>
       </div>
-      <ul className="card-list">
-        {visible.map((w) => (
-          <li key={w.record.id}>
-            <ItemCard
-              thumb={
-                w.image ? (
-                  <img src={w.image} alt="" />
-                ) : (
-                  <span className="item-thumb" aria-hidden="true">
-                    {w.icon}
-                  </span>
-                )
-              }
-              onOpen={() => onOpen(w.record.id)}
-            >
-              <b>{w.record.title}</b>
-              <small>{[w.author, w.room].filter(Boolean).join(" · ")}</small>
-              <span className="item-pills">
-                <StatusPill tone={w.status}>
-                  {artist && w.status === "published"
-                    ? "No site"
-                    : recordStatusLabels[w.status]}
-                </StatusPill>
-                {w.record.reviewNote && !w.record.reviewRequested && (
-                  <StatusPill tone="returned">
-                    {artist ? "Devolvida com comentário" : "Devolvida"}
-                  </StatusPill>
-                )}
-                {w.record.reviewRequested && (
-                  <StatusPill tone="review">
-                    {artist ? "Em revisão" : "Enviada pela pessoa artista"}
-                  </StatusPill>
-                )}
-              </span>
-            </ItemCard>
-          </li>
-        ))}
-      </ul>
+      {groups.map(({ room, works }) => (
+        <section className="work-group" key={room?.id ?? "none"}>
+          <h2>
+            {room?.name ?? "Sem sala"}
+            {room && (
+              <button
+                type="button"
+                className="link-button"
+                aria-label={`Abrir a sala ${room.name}`}
+                onClick={() => onOpenRoom(room.id)}
+              >
+                Abrir sala
+              </button>
+            )}
+          </h2>
+          <ul className="card-list">
+            {works.map((work) => (
+              <li key={work.record.id}>
+                <WorkCard
+                  work={work}
+                  access={access}
+                  onOpen={() => onOpen(work.record.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {!visible.length && (
         <p className="empty-state">
           {works.length

@@ -1,7 +1,11 @@
 import { expect, it } from "vitest";
 import { createSeed } from "../src/infrastructure/local/seed";
 import { LocalCollectionRepository } from "../src/infrastructure/local/LocalCollectionRepository";
-import { newRecordDraft, swapMountings } from "../src/domain/mounting";
+import {
+  freeSlots,
+  newRecordDraft,
+  swapMountings,
+} from "../src/domain/mounting";
 import { reflowRooms, removeRoom } from "../src/domain/roomOperations";
 import { stateSchema } from "../src/infrastructure/local/schema";
 import { validateRecord } from "../src/domain/validation";
@@ -71,4 +75,21 @@ it("can add a model when no wall position remains", () => {
   snapshot.placements[1].slotId = "wall-right-0";
   const draft = newRecordDraft(snapshot);
   expect(draft.media.type).toBe("model");
+});
+it("starts a new work in the room it was asked from", () => {
+  const snapshot = createSeed().draft;
+  const room = snapshot.rooms[1];
+  expect(newRecordDraft(snapshot, room.id).placement.roomId).toBe(room.id);
+  // Fills the room: it says so instead of falling back to another one.
+  const [placement] = snapshot.placements;
+  snapshot.placements.push(
+    ...freeSlots(snapshot, room).map((slot) => ({
+      ...placement,
+      id: crypto.randomUUID(),
+      roomId: room.id,
+      slotId: slot.id,
+    })),
+  );
+  expect(() => newRecordDraft(snapshot, room.id)).toThrow("sala está cheia");
+  expect(newRecordDraft(snapshot).placement.roomId).not.toBe(room.id);
 });

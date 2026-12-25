@@ -16,6 +16,7 @@ import {
   Section,
   SegmentedField,
   StatusPill,
+  Tabs,
   TextAreaField,
   UnsavedPill,
 } from "../ui";
@@ -34,6 +35,8 @@ type Props = {
   snapshot: CollectionSnapshot;
   access: Access;
   isNew: boolean;
+  // Where "back" goes: the list of works or the room it was opened from.
+  backLabel?: string;
   dirty: boolean;
   busy: boolean;
   remote: boolean;
@@ -56,6 +59,7 @@ export default function RecordEditor({
   snapshot,
   access,
   isNew,
+  backLabel = "Obras",
   dirty,
   busy,
   remote,
@@ -80,7 +84,7 @@ export default function RecordEditor({
   return (
     <FormPage
       title={isNew ? "Nova obra" : record.title || "Obra sem título"}
-      backLabel="Obras"
+      backLabel={backLabel}
       onBack={onBack}
       badge={
         dirty ? (
@@ -141,70 +145,107 @@ export default function RecordEditor({
           </>
         )}
       </Section>
-      <RecordInformation
-        record={record}
-        snapshot={snapshot}
-        onChange={changeRecord}
+      <Tabs
+        label="Partes da obra"
+        items={[
+          {
+            id: "texto",
+            label: "Sobre a obra",
+            content: (
+              <>
+                <RecordInformation
+                  record={record}
+                  snapshot={snapshot}
+                  onChange={changeRecord}
+                />
+                <RecordTechnicalDetails
+                  record={record}
+                  onChange={changeRecord}
+                />
+                {!isNew && canDelete && (
+                  <Section
+                    title="Excluir obra"
+                    tone="danger"
+                    description={
+                      artist
+                        ? "Remove a obra definitivamente."
+                        : "Remove a obra definitivamente. Para só tirar do site, mude o status para Desativada."
+                    }
+                  >
+                    <button
+                      type="button"
+                      className="danger-outline"
+                      onClick={onDelete}
+                    >
+                      Excluir esta obra
+                    </button>
+                  </Section>
+                )}
+              </>
+            ),
+          },
+          {
+            id: "midia",
+            label: "Imagem ou 3D",
+            content: (
+              <>
+                <Section title="Imagem, 3D ou vídeo">
+                  <MediaFields
+                    draft={draft}
+                    onChange={onChange}
+                    onPlace={onPlace}
+                    onUpload={onUpload}
+                    remote={remote}
+                  />
+                </Section>
+                <Section
+                  title="Narração da pessoa artista"
+                  description="Opcional. Um áudio com a voz da pessoa artista, tocado na ficha da obra."
+                >
+                  <AudioFields
+                    draft={draft}
+                    onChange={onChange}
+                    onUpload={onUploadAudio}
+                    remote={remote}
+                  />
+                </Section>
+                {(media.rights === "licensed" || media.narration) && (
+                  <Section title="Autorização">
+                    <TextAreaField
+                      label="Referência da autorização"
+                      hint="Obrigatória para publicar com mídia de reprodução autorizada ou com narração. Fica só para a equipe; não aparece no site."
+                      value={media.authorization ?? ""}
+                      onChange={(authorization) =>
+                        onChange({
+                          ...draft,
+                          media: { ...media, authorization },
+                        })
+                      }
+                    />
+                  </Section>
+                )}
+              </>
+            ),
+          },
+          {
+            id: "lugar",
+            label: "Lugar na sala",
+            content: (
+              <Section title="Lugar na sala">
+                <PlacementFields
+                  draft={draft}
+                  snapshot={snapshot}
+                  rooms={editableRooms(access, snapshot)}
+                  onPlace={onPlace}
+                  onChange={onChange}
+                  onSwap={isNew ? undefined : onSwap}
+                  dirty={dirty}
+                />
+              </Section>
+            ),
+          },
+        ]}
       />
-      <RecordTechnicalDetails record={record} onChange={changeRecord} />
-      <Section title="Mídia">
-        <MediaFields
-          draft={draft}
-          onChange={onChange}
-          onPlace={onPlace}
-          onUpload={onUpload}
-          remote={remote}
-        />
-      </Section>
-      <Section
-        title="Narração da pessoa artista"
-        description="Opcional. Um áudio com a voz da pessoa artista, tocado na ficha da obra."
-      >
-        <AudioFields
-          draft={draft}
-          onChange={onChange}
-          onUpload={onUploadAudio}
-          remote={remote}
-        />
-      </Section>
-      {(media.rights === "licensed" || media.narration) && (
-        <Section title="Autorização">
-          <TextAreaField
-            label="Referência da autorização"
-            hint="Obrigatória para publicar com mídia de reprodução autorizada ou com narração. Fica só para a equipe; não aparece no site."
-            value={media.authorization ?? ""}
-            onChange={(authorization) =>
-              onChange({ ...draft, media: { ...media, authorization } })
-            }
-          />
-        </Section>
-      )}
-      <Section title="Lugar na exposição">
-        <PlacementFields
-          draft={draft}
-          snapshot={snapshot}
-          rooms={editableRooms(access, snapshot)}
-          onPlace={onPlace}
-          onChange={onChange}
-          onSwap={isNew ? undefined : onSwap}
-          dirty={dirty}
-        />
-      </Section>
-      {!isNew && canDelete && (
-        <Section
-          title="Excluir obra"
-          tone="danger"
-          description={
-            artist
-              ? "Remove a obra definitivamente."
-              : "Remove a obra definitivamente. Para só tirar do site, mude o status para Desativada."
-          }
-        >
-          <button type="button" className="danger-outline" onClick={onDelete}>
-            Excluir esta obra
-          </button>
-        </Section>
-      )}
     </FormPage>
   );
 }

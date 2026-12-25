@@ -1,5 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { CollectionState, RecordDraft } from "../../domain/entities";
+import type {
+  CollectionState,
+  ExhibitionRoom,
+  RecordDraft,
+} from "../../domain/entities";
 import type { CollectionRepository } from "../../domain/repository";
 import { selectRecordDraft } from "../../domain/selectors";
 import { newRecordDraft, placeRecordDraft } from "../../domain/mounting";
@@ -63,14 +67,15 @@ export function useRecordDraft({
         return false;
       }
     },
-    create: () => {
+    // `roomId`: the room it was asked from.
+    create: (roomId?: string) => {
       discard();
       try {
         // Artists start in their own rooms and are credited by default.
-        const next = newRecordDraft({
-          ...state.draft,
-          rooms: editableRooms(access, state.draft),
-        });
+        const next = newRecordDraft(
+          { ...state.draft, rooms: editableRooms(access, state.draft) },
+          roomId,
+        );
         if (access.kind === "artist") {
           next.record.credits = [
             { artistId: access.artistId, role: "artista" },
@@ -91,6 +96,22 @@ export function useRecordDraft({
       } catch (error) {
         notify(errorMessage(error, "Falha ao posicionar."), "error");
       }
+    },
+    // Brings a saved work to another room, in the first place that fits it.
+    moveToRoom: (id: string, room: ExhibitionRoom) => {
+      const title = state.draft.records.find((r) => r.id === id)?.title;
+      return run(
+        async () =>
+          repository.saveRecord(
+            placeRecordDraft(
+              selectRecordDraft(state.draft, id),
+              state.draft,
+              room.id,
+            ),
+            state.revision,
+          ),
+        `“${title}” agora está em “${room.name}”.`,
+      );
     },
     swap: async (otherId: string) => {
       if (!draft) return;

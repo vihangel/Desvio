@@ -25,6 +25,48 @@
   display: grid;
   gap: 16px;
 }
+/* Parts of a room or of a work: the same look for links and tabs. */
+.form-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--admin-line);
+}
+.list-page > .form-tabs {
+  margin: 16px 0;
+}
+.form-page-header > .form-tabs {
+  margin: 8px 0 16px;
+}
+.form-tabs button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 12px 14px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.form-tabs button[aria-selected="true"],
+.form-tabs button[aria-current="page"] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+@media (max-width: 420px) {
+  .form-tabs button {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+}
+.form-panel {
+  display: grid;
+  gap: 16px;
+}
+.form-panel[hidden] {
+  display: none;
+}
 .form-section {
   background: var(--admin-surface);
   border: 1px solid var(--admin-line);
@@ -66,6 +108,7 @@
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 14px;
 }
 .checkbox-list {
@@ -205,6 +248,14 @@
   color: var(--color-muted);
   font-size: 14px;
   font-weight: 600;
+}
+.advanced summary::before {
+  content: "▸";
+  width: 18px;
+  flex-shrink: 0;
+}
+.advanced[open] summary::before {
+  content: "▾";
 }
 .advanced[open] {
   display: grid;

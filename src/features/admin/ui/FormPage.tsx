@@ -20,6 +20,7 @@ export function FormPage({
   backLabel,
   onBack,
   badge,
+  nav,
   children,
   busy,
   dirty,
@@ -33,6 +34,8 @@ export function FormPage({
   backLabel: string;
   onBack: () => void;
   badge?: ReactNode;
+  // Links between the pages of the same item, under the title.
+  nav?: ReactNode;
   children: ReactNode;
   busy: boolean;
   dirty: boolean;
@@ -60,6 +63,7 @@ export function FormPage({
           <h1>{title}</h1>
           {badge}
         </div>
+        {nav}
       </div>
       <div className="form-page-body">
         <fieldset className="form-fields" disabled={busy}>
