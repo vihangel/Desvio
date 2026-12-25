@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import MODEL from "../assets/biblioteca.glb?url";
 import { Text } from "@react-three/drei";
 import type { Book } from "../domain/entities";
 import { LIBRARY, type FloorPlan, type Space } from "../domain/floorPlan";
@@ -12,8 +13,6 @@ import {
 } from "../domain/libraryLayout";
 import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
 import BookCover from "./BookCover";
-// Made by tools/library/build.py, with the light already in its textures.
-const MODEL = "/models/biblioteca.glb";
 const INK = "#1c1a18";
 const PER_LEDGE = 5;
 // Closed books that dress a row until there are real ones for it.

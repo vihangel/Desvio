@@ -27,7 +27,7 @@ As posições das obras continuam **gravadas** em coordenadas de corredor (`z = 
 
 ### Recepção
 
-A recepção é fixa: não aparece no admin. A arquitetura, os móveis e as plantas vêm de `public/models/recepcao.glb`, gerado no Blender por `tools/reception/build.py` com a luz já calculada nas texturas (não custa luz nem sombra no celular). Os textos, o mapa e os letreiros das portas são desenhados pelo site. As medidas do script e de `RECEPTION_SPACE` precisam ser iguais. Se o modelo não carregar, aparecem paredes simples e a visita continua. O texto do painel e o da página Sobre vêm de `shared/aboutMuseum.ts`.
+A recepção é fixa: não aparece no admin. A arquitetura, os móveis e as plantas vêm de `src/assets/recepcao.glb`, gerado no Blender por `tools/reception/build.py` com a luz já calculada nas texturas (não custa luz nem sombra no celular). Os textos, o mapa e os letreiros das portas são desenhados pelo site. As medidas do script e de `RECEPTION_SPACE` precisam ser iguais. Se o modelo não carregar, aparecem paredes simples e a visita continua. O texto do painel e o da página Sobre vêm de `shared/aboutMuseum.ts`.
 
 Para refazer o modelo depois de mudar o script:
 
@@ -108,24 +108,30 @@ As posições seguem as fotos da montagem: o vídeo é projetado na parede da en
 
 Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.
 
-Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`public/video/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
+Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`src/assets/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
+
+## Arquivos pesados
+
+Modelos do museu, o vídeo do telão e o mapa ficam em `src/assets`: o Vite põe no nome de cada um um código que muda com o conteúdo, e `vercel.json` manda o navegador guardar por um ano tudo o que está em `/assets/`. Trocar o arquivo troca o nome, então ninguém fica com a versão antiga. O que está em `public/art` tem nome fixo (o acervo aponta para ele) e fica guardado por um dia.
+
+O vídeo só é pedido quando a pessoa está no espaço do telão, e quem ligou a economia de dados do navegador vê as imagens das obras no lugar dele. `tools/compact.mjs` compacta os modelos.
 
 ## Memória
 
 O último espaço do museu (`src/gallery/Memory.tsx`) tem no meio a parede com a frase do Sobre e o mapa de Mato Grosso. Não há nada a cadastrar: tudo vem do que já está publicado.
 
-- **Mapa:** cada cidade escrita no local das pessoas artistas ganha um ponto, ligado ao nome e às obras delas (até três pessoas ao lado do mapa). O desenho, `public/maps/mato-grosso.json`, vem dos dados públicos do IBGE por `tools/map/build.py`. Cidade de fora do estado não aparece.
+- **Mapa:** cada cidade escrita no local das pessoas artistas ganha um ponto, ligado ao nome e às obras delas (até três pessoas ao lado do mapa). O desenho, `src/assets/mato-grosso.json`, vem dos dados públicos do IBGE por `tools/map/build.py`. Cidade de fora do estado não aparece.
 - **Arquivo dissidente:** as três primeiras obras com imagem e livros da biblioteca, com os de teoria por último. Os quatro primeiros ficam na vitrine.
 - **Narrativas e memória:** os títulos do acervo e o mesmo trecho de vídeo da recepção. Clicar abre a obra audiovisual.
 - **Diálogos e experimentação:** os quatro pontos da residência, os mesmos do Sobre (`shared/aboutMuseum.ts`).
 
-O modelo `public/models/memoria.glb` é gerado por `tools/memory/build.py` e segue as medidas de `src/domain/memoryLayout.ts`. Depois de mudar o script, rode também `node tools/compact.mjs public/models/memoria.glb`.
+O modelo `src/assets/memoria.glb` é gerado por `tools/memory/build.py` e segue as medidas de `src/domain/memoryLayout.ts`. Depois de mudar o script, rode também `node tools/compact.mjs src/assets/memoria.glb`.
 
 ## Biblioteca
 
 A biblioteca ocupa o fundo do museu, de um lado ao outro: estantes por tema, uma mesa, poltronas e um banco junto à janela. Cada livro de capa virada para a sala abre um link em outra aba; os de lombada são cenário e somem da prateleira quando há livros de verdade para ela.
 
-- `tools/library/build.py` modela a sala no Blender e grava a luz nas texturas (`public/models/biblioteca.glb`), como na recepção; as duas usam `tools/scene3d.py`. Depois, `node tools/compact.mjs public/models/biblioteca.glb` deixa o arquivo mais leve. O modelo só é baixado quando a pessoa chega a um espaço vizinho.
+- `tools/library/build.py` modela a sala no Blender e grava a luz nas texturas (`src/assets/biblioteca.glb`), como na recepção; as duas usam `tools/scene3d.py`. Depois, `node tools/compact.mjs src/assets/biblioteca.glb` deixa o arquivo mais leve. O modelo só é baixado quando a pessoa chega a um espaço vizinho.
 - `src/domain/libraryLayout.ts`: medidas dos móveis e dos assentos. Precisam acompanhar o modelo.
 - `shelveBooks` distribui os livros: um módulo por tema na estante do fundo e o excedente na da direita.
 - **Sentar:** clicar em um assento ou usar o botão "Sentar". Vale também para os bancos da recepção e do convívio (`BENCH_SEATS` em `floorPlan.ts`). Andar levanta. Ninguém consegue ficar em pé sobre um assento, então quem está naquela posição está sentado: as outras pessoas veem isso sem nenhuma mensagem nova (`seatAt`).

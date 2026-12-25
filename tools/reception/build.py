@@ -1,4 +1,4 @@
-"""Builds public/models/recepcao.glb, the museum's fixed reception.
+"""Builds src/assets/recepcao.glb, the museum's fixed reception.
 
 Run from the project root, without opening Blender's window:
 
@@ -19,7 +19,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from scene3d import *
 
-OUT = os.path.join(ROOT, "public", "models", "recepcao.glb")
+OUT = os.path.join(ROOT, "src", "assets", "recepcao.glb")
 LEFT, RIGHT, FRONT, BACK, CORNER, H = -7.4, 10.0, 20.5, 6.0, 6.95, 6.0
 DOOR_X, DOOR_HALF, DOOR_H = 5.1, 1.7, 3.1
 

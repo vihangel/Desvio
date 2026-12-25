@@ -7,12 +7,11 @@ import {
 } from "../domain/floorPlan";
 import type { Artwork } from "../domain/entities";
 import { ABOUT_INTRO } from "../shared/aboutMuseum";
+import MODEL from "../assets/recepcao.glb?url";
 import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
 import MuseumMap from "./MuseumMap";
 import NowShowing from "./NowShowing";
 import type { VisitorState } from "./types";
-// Made by tools/reception/build.py, with the light already in its textures.
-const MODEL = "/models/recepcao.glb";
 const FURNITURE = ["bench", "planter", "plants"];
 const { left, right, front, back, corner, height } = RECEPTION_SPACE;
 function ReceptionModel({ plan }: { plan: FloorPlan }) {

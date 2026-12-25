@@ -1,4 +1,4 @@
-"""Builds public/maps/mato-grosso.json: the state's outline, the borders of its
+"""Builds src/assets/mato-grosso.json: the state's outline, the borders of its
 municipalities and where each one is, from IBGE's public API.
 
   python3 tools/map/build.py
@@ -14,7 +14,7 @@ from urllib.request import urlopen
 API = "https://servicodados.ibge.gov.br/api"
 STATE = 51
 SIZE = 1000
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "public", "maps", "mato-grosso.json")
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "assets", "mato-grosso.json")
 
 
 def read(path):

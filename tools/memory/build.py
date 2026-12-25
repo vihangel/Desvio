@@ -1,4 +1,4 @@
-"""Builds public/models/memoria.glb, the memory space at the end of the museum.
+"""Builds src/assets/memoria.glb, the memory space at the end of the museum.
 
 Run from the project root, without opening Blender's window:
 
@@ -16,7 +16,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from scene3d import *
 
-OUT = os.path.join(ROOT, "public", "models", "memoria.glb")
+OUT = os.path.join(ROOT, "src", "assets", "memoria.glb")
 W, D, H = 10.1, 5.96, 4.8
 DOOR_X, DOOR_HALF, DOOR_H = 5.1, 1.7, 3.1
 D0, D1 = DOOR_X - DOOR_HALF, DOOR_X + DOOR_HALF

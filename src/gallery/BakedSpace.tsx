@@ -4,10 +4,10 @@ import type { ThreeElements } from "@react-three/fiber";
 import * as THREE from "three";
 import { planWalls, spaceById, type FloorPlan } from "../domain/floorPlan";
 import Wall from "./Wall";
-// Models made in Blender (tools/reception, tools/library), with the light
-// already in their textures.
+// Models made in Blender (tools/reception, tools/library, tools/memory), with
+// the light already in their textures, and packed by tools/compact.mjs.
 export function useBakedModel(model: string) {
-  const { scene } = useGLTF(model, false, false);
+  const { scene } = useGLTF(model, false, true);
   return useMemo(() => {
     scene.traverse((node) => {
       // The textures hold final colours: no lights or tone curve on top.
@@ -20,7 +20,7 @@ export function useBakedModel(model: string) {
     return scene;
   }, [scene]);
 }
-useBakedModel.preload = (model: string) => useGLTF.preload(model, false, false);
+useBakedModel.preload = (model: string) => useGLTF.preload(model, false, true);
 // Something else in place of what failed to load.
 export class ModelBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },

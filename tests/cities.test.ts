@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { citiesIn, type StateMap } from "../src/domain/cities";
 import { createSeed } from "../src/infrastructure/local/seed";
 const map = JSON.parse(
-  readFileSync("public/maps/mato-grosso.json", "utf8"),
+  readFileSync("src/assets/mato-grosso.json", "utf8"),
 ) as StateMap;
 it("finds the cities of an artist, however they are written", () => {
   const find = (text: string) => citiesIn(text, map.cities);

@@ -2,6 +2,8 @@ import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { Line, Text, useCursor, useTexture } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
+import MAP from "../assets/mato-grosso.json?url";
+import MODEL from "../assets/memoria.glb?url";
 import { citiesIn, type StateMap } from "../domain/cities";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import { MEMORY, type FloorPlan, type Space } from "../domain/floorPlan";
@@ -26,9 +28,6 @@ import { prefersReducedMotion } from "../shared/motion";
 import BakedSpace, { ModelBoundary, useBakedModel } from "./BakedSpace";
 import BookCover from "./BookCover";
 import ScreenClip, { CLIP } from "./ScreenClip";
-// Made by tools/memory/build.py, with the light already in its textures.
-const MODEL = "/models/memoria.glb";
-const MAP = "/maps/mato-grosso.json";
 const INK = "#1c1a18";
 const SOFT = "#4c453e";
 const RED = "#b3260f";

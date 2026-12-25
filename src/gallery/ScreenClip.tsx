@@ -1,14 +1,18 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
+import CLIP_FILE from "../assets/em-cartaz.mp4";
 import { mediaPlayback } from "../shared/mediaPlayback";
 import { preferences } from "../shared/preferences";
 // A short clip played over and over, silent until the visitor turns the sound
 // on.
 export const CLIP = {
-  src: "/video/em-cartaz.mp4",
   credit:
     "Trecho de “Emaranhados Psíquicos”, de Linscker Marim.\nImagens: Vitor Costa. Trilha sonora: Alma Miranda.",
 };
+// Those who asked the browser to save data keep the images.
+const savesData = () =>
+  (navigator as { connection?: { saveData?: boolean } }).connection
+    ?.saveData === true;
 const gestures = ["click", "keydown"] as const;
 export default function ScreenClip({
   width,
@@ -28,7 +32,6 @@ export default function ScreenClip({
   useEffect(() => {
     const video = document.createElement("video");
     Object.assign(video, {
-      src: CLIP.src,
       muted: true,
       loop: true,
       playsInline: true,
@@ -46,7 +49,9 @@ export default function ScreenClip({
   }, []);
   useEffect(() => {
     const video = texture?.image as HTMLVideoElement | undefined;
-    if (!video || !playing || busy) return;
+    if (!video || !playing || busy || savesData()) return;
+    // Only asked for once someone is here to watch it.
+    if (!video.src) video.src = CLIP_FILE;
     const play = () => {
       if (document.hidden) return video.pause();
       video.muted = !preferences.get().sound;

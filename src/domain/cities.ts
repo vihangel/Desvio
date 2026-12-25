@@ -1,4 +1,4 @@
-// The drawing in public/maps/mato-grosso.json, made by tools/map/build.py:
+// The drawing in src/assets/mato-grosso.json, made by tools/map/build.py:
 // flat lists of x, y with y up, and where each municipality is.
 export interface StateMap {
   width: number;
