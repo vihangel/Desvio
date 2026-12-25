@@ -5,9 +5,11 @@ import {
   RECEPTION_SPACE,
   type FloorPlan,
 } from "../domain/floorPlan";
+import type { Artwork } from "../domain/entities";
 import { ABOUT_INTRO } from "../shared/aboutMuseum";
 import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
 import MuseumMap from "./MuseumMap";
+import NowShowing from "./NowShowing";
 import type { VisitorState } from "./types";
 // Made by tools/reception/build.py, with the light already in its textures.
 const MODEL = "/models/recepcao.glb";
@@ -103,16 +105,25 @@ function AboutPlaque({ onOpen }: { onOpen?: () => void }) {
 // curators do not edit it; the map follows the rooms they create.
 export default function Reception({
   plan,
+  works,
+  here,
   visitor,
   onGoTo,
   onAbout,
 }: {
   plan: FloorPlan;
+  works: Artwork[];
+  // The visitor is in this space.
+  here: boolean;
   visitor: React.RefObject<VisitorState>;
   onGoTo: (space: string) => void;
   onAbout?: () => void;
 }) {
   const wall = (corner + right) / 2;
+  const first = plan.spaces
+    .filter(({ id, room }) => room && works.some((w) => w.roomId === id))
+    .sort((a, b) => a.room!.order - b.room!.order)
+    .at(0);
   return (
     <>
       <BakedSpace plan={plan} id={RECEPTION} height={height}>
@@ -126,6 +137,21 @@ export default function Reception({
       >
         <MuseumMap plan={plan} visitor={visitor} onGoTo={onGoTo} />
       </group>
+      {first && (
+        // Facing the benches.
+        <group
+          position={[right - 0.04, 0, 14.6]}
+          rotation={[0, -Math.PI / 2, 0]}
+          scale={1.15}
+        >
+          <NowShowing
+            space={first}
+            works={works.filter((w) => w.roomId === first.id)}
+            here={here}
+            onGoTo={onGoTo}
+          />
+        </group>
+      )}
     </>
   );
 }

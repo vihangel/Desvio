@@ -4,6 +4,7 @@ import type { Artwork, Book } from "../domain/entities";
 import {
   connected,
   LIBRARY,
+  RECEPTION,
   roomSpace,
   spaceById,
   type FloorPlan,
@@ -138,6 +139,8 @@ export default function Scene({
       )}
       <Reception
         plan={plan}
+        works={works}
+        here={current === RECEPTION}
         visitor={visitor}
         onGoTo={onGoTo}
         onAbout={onAbout}

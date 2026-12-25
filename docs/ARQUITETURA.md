@@ -108,6 +108,8 @@ As posições seguem as fotos da montagem: o vídeo é projetado na parede da en
 
 Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.
 
+Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Um clipe curto e sem som pode tomar o lugar das imagens; quem pediu menos movimento vê uma imagem parada.
+
 ## Biblioteca
 
 A biblioteca ocupa o fundo do museu, de um lado ao outro: estantes por tema, uma mesa, poltronas e um banco junto à janela. Cada livro de capa virada para a sala abre um link em outra aba; os de lombada são cenário e somem da prateleira quando há livros de verdade para ela.

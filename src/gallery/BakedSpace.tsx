@@ -21,7 +21,8 @@ export function useBakedModel(model: string) {
   }, [scene]);
 }
 useBakedModel.preload = (model: string) => useGLTF.preload(model, false, false);
-class ModelBoundary extends Component<
+// Something else in place of what failed to load.
+export class ModelBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
   { failed: boolean }
 > {
