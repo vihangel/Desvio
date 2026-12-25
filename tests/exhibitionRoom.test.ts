@@ -301,6 +301,74 @@ describe("in the database", () => {
     await asCurator();
     expect((await load()).revision).toBe(after.revision);
   });
+  it("mounts the room with a script just as the button in the admin does", async () => {
+    const script = readFileSync(
+      "supabase/scripts/montar_sala_linscker.sql",
+      "utf8",
+    );
+    await asCurator();
+    const { rooms } = (await load()).draft;
+    const ids = rooms.map((r) => r.id);
+    await edit("reorder_rooms", {
+      ids: [...ids.filter((id) => id !== ROOM), ROOM],
+    });
+    const start = (await load()).draft;
+    const target = start.rooms.find((r) => r.id === ROOM)!;
+    const inRoom = start.placements.filter((p) => p.roomId === ROOM);
+    const slots = [
+      "wall-left-0",
+      "wall-right-0",
+      "wall-left-1",
+      "wall-left-2",
+      "wall-right-1",
+    ];
+    // As the works hung in the museum before.
+    const before = await edit("save_room_layout", {
+      roomId: ROOM,
+      lights: scenography.lights,
+      ambience: scenography.ambience,
+      placements: inRoom.map((p, i) => ({
+        ...p,
+        slotId: slots[i],
+        position: [-4.71, 2, 3.2 - i - target.order * 12],
+        scale: [1, 1, 1],
+      })),
+    });
+    await db.exec("reset role");
+    await db.exec(script);
+    await asCurator();
+    const after = await load();
+    expect(after.revision).toBe(before.revision + 1);
+    const mountings = arrangeAsExhibited(
+      target,
+      inRoom.map((p) => ({
+        id: p.id,
+        slotId: p.slotId,
+        title: start.records.find((r) => r.id === p.recordId)!.title,
+        type: start.media.find((m) => m.id === p.mediaId)!.type,
+      })),
+    );
+    expect(mountings.size).toBe(5);
+    for (const edition of [after.draft, after.published])
+      for (const [id, mount] of mountings) {
+        const found = edition.placements.find((p) => p.id === id)!;
+        // The slot is only a name for the place: any free one will do.
+        expect(found.presentation).toBe(mount.presentation);
+        for (const key of ["position", "rotation", "scale"] as const)
+          mount[key]!.forEach((n, i) =>
+            expect(found[key]![i], `${id} ${key}`).toBeCloseTo(n, 6),
+          );
+      }
+    const others = (edition: typeof before.draft) => ({
+      ...edition,
+      placements: edition.placements.filter((p) => p.roomId !== ROOM),
+    });
+    expect(others(after.draft)).toEqual(others(before.draft));
+    await db.exec("reset role");
+    await db.exec(script);
+    await asCurator();
+    expect((await load()).revision).toBe(after.revision);
+  });
   it("adds Linscker's three 3D works once, leaving everything else as it was", async () => {
     const script = readFileSync(
       "supabase/scripts/adicionar_obras_3d_linscker.sql",
