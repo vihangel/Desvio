@@ -10,6 +10,8 @@ interface Preferences {
   libras: boolean;
   // Keeps dark rooms of the 3D museum from getting too dark.
   brightRooms: boolean;
+  // Visits the 3D museum without being seen or seeing other people.
+  alone: boolean;
 }
 export const DEFAULT_PREFERENCES: Preferences = {
   textSize: "normal",
@@ -18,6 +20,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   sound: false,
   libras: false,
   brightRooms: false,
+  alone: false,
 };
 const KEY = "desvio:preferences:v1";
 function read(): Preferences {
@@ -34,6 +37,7 @@ function read(): Preferences {
       sound: saved.sound === true,
       libras: saved.libras === true,
       brightRooms: saved.brightRooms === true,
+      alone: saved.alone === true,
     };
   } catch {
     return DEFAULT_PREFERENCES;

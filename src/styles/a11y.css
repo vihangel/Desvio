@@ -181,6 +181,7 @@ header {
     .about-museum,
     .room-texts-button,
     .museum-map,
+    .museum-people,
     .room-works
   ) {
   zoom: 1.15;
@@ -198,6 +199,7 @@ header {
     .about-museum,
     .room-texts-button,
     .museum-map,
+    .museum-people,
     .room-works
   ) {
   zoom: 1.3;
@@ -245,6 +247,7 @@ header {
     .about-museum,
     .room-texts-button,
     .museum-map,
+    .museum-people,
     .room-works,
     .callout,
     .chip,

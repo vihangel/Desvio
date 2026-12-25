@@ -107,3 +107,14 @@ A sala da Linscker recria a montagem de 2024 de "Entre Fios & Tramas". O que é 
 As posições seguem as fotos da montagem: o vídeo é projetado na parede da entrada. "Casa das boNECAS" é o nome da instalação inteira, não de uma obra; o tecido com rosto e a mesinha rosa fazem parte do cenário.
 
 Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.
+
+## Várias pessoas no museu
+
+Quem abre o Museu 3D recebe um nome de animal sorteado e vê andar quem está no mesmo espaço. Não há mensagens, cadastro nem histórico: nomes e cores viajam como números de uma lista, então ninguém consegue escrever para os outros.
+
+- `src/domain/company.ts`: nomes, cores, limites e a leitura do que chega de outros navegadores (o que for estranho é descartado).
+- `src/domain/companySession.ts`: a visita em companhia: entrar, trocar de espaço, enviar passos, perceber quem saiu.
+- `src/infrastructure/supabase/SupabaseCompany.ts`: Supabase Realtime, em canais públicos (`museu` para a presença e `museu:<espaço>` para os passos). Não usa tabelas nem migração. No modo demo, `LocalCompany` liga as abas do mesmo navegador.
+- `src/gallery/OtherPeople.tsx` e `src/features/visit/PeoplePanel.tsx`: as figuras e o painel "Pessoas no museu", com a opção "Prefiro visitar só".
+
+O limite é de 20 outras pessoas (`CAPACITY`): acima disso, quem chega visita sem aparecer até abrir lugar. Quanto mais gente no espaço, menos passos por segundo cada pessoa envia, por causa das 100 mensagens por segundo do plano grátis. Abas escondidas saem do museu e voltam quando reaparecem. Sem conexão, a visita segue normalmente.

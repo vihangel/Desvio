@@ -7,6 +7,8 @@ import { localMediaService } from "../infrastructure/local/LocalMediaService";
 import { createRemoteClient } from "../infrastructure/supabase/client";
 import { SupabaseCollectionRepository } from "../infrastructure/supabase/SupabaseCollectionRepository";
 import { SupabaseMediaService } from "../infrastructure/supabase/SupabaseMediaService";
+import { LocalCompany } from "../infrastructure/local/LocalCompany";
+import { SupabaseCompany } from "../infrastructure/supabase/SupabaseCompany";
 import { SupabaseArtistAccounts } from "../infrastructure/supabase/SupabaseArtistAccounts";
 const configuredMode = import.meta.env.VITE_DATA_MODE ?? "supabase";
 export const dataMode = configuredMode === "demo" ? "demo" : "supabase";
@@ -62,6 +64,12 @@ export async function loadLinsckerPreview(
 export const authService = remoteClient
   ? new SupabaseAuthService(remoteClient)
   : undefined;
+
+// Seeing other people in the museum. Without it, visits are just solitary.
+export const company =
+  dataMode === "demo"
+    ? new LocalCompany()
+    : remoteClient && new SupabaseCompany(remoteClient);
 
 const localDraftKey = "desvio:collection:v3";
 export function hasLocalDraft() {

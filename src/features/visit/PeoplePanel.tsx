@@ -1,0 +1,89 @@
+import { Users } from "lucide-react";
+import { animalName, personColor, type Person } from "../../domain/company";
+import type { CompanyState } from "../../domain/companySession";
+const Name = ({ person, note }: { person: Person; note: string }) => (
+  <li>
+    <span
+      className="person-color"
+      style={{ background: personColor(person) }}
+      aria-hidden="true"
+    />
+    <b>{animalName(person)}</b> <small>{note}</small>
+  </li>
+);
+// Who else is in the museum, and the choice of not being seen.
+export default function PeoplePanel({
+  state,
+  alone,
+  open,
+  onToggle,
+  onAlone,
+}: {
+  state: CompanyState | null;
+  alone: boolean;
+  open: boolean;
+  onToggle: () => void;
+  onAlone: (alone: boolean) => void;
+}) {
+  const { status, self, people = [], here = [] } = state ?? {};
+  // Not connected, or not yet: nothing to show or choose.
+  if (!alone && (!status || status === "entering")) return null;
+  return (
+    <div className="museum-people">
+      <button
+        aria-expanded={open}
+        aria-controls="museum-people-panel"
+        onClick={onToggle}
+      >
+        <Users size={18} aria-hidden="true" />
+        <span className="tool-label">
+          {alone ? "Visitando só" : "Pessoas no museu"}
+        </span>
+        {!alone && (
+          <span className="tool-count">{people.length + (self ? 1 : 0)}</span>
+        )}
+      </button>
+      {open && (
+        <section
+          id="museum-people-panel"
+          className="museum-people-panel"
+          aria-label="Pessoas no museu"
+        >
+          {alone ? (
+            <p>Você não aparece para outras pessoas nem vê quem está aqui.</p>
+          ) : status === "full" ? (
+            <p>
+              O museu está cheio agora. Sua visita segue normalmente, e você
+              aparece assim que abrir um lugar.
+            </p>
+          ) : (
+            <>
+              <ul>
+                {self && <Name person={self} note="você" />}
+                {people.map((person) => (
+                  <Name
+                    key={person.id}
+                    person={person}
+                    note={
+                      here.some((p) => p.id === person.id)
+                        ? "neste espaço"
+                        : "em outro espaço"
+                    }
+                  />
+                ))}
+              </ul>
+              <p>
+                {!people.length && "Por enquanto, só você está aqui. "}
+                Os nomes são sorteados, e o museu não guarda por onde você
+                andou.
+              </p>
+            </>
+          )}
+          <button className="visit-alone" onClick={() => onAlone(!alone)}>
+            {alone ? "Voltar a ver pessoas" : "Prefiro visitar só"}
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

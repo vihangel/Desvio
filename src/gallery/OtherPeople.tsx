@@ -1,0 +1,103 @@
+import { useRef } from "react";
+import { Billboard, Text } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import {
+  animalName,
+  personColor,
+  type Other,
+  type Person,
+} from "../domain/company";
+import Figure, { type Stride } from "./Figure";
+import { turnTowards } from "./Walk";
+const INK = "#2b2724";
+const WALKING_SPEED = 3.2; // metres a second, as in Player
+// Beyond this between two steps, they went somewhere through the menu.
+const JUMP = 7;
+export interface Company {
+  // Who is in this space; the list only changes as they come and go.
+  here: Person[];
+  // Where each one is, read on every frame.
+  others: React.RefObject<ReadonlyMap<string, Other>>;
+}
+function OtherPerson({
+  person,
+  others,
+}: {
+  person: Person;
+  others: Company["others"];
+}) {
+  const { camera } = useThree();
+  const body = useRef<THREE.Group>(null);
+  const figure = useRef<THREE.Group>(null);
+  const placed = useRef(false);
+  const stride = useRef<Stride>({ travelled: 0, effort: 0 });
+  useFrame((_, frame) => {
+    const target = others.current.get(person.id);
+    if (!body.current || !figure.current || !target) return;
+    const delta = Math.min(frame, 0.1);
+    const { position } = body.current;
+    const away = Math.hypot(target.x - position.x, target.z - position.z);
+    const heading = target.yaw + Math.PI;
+    let walked = 0;
+    if (!placed.current || away > JUMP) {
+      position.set(target.x, 0, target.z);
+      figure.current.rotation.y = heading;
+      placed.current = true;
+    } else {
+      // Gets there about when the next step is due.
+      const left = Math.max((target.until - Date.now()) / 1000, delta);
+      const share = Math.min(1, delta / left);
+      walked = away * share;
+      position.x += (target.x - position.x) * share;
+      position.z += (target.z - position.z) * share;
+      figure.current.rotation.y = turnTowards(
+        figure.current.rotation.y,
+        heading,
+        delta * 2,
+      );
+    }
+    const { current } = stride;
+    current.travelled += walked;
+    current.effort = THREE.MathUtils.damp(
+      current.effort,
+      Math.min(1, walked / delta / WALKING_SPEED),
+      8,
+      delta,
+    );
+    // Never fills the visitor's view when they cross paths.
+    body.current.visible =
+      Math.hypot(
+        camera.position.x - position.x,
+        camera.position.z - position.z,
+      ) > 0.9;
+  });
+  return (
+    <group ref={body} visible={false}>
+      <group ref={figure}>
+        <Figure
+          stride={stride}
+          color={personColor(person)}
+          scarf={INK}
+          shadow={false}
+        />
+      </group>
+      <Billboard position={[0, 1.84, 0]}>
+        <Text
+          fontSize={0.13}
+          color={INK}
+          outlineWidth={0.03}
+          outlineColor="#fffaf3"
+        >
+          {animalName(person)}
+        </Text>
+      </Billboard>
+    </group>
+  );
+}
+// The other visitors in the same space.
+export default function OtherPeople({ here, others }: Company) {
+  return here.map((person) => (
+    <OtherPerson key={person.id} person={person} others={others} />
+  ));
+}

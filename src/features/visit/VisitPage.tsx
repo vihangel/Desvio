@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import type { CompanyConnection } from "../../domain/company";
 import type { Artwork, ExhibitionRoom } from "../../domain/entities";
 import {
   arrivalSpot,
@@ -25,8 +26,10 @@ import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
 import MapPanel from "./MapPanel";
 import MobileJoystick from "./MobileJoystick";
+import PeoplePanel from "./PeoplePanel";
 import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
+import { useCompany } from "./useCompany";
 // What to do in the spaces that are not rooms.
 const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
@@ -43,6 +46,7 @@ export default function VisitPage({
   initialGuided,
   initialWorkId,
   onAbout,
+  connection,
 }: {
   works: Artwork[];
   rooms: ExhibitionRoom[];
@@ -51,8 +55,10 @@ export default function VisitPage({
   initialGuided: boolean;
   initialWorkId?: string;
   onAbout?: () => void;
+  // Without it, the visit is solitary.
+  connection?: CompanyConnection;
 }) {
-  const { sound, brightRooms } = usePreferences();
+  const { sound, brightRooms, alone } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
   const videoFocus = useCallback(
     (art: Artwork, focused: boolean) =>
@@ -70,8 +76,8 @@ export default function VisitPage({
     ...arrivalSpot(spaceById(plan, RECEPTION)),
     yaw: 0,
   });
-  const [open, setOpen] = useState<"works" | "map" | null>(null);
-  const toggle = (panel: "works" | "map") =>
+  const [open, setOpen] = useState<"works" | "map" | "people" | null>(null);
+  const toggle = (panel: "works" | "map" | "people") =>
     setOpen(open === panel ? null : panel);
   const tour = useMemo(() => tourStops(works, plan), [works, plan]);
   const [jumpTo, setJumpTo] = useState<GalleryNavigation>(() => {
@@ -91,6 +97,7 @@ export default function VisitPage({
     };
   });
   const [here, setHere] = useState(initialWorkId ? jumpTo.space : RECEPTION);
+  const company = useCompany(connection, alone, here, visitor);
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
   // On the way to the current stop of the guided visit.
@@ -157,6 +164,12 @@ export default function VisitPage({
             brightRooms={brightRooms}
             guided={guided}
             onArrive={arrive}
+            shared={!!connection && !alone}
+            company={
+              company.state
+                ? { here: company.state.here, others: company.others }
+                : undefined
+            }
           />
         </Suspense>
       </div>
@@ -232,6 +245,15 @@ export default function VisitPage({
             <BookOpen size={18} aria-hidden="true" />
             <span className="tool-label">Sobre o museu</span>
           </button>
+        )}
+        {connection && (
+          <PeoplePanel
+            state={company.state}
+            alone={alone}
+            open={open === "people"}
+            onToggle={() => toggle("people")}
+            onAlone={(alone) => preferences.set({ alone })}
+          />
         )}
         <MapPanel
           plan={plan}

@@ -114,6 +114,7 @@
 .about-museum,
 .room-texts-button,
 .museum-map > button,
+.museum-people > button,
 .room-works > button {
   display: inline-flex;
   align-items: center;
@@ -132,6 +133,7 @@
   color: #fff;
 }
 .room-works,
+.museum-people,
 .museum-map {
   display: flex;
   flex-direction: column-reverse;
@@ -189,10 +191,55 @@
 }
 /* Opens beside the column of buttons, which stays in place. */
 .room-works ul,
+.museum-people-panel,
 .museum-map-panel {
   position: absolute;
   right: calc(100% + 12px);
   bottom: 0;
+}
+.museum-people-panel {
+  width: min(300px, calc(100vw - 50px));
+  max-height: 45vh;
+  overflow: auto;
+  padding: 14px 16px;
+  background: #f8f5ee;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px #0002;
+}
+.museum-people-panel ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.museum-people-panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.museum-people-panel :is(small, p) {
+  color: var(--color-muted);
+}
+.museum-people-panel p {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.person-color {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.visit-alone {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
 }
 /* Floor plan of the museum: drawing on the left, places on the right. */
 .museum-map-panel {
@@ -523,6 +570,7 @@
   .viewer-tools .about-museum,
   .viewer-tools .room-texts-button,
   .viewer-tools .museum-map > button,
+  .viewer-tools .museum-people > button,
   .viewer-tools .room-works > button,
   .viewer-tools .guide-toggle {
     position: relative;
@@ -558,6 +606,7 @@
   }
   /* Opens as a panel above the joystick and the control column. */
   .room-works ul,
+  .museum-people-panel,
   .museum-map-panel {
     position: fixed;
     left: 12px;

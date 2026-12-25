@@ -10,6 +10,7 @@ import {
 import { roomAmbience } from "../domain/lighting";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
+import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
 import Reception from "./Reception";
 import RoomLights from "./RoomLights";
@@ -38,6 +39,9 @@ export interface SceneProps {
   guided?: boolean;
   // The guided walk reached the work.
   onArrive?: () => void;
+  // The other people visiting now.
+  company?: Company;
+  shared?: boolean;
 }
 export default function Scene({
   onSelect,
@@ -54,6 +58,8 @@ export default function Scene({
   brightRooms = false,
   guided = false,
   onArrive,
+  company,
+  shared,
 }: SceneProps) {
   const [current, setCurrent] = useState(jumpTo.space);
   const guide = useRef<GuideState>({ x: 0, z: 0, walking: false });
@@ -91,8 +97,10 @@ export default function Scene({
         guided={guided}
         obstacles={obstacles}
         guide={guide}
+        shared={shared}
         onArrive={() => onArrive?.()}
       />
+      {company && <OtherPeople {...company} />}
       {guided && (
         <Guide
           plan={plan}

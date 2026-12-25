@@ -19,6 +19,7 @@ import {
   loadLinsckerPreview,
   dataMode,
   authService,
+  company,
 } from "./app/services";
 import AdminArea from "./app/AdminArea";
 import DismissibleAlert from "./shared/DismissibleAlert";
@@ -165,6 +166,7 @@ export default function App() {
                 disabled={!!selected}
                 initialGuided={guided}
                 onAbout={() => navigate("about")}
+                connection={company}
               />
             )}
             {page === "preview" && LocalPreviewPage && (

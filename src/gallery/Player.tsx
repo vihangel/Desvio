@@ -7,6 +7,7 @@ import Walk, { eachStep, facingError, turnTowards } from "./Walk";
 import { planPath, viewingSpot } from "./walkPath";
 import {
   arrivalSpot,
+  scatteredArrival,
   RECEPTION,
   spaceAt,
   spaceById,
@@ -27,7 +28,10 @@ export default function Player({
   obstacles,
   guide,
   onArrive,
+  shared = false,
 }: {
+  // There may be other people arriving at the same spot.
+  shared?: boolean;
   guide: React.RefObject<GuideState>;
   guided: boolean;
   obstacles: FloorPoint[];
@@ -56,11 +60,17 @@ export default function Player({
   obstaclesRef.current = obstacles;
   const planRef = useRef(plan);
   planRef.current = plan;
+  const arrival = useRef((id: string) => {
+    const space = spaceById(planRef.current, id);
+    return shared
+      ? scatteredArrival(planRef.current, space)
+      : arrivalSpot(space);
+  });
   let previousX = 0,
     previousY = 0;
   useEffect(() => {
     // Everyone comes in through the reception.
-    const start = arrivalSpot(spaceById(planRef.current, RECEPTION));
+    const start = arrival.current(RECEPTION);
     camera.position.set(start.x, EYE_HEIGHT, start.z);
     camera.rotation.order = "YXZ";
     const kd = (e: KeyboardEvent) => {
@@ -145,7 +155,7 @@ export default function Player({
   useEffect(() => {
     walk.current = null;
     if (!jumpTo.focus) {
-      const { x, z } = arrivalSpot(spaceById(planRef.current, jumpTo.space));
+      const { x, z } = arrival.current(jumpTo.space);
       camera.position.set(x, EYE_HEIGHT, z);
       yaw.current = 0;
       pitch.current = 0;

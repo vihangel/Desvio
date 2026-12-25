@@ -235,6 +235,20 @@ export function standingSpot(plan: FloorPlan, point: FloorPoint) {
   }
   return { x, z };
 }
+// Where to appear when others may be arriving too: near the usual spot, not on
+// top of whoever is already standing there.
+export function scatteredArrival(
+  plan: FloorPlan,
+  space: Space,
+  random: () => number = Math.random,
+): FloorPoint {
+  const spot = arrivalSpot(space);
+  const { x, z } = stepTo(plan, spot, {
+    x: spot.x + (random() - 0.5) * 3.6,
+    z: spot.z - random() * 1.6,
+  });
+  return { x, z };
+}
 // Doorways on the shortest way between two points.
 export function doorsBetween(
   plan: FloorPlan,

@@ -9,32 +9,11 @@ import {
   type FloorPoint,
 } from "../domain/floorPlan";
 import type { GalleryNavigation, GuideState } from "./types";
+import Figure, { type Stride } from "./Figure";
 import Walk, { eachStep, turnTowards } from "./Walk";
 import { guideSpot, planPath } from "./walkPath";
-const STEP = 0.7; // metres covered by each step
 const INK = "#2b2724";
 const ACCENT = "#ff3b1f";
-// One arm or leg, hanging from the point it swings around.
-function Limb({
-  joint,
-  position,
-  radius,
-  length,
-}: {
-  joint: React.RefObject<THREE.Group | null>;
-  position: [number, number, number];
-  radius: number;
-  length: number;
-}) {
-  return (
-    <group ref={joint} position={position}>
-      <mesh position={[0, -length / 2, 0]} castShadow>
-        <capsuleGeometry args={[radius, length - radius * 2, 4, 10]} />
-        <meshStandardMaterial color={INK} roughness={0.8} />
-      </mesh>
-    </group>
-  );
-}
 // The figure that leads the guided visit: walks ahead to the next work and
 // waits beside it, turned to the visitor.
 export default function Guide({
@@ -52,10 +31,7 @@ export default function Guide({
 }) {
   const { camera } = useThree();
   const body = useRef<THREE.Group>(null);
-  const leftLeg = useRef<THREE.Group>(null);
-  const rightLeg = useRef<THREE.Group>(null);
-  const leftArm = useRef<THREE.Group>(null);
-  const rightArm = useRef<THREE.Group>(null);
+  const stride = useRef<Stride>({ travelled: 0, effort: 0 });
   const walk = useRef<Walk | null>(null);
   const placed = useRef(false);
   const obstaclesRef = useRef(obstacles);
@@ -138,53 +114,12 @@ export default function Guide({
         camera.position.z - figure.position.z,
       ) > 0.9;
     const { effort = 0, travelled = 0 } = walk.current ?? {};
-    const phase = (travelled * Math.PI) / STEP;
-    const swing = Math.sin(phase) * effort;
-    figure.position.y = Math.abs(Math.cos(phase)) * 0.03 * effort;
-    if (leftLeg.current) leftLeg.current.rotation.x = swing * 0.55;
-    if (rightLeg.current) rightLeg.current.rotation.x = -swing * 0.55;
-    if (leftArm.current) leftArm.current.rotation.x = -swing * 0.45;
-    if (rightArm.current) rightArm.current.rotation.x = swing * 0.45;
+    stride.current = { effort, travelled };
   });
   return (
     <group ref={body} rotation={[0, Math.PI, 0]}>
-      <mesh position={[0, 1.5, 0]} castShadow>
-        <sphereGeometry args={[0.13, 24, 18]} />
-        <meshStandardMaterial color={INK} roughness={0.8} />
-      </mesh>
       {/* Red scarf: the project's accent, and the thread of its first works. */}
-      <mesh position={[0, 1.35, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <torusGeometry args={[0.095, 0.042, 12, 24]} />
-        <meshStandardMaterial color={ACCENT} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.05, 0]} scale={[1, 1, 0.68]} castShadow>
-        <capsuleGeometry args={[0.18, 0.3, 6, 16]} />
-        <meshStandardMaterial color={INK} roughness={0.8} />
-      </mesh>
-      <Limb
-        joint={leftLeg}
-        position={[0.09, 0.84, 0]}
-        radius={0.075}
-        length={0.82}
-      />
-      <Limb
-        joint={rightLeg}
-        position={[-0.09, 0.84, 0]}
-        radius={0.075}
-        length={0.82}
-      />
-      <Limb
-        joint={leftArm}
-        position={[0.225, 1.25, 0]}
-        radius={0.05}
-        length={0.6}
-      />
-      <Limb
-        joint={rightArm}
-        position={[-0.225, 1.25, 0]}
-        radius={0.05}
-        length={0.6}
-      />
+      <Figure stride={stride} color={INK} scarf={ACCENT} />
     </group>
   );
 }
