@@ -13,20 +13,14 @@ import {
   toRoomSpace,
   type LightingPreset,
 } from "../../../domain/lighting";
-import { roomSlots, slotSupports } from "../../../domain/slots";
+import { placeOf, scenographyFor } from "../../../domain/scenography";
+import { roomSlots, slotLabel, slotSupports } from "../../../domain/slots";
 import { NumberField, SelectField, TextField, useConfirm } from "../ui";
 import type { StageLayout } from "./useStageLayout";
 import type { GizmoMode } from "./StageCanvas";
 const deg = (rad: number) => Math.round((rad * 180) / Math.PI);
 const rad = (d: number) => (d * Math.PI) / 180;
 const STEP = 0.1;
-const slotLabel = (id: string) =>
-  id
-    .replace(/wall-left-(\d)/, (_, n) => `Parede esquerda · ${Number(n) + 1}`)
-    .replace(/wall-right-(\d)/, (_, n) => `Parede direita · ${Number(n) + 1}`)
-    .replace("pedestal-front", "Centro · frente")
-    .replace("pedestal-back", "Centro · fundo")
-    .replace(/pedestal-(\d)/, (_, n) => `Objeto · ${Number(n) + 1}`);
 type Tab = "works" | "lights" | "room";
 // Buttons that move something a little at a time: the way to adjust without
 // dragging, by keyboard, screen reader or touch.
@@ -109,7 +103,7 @@ function WorkFields({
         value={placement.slotId}
         options={roomSlots(room)
           .filter((s) => slotSupports(s, type))
-          .map((s) => ({ value: s.id, label: slotLabel(s.id) }))}
+          .map((s) => ({ value: s.id, label: slotLabel(room, s.id) }))}
         onChange={(slotId) => stage.moveToSlot(placement.id, slotId)}
       />
       {onWall ? (
@@ -396,6 +390,10 @@ export default function StagePanel({
   const [preset, setPreset] = useState<LightingPreset>("gallery");
   const confirm = useConfirm();
   const { layout, selection, select } = stage;
+  const scenography = scenographyFor(room);
+  const missing = scenography?.places.filter(
+    (p) => !works.some((w) => placeOf(scenography, w.title) === p),
+  );
   const selectedWork =
     selection?.kind === "work"
       ? works.find((w) => w.placement.id === selection.id)
@@ -509,6 +507,43 @@ export default function StagePanel({
               ))}
               {!works.length && <li>Esta sala ainda não tem obras.</li>}
             </ul>
+            {scenography && (
+              <div className="stage-exhibition">
+                <h3>Montagem da exposição</h3>
+                <p className="field-hint">
+                  Esta sala recria “{scenography.name}”. O botão leva cada obra
+                  ao lugar que ela tinha na exposição e acerta as luzes e as
+                  cores.
+                </p>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={async () => {
+                    if (
+                      await confirm({
+                        title: "Montar como na exposição?",
+                        body: "Muda a posição e o tamanho das obras, as luzes e as cores da sala. Dá para desfazer antes de salvar.",
+                        confirmLabel: "Montar",
+                      })
+                    )
+                      stage.arrange(
+                        Object.fromEntries(
+                          works.map((w) => [w.placement.id, w.title]),
+                        ),
+                      );
+                  }}
+                >
+                  Montar como na exposição
+                </button>
+                {!!missing?.length && (
+                  <p className="field-hint">
+                    Lugares marcados na sala, à espera da obra:{" "}
+                    {missing.map((p) => p.work).join(", ")}. Ao cadastrar uma
+                    obra com esse nome, use o botão de novo.
+                  </p>
+                )}
+              </div>
+            )}
           </>
         ))}
       {shownTab === "lights" &&

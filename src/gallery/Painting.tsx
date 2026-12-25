@@ -6,8 +6,11 @@ export default function Painting({
   art,
   onSelect,
   densityScale = 1,
+  titled = true,
 }: {
   densityScale?: number;
+  // Its title underneath; some rooms have labels of their own.
+  titled?: boolean;
   art: Artwork;
   onSelect: (a: Artwork) => void;
 }) {
@@ -37,14 +40,16 @@ export default function Painting({
           toneMapped={false}
         />
       </mesh>
-      <Text
-        fontSize={0.11}
-        position={[0, -1.48, 0.09]}
-        color="#413d37"
-        maxWidth={2}
-      >
-        {art.title}
-      </Text>
+      {titled && (
+        <Text
+          fontSize={0.11}
+          position={[0, -1.48, 0.09]}
+          color="#413d37"
+          maxWidth={2}
+        >
+          {art.title}
+        </Text>
+      )}
     </group>
   );
 }

@@ -6,6 +6,7 @@ import type {
   Vector3,
 } from "./entities";
 import { LIGHT_LIMITS, ROOM_DEPTH } from "./constants";
+import { scenographyFor } from "./scenography";
 const deg = (d: number) => (d * Math.PI) / 180;
 // What the rooms looked like before lights were configurable.
 const ORIGINAL_LIGHT = {
@@ -15,19 +16,17 @@ const ORIGINAL_LIGHT = {
   distance: 7,
 };
 export const DEFAULT_WALL = "#ebe7df";
-// How a room looks until someone picks its colours in the editor. Linscker's is
-// pink, like the exhibition "Entre Fios & Tramas".
-const STARTING_WALLS: Record<string, string> = {
-  "00000000-0000-4000-8000-000000000010": "#dba39b",
-};
+// How a room looks until someone picks its colours in the editor.
 export function defaultAmbience(
   room: Pick<ExhibitionRoom, "order"> & { id?: string },
-) {
-  return {
-    wallColor: STARTING_WALLS[room.id ?? ""] ?? DEFAULT_WALL,
-    floorColor: room.order === 1 ? "#beb3a2" : "#d2c7b5",
-    ambient: 1,
-  } satisfies RoomAmbience;
+): RoomAmbience {
+  return (
+    scenographyFor(room)?.ambience ?? {
+      wallColor: DEFAULT_WALL,
+      floorColor: room.order === 1 ? "#beb3a2" : "#d2c7b5",
+      ambient: 1,
+    }
+  );
 }
 export function defaultLights(): RoomLight[] {
   return [-3, 0, 3].map((x) => ({
@@ -37,7 +36,7 @@ export function defaultLights(): RoomLight[] {
   }));
 }
 export const roomLights = (room: ExhibitionRoom) =>
-  room.lights ?? defaultLights();
+  room.lights ?? scenographyFor(room)?.lights ?? defaultLights();
 export const roomAmbience = (room: ExhibitionRoom) =>
   room.ambience ?? defaultAmbience(room);
 // Placements are stored in corridor coordinates; lights and the editor use
@@ -119,7 +118,7 @@ export function applyPreset(
   const base = defaultAmbience(room);
   switch (preset) {
     case "gallery":
-      return { lights: defaultLights(), ambience: base };
+      return { lights: defaultLights(), ambience: { ...base, ambient: 1 } };
     case "warm":
       return {
         lights: defaultLights().map((l) => ({

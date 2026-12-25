@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Html } from "@react-three/drei";
 import type { Artwork, ExhibitionRoom } from "../domain/entities";
+import { scenographyFor } from "../domain/scenography";
 import AssetBoundary from "./AssetBoundary";
 import Painting from "./Painting";
 import Sculpture from "./Sculpture";
@@ -20,6 +21,8 @@ export default function RoomWorks({
   onSelect: (art: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
 }) {
+  // A room with a set sizes its works one by one and has its own labels.
+  const staged = !!scenographyFor(room);
   return (
     <>
       {works.map((a) => (
@@ -45,7 +48,10 @@ export default function RoomWorks({
               <Painting
                 art={a}
                 onSelect={onSelect}
-                densityScale={Math.min(1, 3 / (room.wallSlots ?? 3))}
+                titled={!staged}
+                densityScale={
+                  staged ? 1 : Math.min(1, 3 / (room.wallSlots ?? 3))
+                }
               />
             ) : (
               <Sculpture art={a} onClick={() => onSelect(a)} />

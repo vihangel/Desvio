@@ -15,12 +15,6 @@
 }
 
 /* Opening */
-.about-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
-  gap: 48px;
-  align-items: end;
-}
 .about-hero h1 {
   font-family: Georgia, serif;
   font-size: clamp(48px, 7vw, 88px);
@@ -36,31 +30,6 @@
   font-size: 20px;
   max-width: 620px;
   margin: 0;
-}
-.about-facts {
-  margin: 0;
-  display: grid;
-  border-top: 2px solid var(--color-ink);
-}
-.about-facts div {
-  display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid #dedbd2;
-}
-.about-facts dt {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--color-muted);
-  padding-top: 3px;
-}
-.about-facts dd {
-  margin: 0;
-  color: var(--color-text);
-  line-height: 1.45;
 }
 .about-strip {
   display: grid;
@@ -292,7 +261,6 @@
 }
 
 @media (max-width: 900px) {
-  .about-hero,
   .about-row,
   .about-visit {
     grid-template-columns: 1fr;

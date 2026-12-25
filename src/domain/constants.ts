@@ -9,6 +9,8 @@ export const EDITORIAL_STATUSES = [
 ] as const;
 export const RIGHTS = ["reference", "demo", "licensed", "preview"] as const;
 export const ROOM_LIMIT = 24;
+// How many works a room holds: per wall, and 3D objects.
+export const ROOM_CAPACITY = { wall: 6, objects: 10 };
 export const ROOM_DEPTH = 12;
 
 export const MODEL_FORMATS = ["glb", "stl", "obj"] as const;

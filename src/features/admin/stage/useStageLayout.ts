@@ -8,6 +8,7 @@ import type {
 } from "../../../domain/entities";
 import {
   applyPreset,
+  defaultAmbience,
   newLight,
   roomAmbience,
   roomLights,
@@ -15,6 +16,8 @@ import {
   toRoomSpace,
   type LightingPreset,
 } from "../../../domain/lighting";
+import { arrangeAsExhibited } from "../../../domain/arrangement";
+import { scenographyFor } from "../../../domain/scenography";
 import { roomSlots, slotSupports } from "../../../domain/slots";
 import type { RoomLayout } from "../../../domain/roomLayout";
 import {
@@ -178,6 +181,28 @@ export function useStageLayout(
       commit({ ...layout, ...applyPreset(preset, room, current) });
       select(null);
     },
+    // Everything as in the exhibition the room recreates.
+    arrange: (titles: Record<string, string>) => {
+      const mountings = arrangeAsExhibited(
+        room,
+        layout.placements.map((p) => ({
+          id: p.id,
+          slotId: p.slotId,
+          title: titles[p.id] ?? "",
+          type: mediaTypes[p.id],
+        })),
+      );
+      commit({
+        ...layout,
+        lights: structuredClone(scenographyFor(room)?.lights ?? layout.lights),
+        ambience: { ...defaultAmbience(room) },
+        placements: layout.placements.map((p) => ({
+          ...p,
+          ...mountings.get(p.id),
+        })),
+      });
+      select(null);
+    },
     // Simple mode: snap a work to a suggested position. A work already there
     // trades places with it.
     moveToSlot: (id: string, slotId: string) => {
@@ -196,6 +221,8 @@ export function useStageLayout(
                 slotId,
                 position: slot.position,
                 rotation: slot.rotation,
+                scale: slot.scale ?? p.scale,
+                presentation: slot.presentation ?? p.presentation,
               }
             : p.id === other?.id
               ? {
@@ -203,6 +230,7 @@ export function useStageLayout(
                   slotId: moving.slotId,
                   position: moving.position,
                   rotation: moving.rotation,
+                  presentation: moving.presentation,
                 }
               : p,
         ),

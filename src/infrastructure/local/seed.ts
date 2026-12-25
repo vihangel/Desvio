@@ -11,6 +11,7 @@ import type {
   CollectionSnapshot,
   CollectionState,
 } from "../../domain/entities";
+import { arrangeAsExhibited } from "../../domain/arrangement";
 import { roomSlots } from "../../domain/slots";
 // Stable UUIDs keep fixtures importable into Postgres; slugs from v2 are migration-only.
 export const seedId = (n: number) =>
@@ -99,6 +100,20 @@ export function fromLegacy(works: LegacyArtwork[]): CollectionSnapshot {
 }
 export function createSeed(): CollectionState {
   const draft = fromLegacy(legacyWorks);
+  for (const room of draft.rooms) {
+    const mountings = arrangeAsExhibited(
+      room,
+      draft.placements
+        .filter((p) => p.roomId === room.id)
+        .map((p) => ({
+          id: p.id,
+          slotId: p.slotId,
+          title: draft.records.find((r) => r.id === p.recordId)!.title,
+          type: draft.media.find((m) => m.id === p.mediaId)!.type,
+        })),
+    );
+    draft.placements.forEach((p) => Object.assign(p, mountings.get(p.id)));
+  }
   draft.exhibition.status = "published";
   draft.records.forEach((r) => {
     r.status = "published";

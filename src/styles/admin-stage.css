@@ -50,6 +50,8 @@
 }
 .stage-panel {
   display: grid;
+  /* Rows that scroll sideways would shrink to nothing in a full panel. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 12px;
   max-height: calc(100dvh - 230px);
@@ -88,6 +90,18 @@
 }
 .stage-list small {
   color: var(--warn-text);
+}
+.stage-exhibition {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-line);
+}
+.stage-exhibition h3,
+.stage-exhibition p {
+  margin: 0;
 }
 .swatch {
   display: inline-block;

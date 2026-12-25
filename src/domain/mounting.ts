@@ -1,5 +1,5 @@
 import type { CollectionSnapshot, RecordDraft, MediaAsset } from "./entities";
-import { roomSlots, slotSupports } from "./slots";
+import { mountingOf, roomSlots, slotSupports } from "./slots";
 export function newRecordDraft(snapshot: CollectionSnapshot): RecordDraft {
   const available = snapshot.rooms.flatMap((room) =>
     roomSlots(room)
@@ -46,11 +46,7 @@ export function newRecordDraft(snapshot: CollectionSnapshot): RecordDraft {
       recordId: id,
       mediaId,
       roomId: room.id,
-      slotId: slot.id,
-      position: slot.position,
-      rotation: slot.rotation,
-      scale: [1, 1, 1],
-      presentation: slot.type !== "model" ? "frame" : "pedestal",
+      ...mountingOf(slot, slot.type),
     },
   };
 }
@@ -94,10 +90,9 @@ export function placeRecordDraft(
     placement: {
       ...draft.placement,
       roomId,
-      slotId: slot.id,
-      position: slot.position,
-      rotation: slot.rotation,
-      presentation: type !== "model" ? "frame" : "pedestal",
+      ...mountingOf(slot, type),
+      // Only rooms with a set of their own decide the size of a work.
+      scale: slot.scale ?? draft.placement.scale,
     },
   };
 }

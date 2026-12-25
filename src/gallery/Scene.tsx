@@ -1,7 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import type { Artwork } from "../domain/entities";
-import { connected, spaceById, type FloorPlan } from "../domain/floorPlan";
+import {
+  connected,
+  roomSpace,
+  spaceById,
+  type FloorPlan,
+} from "../domain/floorPlan";
 import { roomAmbience } from "../domain/lighting";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
@@ -12,7 +17,8 @@ import RoomShell from "./RoomShell";
 import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
 import { Lounge, Passage } from "./SharedSpaces";
-import { isObject } from "./walkPath";
+import RoomSet from "./scenery/RoomSet";
+import { standsInTheWay } from "./walkPath";
 export interface SceneProps {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
@@ -21,6 +27,7 @@ export interface SceneProps {
   // Asked on the reception's map to go somewhere.
   onGoTo: (space: string) => void;
   onAbout?: () => void;
+  onReadTexts?: () => void;
   enabled: boolean;
   // Works already placed in the plan (see placeInPlan).
   works: Artwork[];
@@ -38,6 +45,7 @@ export default function Scene({
   onSpace,
   onGoTo,
   onAbout,
+  onReadTexts,
   enabled,
   works,
   jumpTo,
@@ -49,16 +57,19 @@ export default function Scene({
 }: SceneProps) {
   const [current, setCurrent] = useState(jumpTo.space);
   const guide = useRef<GuideState>({ x: 0, z: 0, walking: false });
-  // Pedestals the guided walk goes around.
+  // What the guided walk goes around.
   const obstacles = useMemo(
     () =>
       works
-        .filter((w) => isObject(w.placement))
+        .filter((w) => {
+          const space = roomSpace(plan, w.roomId);
+          return !!space && standsInTheWay(w.placement, space);
+        })
         .map(({ placement: { position } }) => ({
           x: position[0],
           z: position[2],
         })),
-    [works],
+    [works, plan],
   );
   const here = spaceById(plan, current).room;
   return (
@@ -109,6 +120,12 @@ export default function Scene({
           <group key={space.id}>
             <group position={[space.x, 0, space.z]}>
               <RoomShell room={room} />
+              <RoomSet
+                room={room}
+                works={works.filter((a) => a.roomId === room.id)}
+                origin={space}
+                onReadTexts={enabled ? onReadTexts : undefined}
+              />
               {/* Only the room in view and those next to it keep their lights
                   on; only the room in view casts shadows. */}
               <RoomLights

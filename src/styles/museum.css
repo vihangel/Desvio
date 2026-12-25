@@ -112,6 +112,7 @@
 }
 .sound-toggle,
 .about-museum,
+.room-texts-button,
 .museum-map > button,
 .room-works > button {
   display: inline-flex;
@@ -520,6 +521,7 @@
   }
   .viewer-tools .sound-toggle,
   .viewer-tools .about-museum,
+  .viewer-tools .room-texts-button,
   .viewer-tools .museum-map > button,
   .viewer-tools .room-works > button,
   .viewer-tools .guide-toggle {

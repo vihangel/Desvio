@@ -41,7 +41,9 @@ const layoutOf = (
 ): RoomLayout => ({ roomId: room.id, lights, ambience, placements });
 describe("room lighting", () => {
   it("keeps the original look for rooms nobody configured", async () => {
-    const { room } = await setup();
+    const { state } = await setup();
+    // The first room recreates an exhibition and starts with its light.
+    const room = state.draft.rooms.find((r) => r.order === 2)!;
     expect(roomLights(room)).toEqual(defaultLights());
     expect(roomAmbience(room).ambient).toBe(1);
   });

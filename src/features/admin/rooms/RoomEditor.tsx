@@ -3,6 +3,7 @@ import type {
   ExhibitionRoom,
 } from "../../../domain/entities";
 import type { Access } from "../../../domain/access";
+import { ROOM_CAPACITY } from "../../../domain/constants";
 import { useFormDraft } from "../useFormDraft";
 import {
   CheckboxList,
@@ -104,19 +105,19 @@ export default function RoomEditor({
         <div className="field-row">
           <NumberField
             label="Obras por parede"
-            hint="De 1 a 6."
+            hint={`De 1 a ${ROOM_CAPACITY.wall}.`}
             integer
             min={1}
-            max={6}
+            max={ROOM_CAPACITY.wall}
             value={room.wallSlots ?? 3}
             onChange={(wallSlots) => change({ wallSlots })}
           />
           <NumberField
             label="Objetos 3D"
-            hint="De 0 a 4."
+            hint={`De 0 a ${ROOM_CAPACITY.objects}.`}
             integer
             min={0}
-            max={4}
+            max={ROOM_CAPACITY.objects}
             value={room.pedestalSlots ?? 2}
             onChange={(pedestalSlots) => change({ pedestalSlots })}
           />

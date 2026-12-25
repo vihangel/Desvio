@@ -13,6 +13,7 @@ import { roomSlots, slotSupports } from "../../../domain/slots";
 import RoomLights from "../../../gallery/RoomLights";
 import RoomShell from "../../../gallery/RoomShell";
 import RoomWorks from "../../../gallery/RoomWorks";
+import RoomSet from "../../../gallery/scenery/RoomSet";
 import SceneLighting from "../../../gallery/SceneLighting";
 import type { StageLayout } from "./useStageLayout";
 export type GizmoMode = "translate" | "rotate" | "scale";
@@ -155,6 +156,12 @@ export default function StageCanvas({
       />
       <group position={[0, 0, centre]}>
         <RoomShell room={shown} inMuseum={false} />
+        <RoomSet
+          room={shown}
+          works={placed}
+          origin={{ x: 0, z: centre }}
+          inMuseum={false}
+        />
         <RoomLights room={shown} />
         {layout.lights.map((l) => (
           <LightMarker

@@ -9,11 +9,7 @@ import {
 } from "lucide-react";
 import AppLink from "../../shared/AppLink";
 import type { Page } from "../../app/routes";
-import {
-  ABOUT_FACTS,
-  ABOUT_INTRO,
-  ABOUT_QUOTE,
-} from "../../shared/aboutMuseum";
+import { ABOUT_INTRO, ABOUT_QUOTE } from "../../shared/aboutMuseum";
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
 const residency = [
@@ -41,14 +37,6 @@ export default function AboutPage({
           </h1>
           <p>{ABOUT_INTRO}</p>
         </div>
-        <dl className="about-facts">
-          {ABOUT_FACTS.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
       <div className="about-strip" aria-hidden="true">
         <img src="/art/desvio-fios.svg" alt="" />

@@ -13,8 +13,14 @@ const PEDESTAL_RADIUS = 1.35; // how far around a pedestal people walk
 const PEDESTAL_CLEARANCE = 1.1; // and how close to one they may stand
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
+// A 3D object standing on the floor or on a pedestal. One that hangs, or rests
+// on furniture, is looked at like a picture: from where it faces.
 export const isObject = (placement: Placement) =>
-  placement.slotId.startsWith("pedestal");
+  placement.slotId.startsWith("pedestal") && placement.position[1] < 0.3;
+// Works away from the walls, which people walk around.
+export const standsInTheWay = (placement: Placement, room: FloorPoint) =>
+  Math.abs(placement.position[0] - room.x) < 3.8 &&
+  Math.abs(placement.position[2] - room.z) < 5.2;
 // A 3D object's rotation is its own orientation, not a viewing direction: look
 // at it from the room entrance side. Wall works face away from their wall.
 const facing = (placement: Placement): FloorPoint => {
@@ -42,7 +48,16 @@ export function viewingSpot(
   return {
     x: x + normal.x * distance,
     z: z + normal.z * distance,
-    lookAt: [x, isObject(placement) ? 1.4 : y, z] as Placement["position"],
+    lookAt: [
+      x,
+      // The position of a hanging object is that of its base.
+      isObject(placement)
+        ? 1.4
+        : placement.slotId.startsWith("pedestal")
+          ? y + 0.3
+          : y,
+      z,
+    ] as Placement["position"],
   };
 }
 // The guide waits beside the work, on the side that leads further in, so the

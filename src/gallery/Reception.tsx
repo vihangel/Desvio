@@ -7,7 +7,7 @@ import {
   RECEPTION_SPACE,
   type FloorPlan,
 } from "../domain/floorPlan";
-import { ABOUT_FACTS, ABOUT_INTRO } from "../shared/aboutMuseum";
+import { ABOUT_INTRO } from "../shared/aboutMuseum";
 import MuseumMap from "./MuseumMap";
 import type { VisitorState } from "./types";
 import Wall from "./Wall";
@@ -141,8 +141,6 @@ function Outside() {
 }
 // The plaque under the museum's name, with the opening of the "Sobre" page.
 function AboutPlaque({ onOpen }: { onOpen?: () => void }) {
-  const ink = "#1c1a18";
-  const top = 0.72;
   return (
     <group
       position={[0, 1.635, back + 0.218]}
@@ -156,54 +154,26 @@ function AboutPlaque({ onOpen }: { onOpen?: () => void }) {
         <planeGeometry args={[4.7, 1.83]} />
       </mesh>
       <Text
-        position={[-2.12, top, 0]}
+        position={[-2.05, 0.6, 0]}
         anchorX="left"
         anchorY="top"
-        fontSize={0.12}
+        fontSize={0.13}
         letterSpacing={0.12}
         color="#b3260f"
       >
         SOBRE O MUSEU
       </Text>
       <Text
-        position={[-2.12, top - 0.24, 0]}
+        position={[-2.05, 0.28, 0]}
         anchorX="left"
         anchorY="top"
-        fontSize={0.155}
-        lineHeight={1.35}
-        maxWidth={4.25}
-        color={ink}
+        fontSize={0.2}
+        lineHeight={1.4}
+        maxWidth={4.15}
+        color="#1c1a18"
       >
         {ABOUT_INTRO}
       </Text>
-      <mesh position={[0, top - 1.02, 0]}>
-        <planeGeometry args={[4.24, 0.008]} />
-        <meshBasicMaterial color="#b9b0a3" toneMapped={false} />
-      </mesh>
-      {ABOUT_FACTS.map(([label, value], i) => (
-        <group key={label} position={[-2.12 + i * 1.45, top - 1.1, 0]}>
-          <Text
-            anchorX="left"
-            anchorY="top"
-            fontSize={0.07}
-            letterSpacing={0.1}
-            color="#6b6259"
-          >
-            {label.toUpperCase()}
-          </Text>
-          <Text
-            position={[0, -0.12, 0]}
-            anchorX="left"
-            anchorY="top"
-            fontSize={0.085}
-            lineHeight={1.3}
-            maxWidth={1.3}
-            color={ink}
-          >
-            {value}
-          </Text>
-        </group>
-      ))}
     </group>
   );
 }

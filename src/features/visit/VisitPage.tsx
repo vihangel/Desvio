@@ -3,6 +3,7 @@ import { lazy, Suspense, useState, useCallback, useMemo, useRef } from "react";
 import {
   BookOpen,
   Compass,
+  FileText,
   Info,
   List,
   Map,
@@ -17,11 +18,14 @@ import {
   RECEPTION,
   spaceById,
 } from "../../domain/floorPlan";
+import { scenographyFor } from "../../domain/scenography";
 import { tourStops } from "../../domain/tour";
+import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
 import MapPanel from "./MapPanel";
 import MobileJoystick from "./MobileJoystick";
+import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
 // What to do in the spaces that are not rooms.
 const HINTS = {
@@ -95,6 +99,9 @@ export default function VisitPage({
   const current = tour[index];
   const space = spaceById(plan, here);
   const activeRoom = space.room;
+  const exhibited = activeRoom && scenographyFor(activeRoom);
+  const [reading, setReading] = useState(false);
+  const readTexts = useCallback(() => setReading(true), []);
   const destinations = [
     { id: RECEPTION, label: "Recepção" },
     ...[...rooms]
@@ -144,8 +151,9 @@ export default function VisitPage({
             onSpace={setHere}
             onGoTo={jump}
             onAbout={onAbout}
+            onReadTexts={readTexts}
             onVideoFocus={videoFocus}
-            enabled={!disabled}
+            enabled={!disabled && !reading}
             brightRooms={brightRooms}
             guided={guided}
             onArrive={arrive}
@@ -239,6 +247,12 @@ export default function VisitPage({
           <Map size={18} aria-hidden="true" />
           <span className="tool-label">Mapa</span>
         </MapPanel>
+        {exhibited && (
+          <button className="room-texts-button" onClick={readTexts}>
+            <FileText size={18} aria-hidden="true" />
+            <span className="tool-label">Textos da sala</span>
+          </button>
+        )}
         {activeRoom && (
           <div className="room-works">
             <button
@@ -296,6 +310,13 @@ export default function VisitPage({
         virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
         “Obras desta sala”
       </p>
+      {reading && exhibited && (
+        <RoomTextsDialog
+          title={exhibited.name}
+          texts={ENTRE_FIOS_TEXTS}
+          onClose={() => setReading(false)}
+        />
+      )}
       {guided && (
         <TourPanel
           current={current}

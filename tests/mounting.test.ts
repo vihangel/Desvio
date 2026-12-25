@@ -67,6 +67,8 @@ it("can add a model when no wall position remains", () => {
   snapshot.placements = snapshot.placements.filter(
     (p) => p.roomId === snapshot.rooms[0].id,
   );
+  snapshot.placements[0].slotId = "wall-left-0";
+  snapshot.placements[1].slotId = "wall-right-0";
   const draft = newRecordDraft(snapshot);
   expect(draft.media.type).toBe("model");
 });

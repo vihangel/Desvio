@@ -1,0 +1,289 @@
+import type {
+  ExhibitionRoom,
+  RoomAmbience,
+  RoomLight,
+  Vector3,
+} from "./entities";
+import type { Presentation } from "./constants";
+// The set of a room that recreates a real exhibition: where each work hung,
+// the light, and the colours. What is built around them (bricks, curtains,
+// threads) is drawn in src/gallery/scenery. Everything is in metres from the
+// room's centre: z = 6 is the entrance, x = -5 the wall on the left.
+export interface ScenePlace {
+  // The work's title, or enough of it to recognise it.
+  work: string;
+  // Suggested positions this place answers for: pictures and 3D models.
+  frame: string;
+  object?: string;
+  // Centre of the work, and where it faces (0 looks at the entrance).
+  position: Vector3;
+  yaw: number;
+  // Real measures, and how much larger the work is shown: the smallest ones
+  // would be hard to see from where people stand.
+  width: number;
+  height: number;
+  enlarged: number;
+  // Size of a picture there, compared with the museum's standard frame.
+  frameScale: number;
+  // What stands with the work.
+  support?: "stool" | "suspended" | "projector";
+  // Where a 3D model rests; without it, the model hangs at `position`.
+  rest?: Vector3;
+  label?: { along: number; question?: string };
+}
+export interface Scenography {
+  name: string;
+  places: ScenePlace[];
+  lights: RoomLight[];
+  ambience: RoomAmbience;
+}
+const LEFT = Math.PI / 2;
+const RIGHT = -Math.PI / 2;
+const WALL = 4.8;
+const deg = (d: number) => (d * Math.PI) / 180;
+const spot = (
+  id: string,
+  position: Vector3,
+  target: Vector3,
+  intensity: number,
+  angle: number,
+): RoomLight => ({
+  id: `entre-fios-${id}`,
+  kind: "spot",
+  position,
+  target,
+  color: "#ffeef0",
+  intensity,
+  distance: 9,
+  angle: deg(angle),
+  penumbra: 0.7,
+});
+const glow = (id: string, z: number, intensity: number): RoomLight => ({
+  id: `entre-fios-${id}`,
+  kind: "point",
+  position: [0, 3.4, z],
+  color: "#ff7d9f",
+  intensity,
+  distance: 8,
+});
+// "Entre Fios & Tramas: TRANSgressões de Gênero", by Linscker Marim, after the
+// photographs of the 2024 exhibition.
+const ENTRE_FIOS: Scenography = {
+  name: "Entre Fios & Tramas",
+  places: [
+    {
+      work: "Retificada",
+      frame: "wall-left-0",
+      object: "pedestal-3",
+      position: [-WALL, 1.7, 4.5],
+      yaw: LEFT,
+      width: 0.33,
+      height: 0.24,
+      enlarged: 2,
+      frameScale: 0.42,
+      label: {
+        along: 0.68,
+        question:
+          "A sua existência é validada pela sociedade ao qual você está inserida?",
+      },
+    },
+    {
+      work: "TODAFEITAELAÉPERFEITA",
+      frame: "wall-left-3",
+      object: "pedestal-4",
+      position: [-WALL, 1.7, 2.9],
+      yaw: LEFT,
+      width: 0.4,
+      height: 0.2,
+      enlarged: 2,
+      frameScale: 0.42,
+      label: {
+        along: 0.68,
+        question:
+          "O desejo de mudança sobre o meu corpo parte de mim, ou de uma imposição do outro?",
+      },
+    },
+    {
+      work: "Olhar de Retorno",
+      frame: "wall-left-4",
+      object: "pedestal-5",
+      position: [-WALL, 1.7, 0.8],
+      yaw: LEFT,
+      width: 0.37,
+      height: 0.33,
+      enlarged: 2,
+      frameScale: 0.42,
+      label: {
+        along: 0.68,
+        question: "O que você vê, quando retorna o olhar para si?",
+      },
+    },
+    {
+      work: "Brincando de boNECA",
+      frame: "wall-left-5",
+      position: [-WALL, 1.7, -1.1],
+      yaw: LEFT,
+      width: 1,
+      height: 0.6,
+      enlarged: 1,
+      frameScale: 0.5,
+      label: { along: 0.76 },
+    },
+    {
+      work: "Aquendada",
+      frame: "wall-right-4",
+      object: "pedestal-back",
+      position: [-WALL, 1.7, -2.9],
+      yaw: LEFT,
+      width: 0.22,
+      height: 0.6,
+      enlarged: 1.5,
+      frameScale: 0.42,
+      support: "stool",
+      rest: [-4.3, 0.46, -2.9],
+      label: { along: 0.68, question: "Quem esconde, esconde de quem?" },
+    },
+    {
+      work: "Casa das boNECAS",
+      frame: "wall-right-5",
+      object: "pedestal-8",
+      position: [-WALL, 1.7, -4.6],
+      yaw: LEFT,
+      width: 0.65,
+      height: 1.25,
+      enlarged: 1,
+      frameScale: 0.42,
+      label: { along: 0.68 },
+    },
+    {
+      work: "Além das Amarras",
+      frame: "wall-right-1",
+      object: "pedestal-2",
+      position: [WALL, 1.8, -4],
+      yaw: RIGHT,
+      width: 0.59,
+      height: 1.11,
+      enlarged: 1.2,
+      frameScale: 0.55,
+      label: {
+        along: 0.85,
+        question:
+          "Você é aquilo que você veste, ou o que você veste é aquilo que você é?",
+      },
+    },
+    {
+      work: "Anatomicamente Estigmatizada",
+      frame: "wall-right-2",
+      object: "pedestal-6",
+      position: [WALL, 1.7, -1.7],
+      yaw: RIGHT,
+      width: 0.52,
+      height: 0.56,
+      enlarged: 1.5,
+      frameScale: 0.45,
+      label: {
+        along: 0.72,
+        question: "Quais estigmas recaem sobre o seu corpo?",
+      },
+    },
+    {
+      work: "Balaio de Bubu",
+      frame: "wall-right-3",
+      object: "pedestal-7",
+      position: [WALL, 1.7, 0.4],
+      yaw: RIGHT,
+      width: 0.3,
+      height: 0.3,
+      enlarged: 2,
+      frameScale: 0.42,
+      label: { along: 0.68, question: "A quem se deve a redesignação?" },
+    },
+    {
+      work: "Emaranhados Psíquicos",
+      frame: "wall-right-0",
+      position: [WALL, 1.8, 3],
+      yaw: RIGHT,
+      width: 2.1,
+      height: 1.5,
+      enlarged: 1,
+      frameScale: 0.72,
+      support: "projector",
+      label: { along: 1 },
+    },
+    {
+      work: "A Neca da Boneca",
+      frame: "wall-left-1",
+      object: "pedestal-front",
+      position: [0, 2.35, 0.2],
+      yaw: 0,
+      width: 1.82,
+      height: 1.75,
+      enlarged: 1,
+      frameScale: 0.58,
+      support: "suspended",
+      // The doll lies in the air, two metres up.
+      rest: [0, 1.7, 0.2],
+      label: {
+        along: 0,
+        question:
+          "Ao reviver suas memórias, na sua infância, quais foram suas válvulas de escape para ser quem você realmente é?",
+      },
+    },
+    {
+      // The museum's own panel about the exhibition, by the way out.
+      work: "Entre Fios & Tramas",
+      frame: "wall-left-2",
+      position: [3.35, 1.75, 5.7],
+      yaw: Math.PI,
+      width: 1.02,
+      height: 1.26,
+      enlarged: 1,
+      frameScale: 0.5,
+    },
+  ],
+  lights: [
+    glow("entrada", 3.4, 12),
+    glow("fundo", -3.6, 14),
+    spot("tijolo", [-1.6, 3.5, 3.2], [-4.9, 1.6, 3.6], 34, 34),
+    spot("esquerda", [-1.4, 3.5, -2], [-4.9, 1.4, -2.2], 34, 38),
+    spot("direita", [1.4, 3.5, -1.8], [4.9, 1.5, -2.2], 34, 38),
+    spot("neca", [0, 3.7, 3.4], [0, 1.9, 0.2], 26, 24),
+  ],
+  ambience: { wallColor: "#f7d0d6", floorColor: "#c08468", ambient: 0.75 },
+};
+const BY_ROOM: Record<string, Scenography> = {
+  "00000000-0000-4000-8000-000000000010": ENTRE_FIOS,
+};
+export const scenographyFor = (
+  room: Pick<ExhibitionRoom, never> & { id?: string },
+): Scenography | undefined => BY_ROOM[room.id ?? ""];
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toLowerCase();
+export const placeOf = (scenography: Scenography, title: string) =>
+  scenography.places.find((p) => plain(title).includes(plain(p.work)));
+export const placeOfSlot = (
+  scenography: Scenography | undefined,
+  slotId: string,
+) => scenography?.places.find((p) => p.frame === slotId || p.object === slotId);
+// How a picture or a 3D model sits at a place.
+export function mountAt(place: ScenePlace, model: boolean) {
+  const size = model
+    ? // Models are brought to 1.5 m on their longest side before scaling.
+      Math.max(place.width, place.height) * (place.enlarged / 1.5)
+    : place.frameScale;
+  const [x, y, z] = place.position;
+  const hanging: Vector3 = [
+    x - Math.sign(x) * 0.08,
+    y - (place.height * place.enlarged) / 2,
+    z,
+  ];
+  return {
+    position: model ? (place.rest ?? hanging) : place.position,
+    rotation: [0, place.yaw, 0] as Vector3,
+    scale: [size, size, size] as Vector3,
+    presentation: (model ? "floor" : "frame") as Presentation,
+  };
+}

@@ -9,6 +9,7 @@ import {
   presentationFor,
   roomDepthOffset,
   roomSlots,
+  slotLabel,
   slotSupports,
 } from "../../../domain/slots";
 import { ROOM_BOUNDS, SCALE_LIMITS } from "../../../domain/constants";
@@ -18,13 +19,6 @@ import OrientationControls, {
   toRadians,
 } from "./OrientationControls";
 import SwapPlacement from "./SwapPlacement";
-const slotLabel = (id: string) =>
-  id
-    .replace(/wall-left-(\d)/, (_, n) => `Parede esquerda · ${Number(n) + 1}`)
-    .replace(/wall-right-(\d)/, (_, n) => `Parede direita · ${Number(n) + 1}`)
-    .replace("pedestal-front", "Centro · frente")
-    .replace("pedestal-back", "Centro · fundo")
-    .replace(/pedestal-(\d)/, (_, n) => `Objeto · ${Number(n) + 1}`);
 const presentationOptions = [
   { value: "pedestal", label: "Sobre pedestal" },
   { value: "floor", label: "No chão" },
@@ -86,7 +80,7 @@ export default function PlacementFields({
             .filter((s) => slotSupports(s, media.type))
             .map((s) => ({
               value: s.id,
-              label: slotLabel(s.id),
+              label: slotLabel(room, s.id),
               disabled: snapshot.placements.some(
                 (p) =>
                   p.recordId !== record.id &&

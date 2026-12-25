@@ -64,3 +64,9 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
 - `20261110090000_desvio_room_editor.sql`: **ainda não aplicada**. Habilita o editor 3D da sala (luzes, cores e posição das obras), a revisão com comentário da curadoria e o perfil editado pela própria artista. Não altera dados: salas sem luzes configuradas continuam com a luz original.
 
   Sem ela, o site continua funcionando, mas salvar a montagem da sala, aprovar ou devolver uma obra e salvar o perfil da artista mostram erro de "Operação desconhecida" ou "não permitida".
+
+- `20261224090000_desvio_room_capacity.sql`: **ainda não aplicada**. Aumenta de 4 para 10 o número de objetos 3D por sala, para caberem todas as peças de "Entre Fios & Tramas". Não altera dados. Sem ela, o site e o botão "Montar como na exposição" funcionam; só não dá para salvar uma sala com mais de 4 objetos 3D.
+
+## Tarefas avulsas
+
+- `supabase/scripts/desativar_obras_do_sol.sql`: tira do ar as três obras de O Sol, sem apagar nada (ficam "Desativadas" no admin). Não é uma migração. **Ainda não executado.** O mesmo resultado se consegue pelo admin, em Obras.

@@ -1,4 +1,5 @@
 import {
+  ROOM_CAPACITY,
   LIGHT_KINDS,
   MEDIA_TYPES,
   MODEL_FORMATS,
@@ -100,8 +101,13 @@ export const snapshotSchema = z.object({
           .int()
           .min(0)
           .max(ROOM_LIMIT - 1),
-        wallSlots: z.number().int().min(1).max(6).optional(),
-        pedestalSlots: z.number().int().min(0).max(4).optional(),
+        wallSlots: z.number().int().min(1).max(ROOM_CAPACITY.wall).optional(),
+        pedestalSlots: z
+          .number()
+          .int()
+          .min(0)
+          .max(ROOM_CAPACITY.objects)
+          .optional(),
         artistIds: z.array(id).optional(),
         lights: z.array(light).optional(),
         ambience: z

@@ -79,3 +79,24 @@
 .modal-video .description {
   padding: 28px 32px 32px;
 }
+
+/* Wall texts of a room: one readable column. */
+.modal-texts {
+  width: min(720px, 100%);
+}
+.room-texts {
+  padding: 44px clamp(20px, 6vw, 56px) 48px;
+}
+.room-texts h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 12px 0 0;
+}
+.room-texts h3 {
+  font-size: 22px;
+  margin: 36px 0 12px;
+}
+.room-texts p {
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0 0 16px;
+}

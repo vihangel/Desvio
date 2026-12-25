@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import type { ExhibitionRoom, RoomLight } from "../domain/entities";
 import { roomLights } from "../domain/lighting";
+import { scenographyFor } from "../domain/scenography";
 // The fixture people see on the ceiling; it does not light anything.
 function Fixture({ light }: { light: RoomLight }) {
   const [x, , z] = light.position;
@@ -47,11 +48,15 @@ export default function RoomLights({
   lit?: boolean;
   shadows?: boolean;
 }) {
+  // Under an open roof there is no ceiling to hold a light panel.
+  const open = !!scenographyFor(room);
   return (
     <>
       {roomLights(room).map((light) => (
         <group key={light.id}>
-          {light.position[1] > 3.3 && <Fixture light={light} />}
+          {light.position[1] > 3.3 && !(open && light.kind === "point") && (
+            <Fixture light={light} />
+          )}
           {lit &&
             (light.kind === "spot" ? (
               <Spot light={light} shadows={shadows} />

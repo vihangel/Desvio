@@ -94,3 +94,14 @@ Os estilos foram divididos em folhas menores, com a ordem da cascata preservada 
 `VideoArtwork` calcula proximidade, direção da câmera e lado frontal da tela. `YouTubeVideo` usa a API oficial com player lazy, silêncio inicial, pausa por foco e fallback de reprodução manual. `PlaybackCoordinator` controla exclusividade entre vídeo, áudio e narração sintetizada. Componentes não armazenam vídeos nem HTML arbitrário de terceiros.
 
 A terceira migração estende a validação server-side e as permissões de Storage para narração. A referência privada de autorização segue separada do conteúdo publicado.
+
+## Sala que recria uma exposição
+
+A sala da Linscker recria a montagem de 2024 de "Entre Fios & Tramas". O que é construído fica no código; as obras, as luzes e as cores continuam no admin.
+
+- `src/domain/scenography.ts`: o lugar, a altura e o tamanho de cada obra, as luzes e as cores iniciais. As obras são reconhecidas pelo título.
+- `src/domain/arrangement.ts`: leva as obras aos seus lugares (botão "Montar como na exposição", em Montar a sala).
+- `src/gallery/scenery/`: tijolo, piso, telhado, tule, fios, título, placas e o que acompanha cada obra. O apoio e a placa só aparecem quando a obra está no lugar; os lugares vazios só aparecem no editor.
+- `src/shared/entreFiosTexts.ts`: os textos de parede, também lidos em "Textos da sala".
+
+Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.

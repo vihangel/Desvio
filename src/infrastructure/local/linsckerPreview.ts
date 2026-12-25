@@ -2,7 +2,8 @@ import alemDasAmarras from "../../assets/linscker/alem-das-amarras.png";
 import aNecaDaBoneca from "../../assets/linscker/a-neca-da-boneca.png";
 import retificada from "../../assets/linscker/retificada.png";
 import type { CollectionSnapshot } from "../../domain/entities";
-import { roomSlots } from "../../domain/slots";
+import { placeOf, scenographyFor } from "../../domain/scenography";
+import { mountingOf, roomSlots } from "../../domain/slots";
 import { seedId } from "./seed";
 const samples = [
   {
@@ -77,10 +78,13 @@ export function createLinsckerPreview(
     throw new Error(
       "A sala de Linscker precisa de três slots livres para esta prévia.",
     );
-  missingSamples.forEach((sample, index) => {
+  missingSamples.forEach((sample) => {
     const id = seedId(1000 + sample.number),
-      mediaId = seedId(1100 + sample.number),
-      slot = available[index];
+      mediaId = seedId(1100 + sample.number);
+    // The place it had in the exhibition, or the next free one.
+    const place = placeOf(scenographyFor(room)!, sample.title);
+    const own = available.findIndex((s) => s.id === place?.frame);
+    const [slot] = available.splice(Math.max(own, 0), 1);
     snapshot.records.push({
       id,
       title: sample.title,
@@ -108,10 +112,7 @@ export function createLinsckerPreview(
       recordId: id,
       mediaId,
       roomId: room.id,
-      slotId: slot.id,
-      position: slot.position,
-      rotation: slot.rotation,
-      scale: [1, 1, 1],
+      ...mountingOf(slot, "image"),
     });
   });
   return snapshot;
