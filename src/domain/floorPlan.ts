@@ -77,6 +77,22 @@ export const RECEPTION_SPACE = {
 };
 // The reception's benches and planters, along the glass wall.
 const FURNITURE: Area = { x: -6, z: 12.9, width: 2.9, depth: 7.2 };
+// Three people on each bench, with their backs to the glass.
+const BENCH_SEATS: Seat[] = [14.7, 11.9].flatMap((bench, n) =>
+  [0.72, 0, -0.72].map((along, i) => ({
+    id: `banco-${n + 1}-${i + 1}`,
+    x: -5.4,
+    z: bench + along,
+    yaw: -Math.PI / 2,
+    eye: 1.27,
+    exit: { x: -4.1, z: bench + along },
+  })),
+);
+const moved = <T extends FloorPoint>(spot: T, by: FloorPoint): T => ({
+  ...spot,
+  x: spot.x + by.x,
+  z: spot.z + by.z,
+});
 const rectangle = (
   x: number,
   z: number,
@@ -147,11 +163,6 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     depth: ROOM_DEPTH,
     outline: rectangle(0, -rows * ROOM_DEPTH, WING * 4, ROOM_DEPTH),
   };
-  const inLibrary = <T extends FloorPoint>(spot: T): T => ({
-    ...spot,
-    x: library.x + spot.x,
-    z: library.z + spot.z,
-  });
   const end = library.z - HALF_ROOM;
   const passage: Space = {
     id: "passage",
@@ -182,20 +193,26 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
         z: s.z - FURNITURE.z,
       })),
   ].map((shift) => ({
-    ...FURNITURE,
-    x: FURNITURE.x + shift.x,
-    z: FURNITURE.z + shift.z,
+    ...moved(FURNITURE, shift),
     shift,
   }));
+  const seats = (own: Seat[], by: FloorPoint, id = "") =>
+    own.map((seat) => ({
+      ...moved(seat, by),
+      id: seat.id + id,
+      exit: moved(seat.exit, by),
+    }));
   return {
     spaces: [entrance, ...left, ...right, library, passage],
     doors,
     furniture,
-    taken: [...furniture, ...LIBRARY_FURNITURE.map(inLibrary)],
-    seats: LIBRARY_SEATS.map((seat) => ({
-      ...inLibrary(seat),
-      exit: inLibrary(seat.exit),
-    })),
+    taken: [...furniture, ...LIBRARY_FURNITURE.map((f) => moved(f, library))],
+    seats: [
+      ...furniture.flatMap(({ shift }, i) =>
+        seats(BENCH_SEATS, shift, i ? "-convivio" : ""),
+      ),
+      ...seats(LIBRARY_SEATS, library),
+    ],
   };
 }
 // How deep inside the space a point is: distance to the closest wall, negative
@@ -251,7 +268,9 @@ export function arrivalSpot({ kind, x, z }: Space): FloorPoint {
 // sitting, and there is no need to say so to the others.
 export const seatAt = (plan: Pick<FloorPlan, "seats">, { x, z }: FloorPoint) =>
   plan.seats.find((s) => Math.hypot(s.x - x, s.z - z) < 0.05);
-// The closest seat nobody has taken.
+export const seatsIn = (plan: FloorPlan, space: string) =>
+  plan.seats.filter((s) => spaceAt(plan, s).id === space);
+// The closest seat in the same space that nobody has taken.
 export const freeSeat = (
   plan: FloorPlan,
   from: FloorPoint,
@@ -259,7 +278,7 @@ export const freeSeat = (
 ) => {
   const taken = new Set([...people].map((p) => seatAt(plan, p)));
   const distance = (s: Seat) => Math.hypot(s.x - from.x, s.z - from.z);
-  return plan.seats
+  return seatsIn(plan, spaceAt(plan, from).id)
     .filter((s) => !taken.has(s))
     .sort((a, b) => distance(a) - distance(b))
     .at(0);

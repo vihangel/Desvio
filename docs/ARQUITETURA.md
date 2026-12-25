@@ -115,7 +115,7 @@ A biblioteca ocupa o fundo do museu, de um lado ao outro: estantes por tema, uma
 - `tools/library/build.py` modela a sala no Blender e grava a luz nas texturas (`public/models/biblioteca.glb`), como na recepção; as duas usam `tools/scene3d.py`. Depois, `node tools/compact.mjs public/models/biblioteca.glb` deixa o arquivo mais leve. O modelo só é baixado quando a pessoa chega a um espaço vizinho.
 - `src/domain/libraryLayout.ts`: medidas dos móveis e dos assentos. Precisam acompanhar o modelo.
 - `shelveBooks` distribui os livros: um módulo por tema na estante do fundo e o excedente na da direita.
-- **Sentar:** clicar em um assento ou usar o botão "Sentar". Andar levanta. Ninguém consegue ficar em pé sobre um assento, então quem está naquela posição está sentado: as outras pessoas veem isso sem nenhuma mensagem nova (`seatAt`).
+- **Sentar:** clicar em um assento ou usar o botão "Sentar". Vale também para os bancos da recepção e do convívio (`BENCH_SEATS` em `floorPlan.ts`). Andar levanta. Ninguém consegue ficar em pé sobre um assento, então quem está naquela posição está sentado: as outras pessoas veem isso sem nenhuma mensagem nova (`seatAt`).
 - `src/domain/library.ts`: limite de livros e validação dos links (só `http` e `https`).
 - Os livros ficam em `exhibition.books`, dentro dos dados da exposição, e por isso não precisaram de migração. Enquanto a curadoria não muda a estante, ela mostra as referências da página Embasamento (`src/shared/library.ts`).
 - `src/gallery/Library.tsx` desenha a sala e os livros; o botão "Livros" lista o mesmo conteúdo para quem não usa a cena 3D. No admin, `/admin/biblioteca`.

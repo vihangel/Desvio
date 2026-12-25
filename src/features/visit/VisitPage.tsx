@@ -19,6 +19,7 @@ import {
   arrivalSpot,
   floorPlan,
   freeSeat,
+  seatsIn,
   LIBRARY,
   placeInPlan,
   RECEPTION,
@@ -322,7 +323,7 @@ export default function VisitPage({
             <span className="tool-label">Textos da sala</span>
           </button>
         )}
-        {here === LIBRARY && (
+        {seatsIn(plan, here).length > 0 && (
           <button
             className="sit-toggle"
             data-sitting={!!seat}

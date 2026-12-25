@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Billboard, Text, useCursor } from "@react-three/drei";
+import { useMemo } from "react";
+import { Text } from "@react-three/drei";
 import type { Book } from "../domain/entities";
 import { LIBRARY, type FloorPlan, type Space } from "../domain/floorPlan";
 import { shelveBooks, themeLabel, type Bay } from "../domain/library";
@@ -9,7 +9,6 @@ import {
   LEDGES,
   LIBRARY_HEIGHT,
   SHELF,
-  type Seat,
 } from "../domain/libraryLayout";
 import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
 import BookCover from "./BookCover";
@@ -72,43 +71,6 @@ function Shelves({
     </group>
   ));
 }
-function SeatTarget({ seat, onSit }: { seat: Seat; onSit: (s: Seat) => void }) {
-  const [hovered, setHovered] = useState(false);
-  useCursor(hovered);
-  return (
-    <group
-      position={[seat.x, 0, seat.z]}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        // Fingers do not hover: the label would stay after the touch.
-        if (e.pointerType === "mouse") setHovered(true);
-      }}
-      onPointerOut={() => setHovered(false)}
-      onClick={(e) => {
-        // Dragging to look around is not a click.
-        if (e.delta > 4) return;
-        e.stopPropagation();
-        onSit(seat);
-      }}
-    >
-      <mesh position={[0, 0.45, 0]} visible={false}>
-        <boxGeometry args={[0.6, 0.9, 0.6]} />
-      </mesh>
-      {hovered && (
-        <Billboard position={[0, 1.12, 0]}>
-          <Text
-            fontSize={0.11}
-            color={INK}
-            outlineWidth={0.03}
-            outlineColor="#fffaf3"
-          >
-            Sentar
-          </Text>
-        </Billboard>
-      )}
-    </group>
-  );
-}
 const glass = (
   <meshBasicMaterial
     color="#ffffff"
@@ -126,9 +88,7 @@ export default function Library({
   books,
   ready,
   active,
-  seat: mine,
   onOpenBook,
-  onSit,
 }: {
   plan: FloorPlan;
   space: Space;
@@ -137,10 +97,7 @@ export default function Library({
   ready: boolean;
   // The visitor is here, and nothing is open over the scene.
   active: boolean;
-  // Where the visitor is sitting.
-  seat: Seat | null;
   onOpenBook: (book: Book) => void;
-  onSit: (seat: Seat) => void;
 }) {
   const bays = useMemo(() => shelveBooks(books), [books]);
   const onOpen = active ? onOpenBook : undefined;
@@ -216,12 +173,6 @@ export default function Library({
           <LibraryModel bays={bays} />
         </group>
       </BakedSpace>
-      {active &&
-        plan.seats
-          .filter((seat) => seat.id !== mine?.id)
-          .map((seat) => (
-            <SeatTarget key={seat.id} seat={seat} onSit={onSit} />
-          ))}
     </>
   );
 }

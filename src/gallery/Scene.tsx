@@ -13,6 +13,7 @@ import { roomAmbience } from "../domain/lighting";
 import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
 import Library from "./Library";
+import Seats from "./Seats";
 import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
 import Reception from "./Reception";
@@ -123,6 +124,9 @@ export default function Scene({
         onArrive={() => onArrive?.()}
       />
       {company && <OtherPeople {...company} plan={plan} />}
+      {enabled && (
+        <Seats plan={plan} space={current} seat={seat} onSit={onSit} />
+      )}
       {guided && (
         <Guide
           plan={plan}
@@ -150,9 +154,7 @@ export default function Scene({
               books={books}
               ready={nearLibrary}
               active={enabled && current === LIBRARY}
-              seat={seat}
               onOpenBook={onOpenBook}
-              onSit={onSit}
             />
           );
         if (space.kind === "lounge")

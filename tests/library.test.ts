@@ -7,6 +7,7 @@ import {
   floorPlan,
   LIBRARY,
   seatAt,
+  seatsIn,
   spaceAt,
   spaceById,
 } from "../src/domain/floorPlan";
@@ -51,10 +52,12 @@ describe("library", () => {
   it("has seats people can reach, leave and be seen on", () => {
     const plan = floorPlan(seed.rooms);
     expect(new Set(plan.seats.map((s) => s.id)).size).toBe(plan.seats.length);
+    expect(seatsIn(plan, "reception")).toHaveLength(6);
     for (const seat of plan.seats) {
       expect(canStand(plan, seat), seat.id).toBe(false);
       expect(canStand(plan, seat.exit), seat.id).toBe(true);
-      expect(spaceAt(plan, seat).id).toBe(LIBRARY);
+      expect(["reception", LIBRARY]).toContain(spaceAt(plan, seat).id);
+      expect(spaceAt(plan, seat.exit)).toBe(spaceAt(plan, seat));
       // Positions reach the others rounded to the centimetre.
       const short = (n: number) => Math.round(n * 100) / 100;
       expect(seatAt(plan, { x: short(seat.x), z: short(seat.z) })).toBe(seat);
@@ -66,7 +69,13 @@ describe("library", () => {
     const [first] = plan.seats;
     expect(freeSeat(plan, first, [])).toBe(first);
     expect(freeSeat(plan, first, [first])).not.toBe(first);
-    expect(freeSeat(plan, first, plan.seats)).toBeUndefined();
+    // Not one behind the wall, when these are full.
+    expect(freeSeat(plan, first, seatsIn(plan, "reception"))).toBeUndefined();
+    // An odd number of rooms: the lounge has the same benches.
+    const odd = floorPlan(seed.rooms.slice(0, 1));
+    expect(seatsIn(odd, "lounge")).toHaveLength(6);
+    for (const seat of seatsIn(odd, "lounge"))
+      expect(canStand(odd, seat.exit), seat.id).toBe(true);
   });
   it("finds room for every book however the themes are divided", () => {
     const themes = BOOK_THEMES.map((t) => t.value);
