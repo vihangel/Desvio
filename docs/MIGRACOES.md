@@ -61,11 +61,11 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
 
   A aplicação foi validada em 04/11/2026. Não havia versões órfãs a excluir; o rascunho (12 obras) e a edição pública (11 obras) foram preservados, com revisão `8`. As novas funções `desvio_private.commit_edit` e `desvio_private.validate_snapshot(jsonb)` foram verificadas, assim como a remoção das antigas. A consulta pública continuou retornando 11 obras e 3 salas. Não reaplique a migração.
 
-- `20261110090000_desvio_room_editor.sql`: **ainda não aplicada**. Habilita o editor 3D da sala (luzes, cores e posição das obras), a revisão com comentário da curadoria e o perfil editado pela própria artista. Não altera dados: salas sem luzes configuradas continuam com a luz original.
+- `20261110090000_desvio_room_editor.sql`: **aplicada em 25/12/2026**. Habilita o editor 3D da sala (luzes, cores e posição das obras), a revisão com comentário da curadoria e o perfil editado pela própria artista. Não altera dados: salas sem luzes configuradas continuam com a luz original.
 
-  Sem ela, o site continua funcionando, mas salvar a montagem da sala, aprovar ou devolver uma obra e salvar o perfil da artista mostram erro de "Operação desconhecida" ou "não permitida".
+  Em um banco sem ela, o site continua funcionando, mas salvar a montagem da sala, aprovar ou devolver uma obra e salvar o perfil da artista mostram erro de "Operação desconhecida" ou "não permitida".
 
-- `20261224090000_desvio_room_capacity.sql`: **ainda não aplicada**. Aumenta de 4 para 10 o número de objetos 3D por sala, para caberem todas as peças de "Entre Fios & Tramas". Não altera dados. Sem ela, o site e o botão "Montar como na exposição" funcionam; só não dá para salvar uma sala com mais de 4 objetos 3D.
+- `20261224090000_desvio_room_capacity.sql`: **aplicada em 25/12/2026**. Aumenta de 4 para 10 o número de objetos 3D por sala, para caberem todas as peças de "Entre Fios & Tramas". Não altera dados. Sem ela, o site e o botão "Montar como na exposição" funcionam; só não dá para salvar uma sala com mais de 4 objetos 3D.
 
 - `20261225090000_desvio_chat.sql`: conversa entre visitantes. **Aplicada.**
 - `20261226090000_desvio_chat_accounts.sql`: **aplicada em 25/12/2026**. Escrever na conversa passa a exigir conta. Depende da anterior. No painel do Supabase, em Authentication, deixe ligado "Allow new users to sign up" e desligue "Confirm email". A concessão inicial de administração deixa de valer quando já existe uma pessoa administradora; em um banco vazio, crie essa conta antes de abrir os cadastros.
