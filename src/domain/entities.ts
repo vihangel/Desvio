@@ -4,6 +4,7 @@ import type {
   EDITORIAL_STATUSES,
   RIGHTS,
   MEDIA_TYPES,
+  Floor,
   ModelFormat,
 } from "./constants";
 export type Id = string;
@@ -89,6 +90,8 @@ export interface RoomLight {
 export interface RoomAmbience {
   wallColor: string;
   floorColor: string;
+  // Absent: the floor the room was designed with.
+  floor?: Floor;
   ambient: number;
 }
 export interface ExhibitionRoom {

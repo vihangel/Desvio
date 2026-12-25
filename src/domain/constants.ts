@@ -1,5 +1,8 @@
 export const MEDIA_TYPES = ["image", "model", "video"] as const;
 export const PRESENTATIONS = ["frame", "pedestal", "floor"] as const;
+// What covers the floor of a room. Its colour is chosen apart.
+export const FLOORS = ["smooth", "bricks", "plush"] as const;
+export type Floor = (typeof FLOORS)[number];
 export type Presentation = (typeof PRESENTATIONS)[number];
 export const EDITORIAL_STATUSES = [
   "draft",

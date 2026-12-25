@@ -8,7 +8,9 @@ import type {
 } from "../../../domain/entities";
 import { LIGHT_LIMITS } from "../../../domain/constants";
 import {
+  FLOOR_COLORS,
   LIGHTING_PRESETS,
+  roomFloor,
   toCorridorSpace,
   toRoomSpace,
   type LightingPreset,
@@ -21,6 +23,11 @@ import type { GizmoMode } from "./StageCanvas";
 const deg = (rad: number) => Math.round((rad * 180) / Math.PI);
 const rad = (d: number) => (d * Math.PI) / 180;
 const STEP = 0.1;
+const floorOptions = [
+  { value: "smooth", label: "Liso" },
+  { value: "bricks", label: "Tijolinho" },
+  { value: "plush", label: "Carpete felpudo" },
+] as const;
 type Tab = "works" | "lights" | "room";
 // Buttons that move something a little at a time: the way to adjust without
 // dragging, by keyboard, screen reader or touch.
@@ -407,7 +414,7 @@ export default function StagePanel({
   const tabs: [Tab, string][] = [
     ["works", "Obras"],
     ["lights", "Luzes"],
-    ["room", "Paredes e luz geral"],
+    ["room", "Paredes, piso e luz"],
   ];
   return (
     <aside className="stage-panel" aria-label="Propriedades">
@@ -641,6 +648,14 @@ export default function StagePanel({
         ))}
       {shownTab === "room" && (
         <div className="stage-fields">
+          <SelectField
+            label="Piso"
+            value={roomFloor({ ...room, ambience: layout.ambience })}
+            options={floorOptions}
+            onChange={(floor) =>
+              stage.setAmbience({ floor, floorColor: FLOOR_COLORS[floor] })
+            }
+          />
           <div className="field-row">
             <TextField
               label="Cor das paredes"

@@ -1,14 +1,15 @@
 import { useEffect, useMemo } from "react";
 import { Text } from "@react-three/drei";
 import type { ExhibitionRoom } from "../domain/entities";
-import { roomAmbience } from "../domain/lighting";
+import { roomAmbience, roomFloor } from "../domain/lighting";
 import { scenographyFor } from "../domain/scenography";
 import DoorWall from "./DoorWall";
+import Carpet from "./scenery/Carpet";
 import { herringbone } from "./scenery/textures";
 import Wall from "./Wall";
 // Floor, walls and ceiling of a room, in room coordinates. The editor looks
 // from above: no ceiling or end walls, and the room's name instead of the
-// signs over the doors. A room with a set has a brick floor and its own roof.
+// signs over the doors. A room with a set has its own roof.
 export default function RoomShell({
   room,
   inMuseum = true,
@@ -18,14 +19,22 @@ export default function RoomShell({
 }) {
   const { wallColor, floorColor } = roomAmbience(room);
   const staged = !!scenographyFor(room);
-  const bricks = useMemo(() => (staged ? herringbone(10, 12) : null), [staged]);
+  const floor = roomFloor(room);
+  const bricks = useMemo(
+    () => (floor === "bricks" ? herringbone(10, 12) : null),
+    [floor],
+  );
   useEffect(() => () => bricks?.dispose(), [bricks]);
   return (
     <>
       <mesh position={[0, -0.13, 0]} receiveShadow>
         <boxGeometry args={[10, 0.25, 12]} />
-        <meshStandardMaterial color={floorColor} map={bricks} />
+        {/* A map cannot be added to a material already in use. */}
+        <meshStandardMaterial key={floor} color={floorColor} map={bricks} />
       </mesh>
+      {floor === "plush" && (
+        <Carpet width={9.8} depth={12} color={floorColor} />
+      )}
       <Wall x={-5} y={2} z={0} w={0.2} h={4} d={12} color={wallColor} />
       <Wall x={5} y={2} z={0} w={0.2} h={4} d={12} color={wallColor} />
       {inMuseum ? (

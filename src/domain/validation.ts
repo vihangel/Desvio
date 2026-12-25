@@ -20,6 +20,7 @@ import {
   ROOM_SPACE,
   SCALE_LIMITS,
   UPLOAD_LIMITS,
+  FLOORS,
 } from "./constants";
 import { isSessionUrl } from "./mediaUrls";
 function safeSource(value: string, allowLocal = false): boolean {
@@ -300,6 +301,8 @@ export function validateRoomScene(room: ExhibitionRoom): void {
   if (ambience) {
     if (!COLOR.test(ambience.wallColor) || !COLOR.test(ambience.floorColor))
       throw new Error("Cor de parede ou piso inválida.");
+    if (ambience.floor && !FLOORS.includes(ambience.floor))
+      throw new Error("Tipo de piso inválido.");
     if (!between(ambience.ambient, LIGHT_LIMITS.ambient))
       throw new Error(
         `Luz geral entre ${LIGHT_LIMITS.ambient.min} e ${LIGHT_LIMITS.ambient.max}.`,

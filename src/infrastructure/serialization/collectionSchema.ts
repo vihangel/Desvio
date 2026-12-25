@@ -7,6 +7,7 @@ import {
   EDITORIAL_STATUSES,
   PRESENTATIONS,
   ROOM_LIMIT,
+  FLOORS,
 } from "../../domain/constants";
 import { z } from "zod";
 const id = z.string().uuid();
@@ -111,7 +112,12 @@ export const snapshotSchema = z.object({
         artistIds: z.array(id).optional(),
         lights: z.array(light).optional(),
         ambience: z
-          .object({ wallColor: color, floorColor: color, ambient: z.number() })
+          .object({
+            wallColor: color,
+            floorColor: color,
+            floor: z.enum(FLOORS).optional(),
+            ambient: z.number(),
+          })
           .optional(),
       }),
     )

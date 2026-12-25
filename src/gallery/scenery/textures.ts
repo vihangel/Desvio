@@ -1,7 +1,7 @@
 import * as THREE from "three";
 // Surfaces drawn once in code, in greys: the material's colour tints them, so
 // the colours picked in the editor still apply.
-function canvas(width: number, height: number) {
+export function canvas(width: number, height: number) {
   const element = document.createElement("canvas");
   element.width = width;
   element.height = height;
@@ -15,11 +15,11 @@ export function random(seed: number) {
     return state / 2147483647;
   };
 }
-const grey = (n: number) => {
+export const grey = (n: number) => {
   const v = Math.round(Math.min(1, Math.max(0, n)) * 255);
   return `rgb(${v},${v},${v})`;
 };
-function texture(
+export function texture(
   element: HTMLCanvasElement,
   repeat: [number, number],
   color = true,

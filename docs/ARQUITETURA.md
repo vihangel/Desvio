@@ -103,6 +103,7 @@ A sala da Linscker recria a montagem de 2024 de "Entre Fios & Tramas". O que é 
 
 - `src/domain/scenography.ts`: o lugar, a altura e o tamanho de cada obra, as luzes e as cores iniciais. As obras são reconhecidas pelo título.
 - `src/domain/arrangement.ts`: leva as obras aos seus lugares (botão "Montar como na exposição", em Montar a sala).
+- O piso é escolhido em "Montar em 3D", em "Paredes, piso e luz": liso, tijolinho ou carpete felpudo (`RoomAmbience.floor`; a cor é à parte). A sala da Linscker usa o carpete rosa, que a artista imaginou para ser pisado sem sapato e não pôde fazer em 2024; o piso real era de tijolinho. `carpetPile.ts` desenha os tufos cortados em várias alturas, com menos cortes no celular.
 - `src/gallery/scenery/`: tijolo, piso, telhado, tule, fios, título, placas e o que acompanha cada obra. O apoio e a placa só aparecem quando a obra está no lugar; os lugares vazios só aparecem no editor.
 - `src/shared/entreFiosTexts.ts`: os textos de parede, também lidos em "Textos da sala".
 

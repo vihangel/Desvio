@@ -3,13 +3,14 @@ import { Line, Text } from "@react-three/drei";
 import * as THREE from "three";
 import type { Artwork, ExhibitionRoom, Vector3 } from "../../domain/entities";
 import type { FloorPoint } from "../../domain/floorPlan";
-import { roomAmbience } from "../../domain/lighting";
+import { roomAmbience, roomFloor } from "../../domain/lighting";
 import {
   placeOf,
   type ScenePlace,
   type Scenography,
 } from "../../domain/scenography";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
+import { PILE } from "./carpetPile";
 import {
   cord,
   curtain,
@@ -586,11 +587,14 @@ function Suspended({
   place,
   model,
   inMuseum,
+  ground,
   children,
 }: {
   place: ScenePlace;
   model: boolean;
   inMuseum: boolean;
+  // How high the carpet comes: the rope and the label rest on it.
+  ground: number;
   children?: React.ReactNode;
 }) {
   const [x, y, z] = place.position;
@@ -632,10 +636,13 @@ function Suspended({
         threads.map((points, i) => (
           <Line key={i} points={points} color="#fff3f5" lineWidth={1} />
         ))}
-      <mesh geometry={rope} position={[x, 0.03, z]}>
+      <mesh geometry={rope} position={[x, ground * 0.7 + 0.03, z]}>
         <meshStandardMaterial color="#d8b48c" roughness={1} />
       </mesh>
-      <group position={[x, 0.02, z + 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
+      <group
+        position={[x, ground + 0.02, z + 0.35]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
         {children}
       </group>
     </>
@@ -680,10 +687,12 @@ function Place({
   place,
   art,
   inMuseum,
+  ground,
 }: {
   place: ScenePlace;
   art: Artwork;
   inMuseum: boolean;
+  ground: number;
 }) {
   const model = art.type === "model";
   const label = place.label && (
@@ -695,7 +704,12 @@ function Place({
   );
   if (place.support === "suspended")
     return (
-      <Suspended place={place} model={model} inMuseum={inMuseum}>
+      <Suspended
+        place={place}
+        model={model}
+        inMuseum={inMuseum}
+        ground={ground}
+      >
         {label}
       </Suspended>
     );
@@ -794,6 +808,7 @@ export default function EntreFios({
               place={place}
               art={art}
               inMuseum={inMuseum}
+              ground={roomFloor(room) === "plush" ? PILE : 0}
             />
           );
         return !inMuseum && expected(place) ? (

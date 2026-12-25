@@ -117,12 +117,18 @@ it("lets an artist arrange their own room but not others", async () => {
   const state = await artist("save_room_layout", {
     roomId: mine.room.id,
     lights: [newLight("spot")],
-    ambience: { wallColor: "#333333", floorColor: "#222222", ambient: 0.3 },
+    ambience: {
+      wallColor: "#333333",
+      floorColor: "#222222",
+      floor: "plush",
+      ambient: 0.3,
+    },
     placements: [],
   });
-  expect(
-    state.draft.rooms.find((r) => r.id === mine.room.id)?.lights,
-  ).toHaveLength(1);
+  const arranged = state.draft.rooms.find((r) => r.id === mine.room.id);
+  expect(arranged?.lights).toHaveLength(1);
+  // The database keeps the kind of floor as it is, without a migration.
+  expect(arranged?.ambience?.floor).toBe("plush");
   await as(curator);
   const other = await layoutFor(1);
   await as(artistUser);

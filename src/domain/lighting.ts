@@ -5,7 +5,7 @@ import type {
   RoomLight,
   Vector3,
 } from "./entities";
-import { LIGHT_LIMITS, ROOM_DEPTH } from "./constants";
+import { LIGHT_LIMITS, ROOM_DEPTH, type Floor } from "./constants";
 import { cageIn } from "./cage";
 import { scenographyFor } from "./scenography";
 const deg = (d: number) => (d * Math.PI) / 180;
@@ -42,6 +42,14 @@ export const roomLights = (room: ExhibitionRoom) =>
   scenographyFor(room)?.lights ??
   cageIn(room)?.lights ??
   defaultLights();
+// A colour that suits each floor, offered when it is chosen.
+export const FLOOR_COLORS: Record<Floor, string> = {
+  smooth: "#d2c7b5",
+  bricks: "#c08468",
+  plush: "#ffb8d6",
+};
+export const roomFloor = (room: ExhibitionRoom): Floor =>
+  roomAmbience(room).floor ?? defaultAmbience(room).floor ?? "smooth";
 export const roomAmbience = (room: ExhibitionRoom) =>
   room.ambience ?? defaultAmbience(room);
 // Placements are stored in corridor coordinates; lights and the editor use

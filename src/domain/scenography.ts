@@ -269,7 +269,14 @@ const ENTRE_FIOS: Scenography = {
     spot("direita", [1.4, 3.5, -1.8], [4.9, 1.5, -2.2], 34, 38),
     spot("neca", [0, 3.7, 3.4], [0, 1.9, 0.2], 26, 24),
   ],
-  ambience: { wallColor: "#f7d0d6", floorColor: "#c08468", ambient: 0.75 },
+  // The real floor was herringbone brick. The carpet is what the artist wanted
+  // for it, to be walked barefoot, and could not be made at the time.
+  ambience: {
+    wallColor: "#f7d0d6",
+    floorColor: "#ffb8d6",
+    floor: "plush",
+    ambient: 0.75,
+  },
 };
 const BY_ROOM: Record<string, Scenography> = {
   "00000000-0000-4000-8000-000000000010": ENTRE_FIOS,
