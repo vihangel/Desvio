@@ -18,6 +18,7 @@ import { crc16, DONATION_PIX, pixCode } from "../src/domain/pix";
 import { qrCode } from "../src/domain/qrCode";
 import {
   interestLink,
+  SHOP_CONTACT,
   SHOP_ITEMS,
   SHOP_SHELVES,
   shopPrice,
@@ -55,8 +56,14 @@ it("writes the message for whoever wants something", () => {
     interestLink(original, original.photos[0], { email: "a@b.test" }),
   );
   expect(email.pathname).toBe("a@b.test");
-  expect(email.searchParams.get("body")).toContain("“Obras originais” na");
+  expect(email.searchParams.get("body")).toContain(
+    "interesse em “Obras originais”, que vi",
+  );
   expect(shopPrice(original)).toBe("A combinar");
+  // Brazilian mobile number, as wa.me wants it.
+  expect(SHOP_CONTACT).toEqual({
+    whatsapp: expect.stringMatching(/^55\d{2}9\d{8}$/),
+  });
 });
 it("writes a Pix code that banks accept", () => {
   // The example of the CRC's own specification.

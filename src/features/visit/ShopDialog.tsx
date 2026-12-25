@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Heart, MessageCircle } from "lucide-react";
+import { ArrowLeft, FlaskConical, Heart, MessageCircle } from "lucide-react";
 import { DONATION_PIX, pixCode } from "../../domain/pix";
 import {
   interestLink,
@@ -15,6 +15,17 @@ import QrCode from "./QrCode";
 import VisitDialog from "./VisitDialog";
 
 export type ShopView = "all" | "donate" | ShopItem;
+
+// Nothing is for sale yet: whoever asks for a piece knows it beforehand.
+const Trial = () => (
+  <p className="shop-trial">
+    <FlaskConical size={18} aria-hidden="true" />
+    <span>
+      <b>Lojinha em teste.</b> Ainda é uma experiência: as peças não estão
+      prontas e os valores podem mudar. Mas você já pode dizer do que gostou.
+    </span>
+  </p>
+);
 
 // How to help the museum, with the person's own bank.
 function Donate() {
@@ -76,6 +87,7 @@ function Piece({ item, contact }: { item: ShopItem; contact?: ShopContact }) {
         {item.price !== undefined && " · valor simbólico, por enquanto"}
       </p>
       <p>{item.text}</p>
+      <Trial />
       {contact ? (
         <>
           <a
@@ -88,8 +100,8 @@ function Piece({ item, contact }: { item: ShopItem; contact?: ShopContact }) {
           </a>
           <p className="desk-note">
             {"whatsapp" in contact
-              ? "Abre o WhatsApp do museu com a mensagem pronta. A compra é combinada por lá."
-              : "Abre seu e-mail com a mensagem pronta. A compra é combinada por lá."}
+              ? "Abre o WhatsApp com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."
+              : "Abre seu e-mail com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."}
           </p>
         </>
       ) : (
@@ -122,12 +134,12 @@ export default function ShopDialog({
           <small>RECEPÇÃO</small>
           <h2>Lojinha</h2>
           <p>
-            A lojinha está começando: as peças são ideias do que vem por aí, com
-            valores simbólicos por enquanto.{" "}
+            Peças que o museu quer fazer, com valores simbólicos por enquanto.{" "}
             {contact
-              ? "Escolha uma e chame o museu para combinar."
+              ? "Escolha uma e avise o museu pelo botão “Tenho interesse”."
               : "As encomendas pelo WhatsApp do museu abrem em breve."}
           </p>
+          <Trial />
           {SHOP_SHELVES.map(({ value, label, goesTo }) => (
             <section key={value}>
               <h3>{label}</h3>

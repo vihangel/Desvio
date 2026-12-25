@@ -219,7 +219,9 @@ export const DONATION_BOX: WallSpot = {
 // Where who wants something writes to: a WhatsApp number (digits only, with
 // country and area code) or an e-mail. Everyone who visits can see it.
 export type ShopContact = { whatsapp: string } | { email: string };
-export const SHOP_CONTACT: ShopContact | undefined = undefined;
+export const SHOP_CONTACT: ShopContact | undefined = {
+  whatsapp: "5565992328339",
+};
 const REAIS = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -230,8 +232,10 @@ export const shopPrice = ({ price }: ShopItem) =>
 export const interestMessage = (item: ShopItem, { label }: ShopPhoto) => {
   const which = item.photos.length > 1 ? ` (${label})` : "";
   const price =
-    item.price === undefined ? "" : `, no valor de ${shopPrice(item)}`;
-  return `Olá! Vi “${item.name}”${which} na lojinha do Museu do Desvio${price}, e tenho interesse.`;
+    item.price === undefined
+      ? ""
+      : `, no valor simbólico de ${shopPrice(item)}`;
+  return `Olá! Tenho interesse em “${item.name}”${which}, que vi na lojinha do Museu do Desvio${price}.`;
 };
 export function interestLink(
   item: ShopItem,

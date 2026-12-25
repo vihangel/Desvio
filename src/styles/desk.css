@@ -170,6 +170,19 @@
 .desk .shop-price b {
   font-size: 22px;
 }
+.desk .shop-trial {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--color-accent);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.shop-trial svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-accent-text);
+}
 .desk-pix {
   display: flex;
   flex-wrap: wrap;
