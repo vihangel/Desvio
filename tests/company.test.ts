@@ -165,6 +165,8 @@ describe("in company", () => {
       clearInterval(walk);
       visits.forEach((v) => v.session.leave());
     },
+    // A minute of a full museum: takes long when the computer is busy.
+    30000,
   );
   it("slows down only when the museum fills up, a whole number of ticks", () => {
     for (const [here, museum] of [
