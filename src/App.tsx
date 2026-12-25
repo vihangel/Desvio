@@ -22,6 +22,7 @@ import {
   authService,
   chat,
   company,
+  mural,
 } from "./app/services";
 import AdminArea from "./app/AdminArea";
 import DismissibleAlert from "./shared/DismissibleAlert";
@@ -173,6 +174,7 @@ export default function App() {
                 onAbout={() => navigate("about")}
                 connection={company}
                 chatService={chat}
+                muralService={mural}
               />
             )}
             {page === "preview" && LocalPreviewPage && (

@@ -6,9 +6,11 @@ import {
   type FloorPlan,
 } from "../domain/floorPlan";
 import type { Artwork } from "../domain/entities";
+import type { Signature } from "../domain/mural";
 import { ABOUT_INTRO } from "../shared/aboutMuseum";
 import MODEL from "../assets/recepcao.glb?url";
 import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
+import FrontWall, { type DeskView } from "./FrontWall";
 import MuseumMap from "./MuseumMap";
 import NowShowing from "./NowShowing";
 import type { VisitorState } from "./types";
@@ -109,6 +111,8 @@ export default function Reception({
   visitor,
   onGoTo,
   onAbout,
+  signatures,
+  onOpenDesk,
 }: {
   plan: FloorPlan;
   works: Artwork[];
@@ -117,6 +121,8 @@ export default function Reception({
   visitor: React.RefObject<VisitorState>;
   onGoTo: (space: string) => void;
   onAbout?: () => void;
+  signatures: Signature[] | null;
+  onOpenDesk?: (view: DeskView) => void;
 }) {
   const wall = (corner + right) / 2;
   const first = plan.spaces
@@ -130,6 +136,7 @@ export default function Reception({
       </BakedSpace>
       <Outside />
       <AboutPlaque onOpen={onAbout} />
+      <FrontWall signatures={signatures} onOpen={onOpenDesk} />
       <group
         position={[wall, 0, back + wall - corner]}
         rotation={[0, -Math.PI / 4, 0]}

@@ -168,8 +168,10 @@ export default function NowShowing({
           onGoTo(space.id);
         }}
       >
-        <mesh position={[1.6, -1.3, 0]} visible={false}>
-          <planeGeometry args={[3.4, 2.8]} />
+        {/* The words take the clicks themselves. Around them is bare wall, up to
+            the shop's corner: only the way in gets some room for fingers. */}
+        <mesh position={[1.1, -2.55, 0]} visible={false}>
+          <planeGeometry args={[2.3, 0.5]} />
         </mesh>
         <Text
           anchorX="left"

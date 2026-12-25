@@ -162,9 +162,14 @@ def quad(name, points, mat, group):
 
 
 # --- logo --------------------------------------------------------------------
-def logo(width, x, y, z):
-    """The museum's name standing off a wall that faces +z, centred on x, y."""
+SITE = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+
+
+def logo(width, x, y, z, matrix=None, group="props", subtitle=True, depth=1.0):
+    """The museum's name standing off a wall that faces +z, centred on x, y.
+    `matrix` moves it elsewhere, in the site's coordinates."""
     k = width / 4.3
+    moved = SITE @ matrix @ SITE.inverted() if matrix else Matrix()
     before = set(bpy.data.objects)
     path = os.path.join(ROOT, "public", "brand", "desvio-logo.svg")
     try:
@@ -185,7 +190,8 @@ def logo(width, x, y, z):
     middle = (lo + hi) / 2
     # Flat on the ground → standing on the panel, facing the entrance.
     stand = (
-        Matrix.Translation(to_blender(x, y, z))
+        moved
+        @ Matrix.Translation(to_blender(x, y, z))
         @ Matrix.Rotation(math.pi / 2, 4, "X")
         @ Matrix.Scale(scale, 4)
         @ Matrix.Translation((-middle.x, -middle.y, 0))
@@ -194,10 +200,10 @@ def logo(width, x, y, z):
     for curve in curves:
         color = curve.data.materials[0].diffuse_color if curve.data.materials else (0, 0, 0, 1)
         red = color[0] > 0.5 and color[1] < 0.3
-        deep = (0.075 if red else 0.045) * k
+        deep = (0.075 if red else 0.045) * k * depth
         curve.data.dimensions = "2D"
         curve.data.fill_mode = "BOTH"
-        curve.data.resolution_u = max(3, round(6 * k))
+        curve.data.resolution_u = max(3 if k > 0.3 else 2, round(6 * k))
         curve.data.extrude = deep / 2 / scale
         curve.matrix_world = stand @ Matrix.Translation((0, 0, deep / 2 / scale)) @ curve.matrix_world
         data = bpy.data.meshes.new_from_object(curve.evaluated_get(bpy.context.evaluated_depsgraph_get()))
@@ -207,9 +213,10 @@ def logo(width, x, y, z):
         obj = bpy.data.objects.new(f"logo-{order}", data)
         order += 1
         scene.collection.objects.link(obj)
-        groups.setdefault("props", []).append(obj)
+        groups.setdefault(group, []).append(obj)
         bpy.data.objects.remove(curve)
-    lettering("MUSEU VIRTUAL", x - 0.36 * k, y - 0.92 * k, z, 0.27 * k, INK, spacing=1.16)
+    if subtitle:
+        lettering("MUSEU VIRTUAL", x - 0.36 * k, y - 0.92 * k, z, 0.27 * k, INK, spacing=1.16)
 
 
 def lettering(body, x, y, z, size, mat, spacing=1.0, line=1.0, bold=False):
@@ -460,6 +467,22 @@ def bake_vertices(obj):
     layer.data.foreach_set("color", colors.ravel())
 
 
+def photograph(path, eye, target, size=(1280, 720), angle=50):
+    camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    scene.collection.objects.link(camera)
+    camera.location = to_blender(*eye)
+    camera.rotation_euler = (to_blender(*target) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.lens_unit = "FOV"
+    camera.data.sensor_fit = "VERTICAL"
+    camera.data.angle = math.radians(angle)
+    scene.camera = camera
+    scene.render.resolution_x, scene.render.resolution_y = size
+    scene.render.image_settings.file_format = "WEBP" if path.endswith(".webp") else "PNG"
+    scene.render.image_settings.quality = 82
+    scene.render.filepath = os.path.abspath(path)
+    bpy.ops.render.render(write_still=True)
+
+
 def finish(out, large, eye, target, vertex=("plants",), soft=(), optional=None):
     """Bakes every group and writes the file. Groups in `vertex` (names or
     beginnings of names) keep their light in the vertices, not in a texture.
@@ -467,17 +490,7 @@ def finish(out, large, eye, target, vertex=("plants",), soft=(), optional=None):
     begin with `optional` may be hidden by the site: they do not darken others."""
     objects = {name: join(name, items) for name, items in groups.items()}
     if PREVIEW:
-        camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-        scene.collection.objects.link(camera)
-        camera.location = to_blender(*point("--from", eye))
-        camera.rotation_euler = (to_blender(*point("--to", target)) - camera.location).to_track_quat("-Z", "Y").to_euler()
-        camera.data.lens_unit = "FOV"
-        camera.data.sensor_fit = "VERTICAL"
-        camera.data.angle = math.radians(50)
-        scene.camera = camera
-        scene.render.resolution_x, scene.render.resolution_y = 1280, 720
-        scene.render.filepath = os.path.abspath(PREVIEW)
-        bpy.ops.render.render(write_still=True)
+        photograph(PREVIEW, point("--from", eye), point("--to", target))
         if "--preview-only" in ARGS:
             sys.exit()
     baked = {}

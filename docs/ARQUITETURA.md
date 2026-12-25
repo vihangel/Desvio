@@ -116,6 +116,12 @@ Cada `.glb` de `public/art` tem ao lado uma imagem `.webp` de mesmo nome, feita 
 
 Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`src/assets/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
 
+Na parede da porta de vidro (`src/gallery/FrontWall.tsx`, medidas em `domain/frontWall.ts`, iguais às de `tools/reception/build.py`) ficam a lojinha, o mural de assinaturas e a mesa dos cartões-postais. Clicar neles, ou usar o botão "Na recepção", abre a janela de cada um.
+
+- **Lojinha:** as peças estão em `domain/shop.ts`. O site não cobra nada: "Tenho interesse" abre o WhatsApp ou o e-mail do museu com a mensagem pronta, quando `SHOP_CONTACT` estiver preenchido. `DONATION_PIX` é a chave mostrada em "Apoie o museu". Sem os dois, as janelas dizem que isso abre em breve. As fotos das peças saem do modelo da recepção, com `-- --shop-photos public/shop` no fim do comando.
+- **Mural:** quem passa deixa o nome, e a curadoria aprova em "Mural", no admin, antes de todo mundo ver. Se o nome já existe (sem contar acentos e maiúsculas), o site pergunta "É você?"; quem responde que sim não assina de novo, e vale a primeira assinatura. Um segredo guardado no navegador permite apagar o próprio nome. O endereço de rede é guardado só como código, por um dia, contra enxurradas. Migração `desvio_mural`.
+- **Cartão-postal:** a imagem é montada no aparelho da pessoa (`features/visit/postcard.ts`), com o carimbo do dia; quem passou por todos os espaços na mesma visita ganha o de visita completa. Nada é enviado ao museu. É lembrança, sem carga horária nem código de validação. As imagens de `public/postais` são prévias do Blender, sem obras de artistas.
+
 ## Gaiola da sala 2
 
 A sala "Arquivos em movimento" tem uma gaiola em que cabe uma pessoa, à espera de uma boneca 3D da Linscker. É reconhecida pelo id da sala.

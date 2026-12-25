@@ -12,7 +12,9 @@ import {
 } from "../domain/floorPlan";
 import type { Seat } from "../domain/libraryLayout";
 import { roomAmbience } from "../domain/lighting";
+import type { Signature } from "../domain/mural";
 import DoorSigns from "./DoorSigns";
+import type { DeskView } from "./FrontWall";
 import Guide from "./Guide";
 import Library from "./Library";
 import Memory from "./Memory";
@@ -36,6 +38,9 @@ export interface SceneProps {
   onGoTo: (space: string) => void;
   onAbout?: () => void;
   onReadTexts?: () => void;
+  // The names on the reception's wall; null while there is no wall.
+  signatures?: Signature[] | null;
+  onOpenDesk?: (view: DeskView) => void;
   artists: Artist[];
   books: Book[];
   onOpenBook: (book: Book) => void;
@@ -65,6 +70,8 @@ export default function Scene({
   onGoTo,
   onAbout,
   onReadTexts,
+  signatures = null,
+  onOpenDesk,
   artists,
   books,
   onOpenBook,
@@ -159,6 +166,8 @@ export default function Scene({
         visitor={visitor}
         onGoTo={onGoTo}
         onAbout={onAbout}
+        signatures={signatures}
+        onOpenDesk={enabled ? onOpenDesk : undefined}
       />
       <DoorSigns plan={plan} />
       {plan.spaces.map((space) => {

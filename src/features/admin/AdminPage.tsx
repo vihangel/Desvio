@@ -6,6 +6,7 @@ import type {
 import type { MediaService } from "../../domain/media";
 import type { CollectionRepository } from "../../domain/repository";
 import type { ChatModeration } from "../../domain/chat";
+import type { MuralModeration } from "../../domain/mural";
 import type { ArtistAccountService } from "../../domain/accounts";
 import { isOnAir } from "../../domain/publication";
 import { CURATOR, scopedSnapshot, type Access } from "../../domain/access";
@@ -14,6 +15,7 @@ import AdminBanner from "./AdminBanner";
 import { ArtistScreen, ArtistsListScreen } from "./screens/ArtistScreens";
 import { BookScreen, LibraryScreen } from "./screens/LibraryScreens";
 import { MessagesScreen } from "./screens/MessagesScreen";
+import { MuralScreen } from "./screens/MuralScreen";
 import { PreviewScreen } from "./screens/PreviewScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { StartScreen } from "./screens/StartScreen";
@@ -41,6 +43,7 @@ type Props = {
   access?: Access;
   accounts?: ArtistAccountService;
   chat?: ChatModeration;
+  mural?: MuralModeration;
   accountEmail?: string;
   onChange: (state: CollectionState) => void;
   onExit: () => void;
@@ -61,6 +64,7 @@ function AdminShell({
   access: signedAccess = CURATOR,
   accounts: accountService,
   chat,
+  mural,
   accountEmail,
   onChange,
   onExit,
@@ -172,6 +176,7 @@ function AdminShell({
       ? ([
           ["library", "Biblioteca"],
           ...(chat ? [["messages", "Mensagens"]] : []),
+          ...(mural ? [["mural", "Mural"]] : []),
         ] as [AdminSection, string][])
       : []),
     ["preview", "Prévia 3D"],
@@ -207,6 +212,8 @@ function AdminShell({
       )
     ) : section === "messages" && curator && chat ? (
       <MessagesScreen admin={admin} service={chat} />
+    ) : section === "mural" && curator && mural ? (
+      <MuralScreen admin={admin} service={mural} />
     ) : section === "rooms" ? (
       id && staging ? (
         <RoomStageScreen admin={admin} id={id} onPreview={(path) => go(path)} />

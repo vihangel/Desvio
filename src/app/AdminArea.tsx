@@ -7,6 +7,7 @@ import {
   artistAccounts,
   authService,
   chat,
+  mural,
   dataMode,
   hasLocalDraft,
   loadLocalDraftForMigration,
@@ -54,6 +55,7 @@ export default function AdminArea({
         access={artistId ? { kind: "artist", artistId } : { kind: "curator" }}
         accounts={auth.editor ? artistAccounts : undefined}
         chat={chat}
+        mural={mural}
         mediaService={mediaService}
         onChange={onChange}
         onExit={onExit}

@@ -113,7 +113,6 @@
 }
 .sound-toggle,
 .sit-toggle,
-.about-museum,
 .room-texts-button,
 .museum-map > button,
 .museum-people > button,
@@ -613,7 +612,6 @@
   }
   .viewer-tools .sound-toggle,
   .viewer-tools .sit-toggle,
-  .viewer-tools .about-museum,
   .viewer-tools .room-texts-button,
   .viewer-tools .museum-map > button,
   .viewer-tools .museum-people > button,

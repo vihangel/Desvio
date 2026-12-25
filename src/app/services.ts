@@ -9,6 +9,8 @@ import { SupabaseCollectionRepository } from "../infrastructure/supabase/Supabas
 import { SupabaseMediaService } from "../infrastructure/supabase/SupabaseMediaService";
 import { LocalChat } from "../infrastructure/local/LocalChat";
 import { SupabaseChat } from "../infrastructure/supabase/SupabaseChat";
+import { LocalMural } from "../infrastructure/local/LocalMural";
+import { SupabaseMural } from "../infrastructure/supabase/SupabaseMural";
 import { LocalCompany } from "../infrastructure/local/LocalCompany";
 import { CloudflareCompany } from "../infrastructure/cloudflare/CloudflareCompany";
 import { SupabaseArtistAccounts } from "../infrastructure/supabase/SupabaseArtistAccounts";
@@ -78,6 +80,12 @@ export const chat =
   dataMode === "demo"
     ? new LocalChat(() => window.localStorage)
     : remoteClient && new SupabaseChat(remoteClient);
+
+// The names visitors leave in the reception, and their approval in the admin.
+export const mural =
+  dataMode === "demo"
+    ? new LocalMural(() => window.localStorage)
+    : remoteClient && new SupabaseMural(remoteClient);
 
 const localDraftKey = "desvio:collection:v3";
 export function hasLocalDraft() {

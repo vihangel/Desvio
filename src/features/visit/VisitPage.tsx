@@ -1,9 +1,18 @@
+import type { DeskView } from "../../gallery/FrontWall";
 import type { GalleryNavigation, VisitorState } from "../../gallery/types";
-import { lazy, Suspense, useState, useCallback, useMemo, useRef } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import {
   Armchair,
-  BookOpen,
   Compass,
+  ConciergeBell,
   FileText,
   Library,
   Info,
@@ -34,11 +43,15 @@ import {
 import { themeLabel, themeOf } from "../../domain/library";
 import type { Seat } from "../../domain/libraryLayout";
 import { scenographyFor } from "../../domain/scenography";
+import { onBoard, type MuralService } from "../../domain/mural";
 import { tourStops } from "../../domain/tour";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
 import BookDialog from "./BookDialog";
+import MuralDialog from "./MuralDialog";
+import PostcardDialog from "./PostcardDialog";
+import ShopDialog from "./ShopDialog";
 import MapPanel from "./MapPanel";
 import MobileJoystick from "./MobileJoystick";
 import PeoplePanel from "./PeoplePanel";
@@ -47,6 +60,7 @@ import TourPanel from "./TourPanel";
 import AccountDialog from "./AccountDialog";
 import { useChat } from "./useChat";
 import { useCompany } from "./useCompany";
+import { useMural } from "./useMural";
 // What to do in the spaces that are not rooms.
 const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
@@ -56,7 +70,7 @@ const HINTS = {
   room: "",
 };
 const Gallery = lazy(() => import("../../gallery/Gallery"));
-type Panel = "works" | "map" | "people" | "books";
+type Panel = "works" | "map" | "people" | "books" | "desk";
 export default function VisitPage({
   works: storedWorks,
   artists,
@@ -69,6 +83,7 @@ export default function VisitPage({
   onAbout,
   connection,
   chatService,
+  muralService,
 }: {
   works: Artwork[];
   artists: Artist[];
@@ -83,6 +98,8 @@ export default function VisitPage({
   connection?: CompanyConnection;
   // Without it, those people do not talk.
   chatService?: ChatService;
+  // Without it, nobody leaves their name in the reception.
+  muralService?: MuralService;
 }) {
   const { sound, brightRooms, alone } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
@@ -146,6 +163,12 @@ export default function VisitPage({
     [plan, others],
   );
   const stand = useCallback(() => setSeat(null), []);
+  const [desk, setDesk] = useState<DeskView | null>(null);
+  const { mural, sign, erase } = useMural(muralService, here === RECEPTION);
+  const closeDesk = useCallback(() => setDesk(null), []);
+  // For the stamp on the postcard.
+  const [visited, setVisited] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => setVisited((was) => new Set(was).add(here)), [here]);
   const [book, setBook] = useState<Book | null>(null);
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
@@ -165,6 +188,36 @@ export default function VisitPage({
       .map((r) => ({ id: r.id, label: `${r.order + 1} · ${r.name}` })),
     { id: LIBRARY, label: "Biblioteca" },
     { id: MEMORY, label: "Memória" },
+  ];
+  const deskList = [
+    {
+      title: "Lojinha",
+      text: "Peças do museu e de artistas",
+      onOpen: () => setDesk({ kind: "shop" }),
+    },
+    ...(mural
+      ? [
+          {
+            title: "Mural de assinaturas",
+            text: "Deixe seu nome e o dia da visita",
+            onOpen: () => setDesk({ kind: "mural" }),
+          },
+        ]
+      : []),
+    {
+      title: "Cartão-postal",
+      text: "Com o carimbo da visita, para mandar a alguém",
+      onOpen: () => setDesk({ kind: "postcard" }),
+    },
+    ...(onAbout
+      ? [
+          {
+            title: "Sobre o museu",
+            text: "O que é o Museu do Desvio",
+            onOpen: onAbout,
+          },
+        ]
+      : []),
   ];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
   const jump = useCallback((id: string) => {
@@ -212,6 +265,8 @@ export default function VisitPage({
             onGoTo={jump}
             onAbout={onAbout}
             onReadTexts={readTexts}
+            signatures={mural && onBoard(mural)}
+            onOpenDesk={setDesk}
             onVideoFocus={videoFocus}
             artists={artists}
             books={books}
@@ -220,7 +275,11 @@ export default function VisitPage({
             onSit={sit}
             onStand={stand}
             enabled={
-              !disabled && !reading && !book && !(account && chat?.accounts)
+              !disabled &&
+              !reading &&
+              !book &&
+              !desk &&
+              !(account && chat?.accounts)
             }
             brightRooms={brightRooms}
             guided={guided}
@@ -311,11 +370,34 @@ export default function VisitPage({
             {sound ? "Som ligado" : "Som desligado"}
           </span>
         </button>
-        {onAbout && here === RECEPTION && (
-          <button className="about-museum" onClick={onAbout}>
-            <BookOpen size={18} aria-hidden="true" />
-            <span className="tool-label">Sobre o museu</span>
-          </button>
+        {here === RECEPTION && (
+          <div className="room-works">
+            <button
+              aria-expanded={open === "desk"}
+              aria-controls="desk-list"
+              onClick={() => toggle("desk")}
+            >
+              <ConciergeBell size={18} aria-hidden="true" />
+              <span className="tool-label">Na recepção</span>
+            </button>
+            {open === "desk" && (
+              <ul id="desk-list">
+                {deskList.map(({ title, text, onOpen }) => (
+                  <li key={title}>
+                    <button
+                      onClick={() => {
+                        setOpen(null);
+                        onOpen();
+                      }}
+                    >
+                      <b>{title}</b>
+                      <small>{text}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         {connection && (
           <PeoplePanel
@@ -456,6 +538,29 @@ export default function VisitPage({
         />
       )}
       {book && <BookDialog book={book} onClose={() => setBook(null)} />}
+      {(desk?.kind === "shop" || desk?.kind === "donate") && (
+        <ShopDialog
+          initial={desk.kind === "donate" ? "donate" : desk.item}
+          onClose={closeDesk}
+        />
+      )}
+      {desk?.kind === "mural" && mural && (
+        <MuralDialog
+          mural={mural}
+          onSign={sign}
+          onErase={erase}
+          onDonate={() => setDesk({ kind: "donate" })}
+          onClose={closeDesk}
+        />
+      )}
+      {desk?.kind === "postcard" && (
+        <PostcardDialog
+          visited={visited.size}
+          spaces={plan.spaces.length}
+          name={mural?.mine?.name}
+          onClose={closeDesk}
+        />
+      )}
       {reading && exhibited && (
         <RoomTextsDialog
           title={exhibited.name}

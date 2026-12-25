@@ -85,6 +85,12 @@ export const RECEPTION_SPACE = {
 };
 // The reception's benches and planters, along the glass wall.
 const FURNITURE: Area = { x: -6, z: 12.9, width: 2.9, depth: 7.2 };
+// The shop's counter and shelves, and the desk of the postcards, by the front
+// wall. See frontWall.ts.
+const FRONT_FURNITURE: Area[] = [
+  { x: 6.35, z: 20.15, width: 6.6, depth: 0.7 },
+  { x: -3.23, z: 20.2, width: 0.86, depth: 0.6 },
+];
 // Three people on each bench, with their backs to the glass.
 const BENCH_SEATS: Seat[] = [14.7, 11.9].flatMap((bench, n) =>
   [0.72, 0, -0.72].map((along, i) => ({
@@ -230,6 +236,7 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     furniture,
     taken: [
       ...furniture,
+      ...FRONT_FURNITURE,
       ...cages([...left, ...right]),
       ...LIBRARY_FURNITURE.map((f) => moved(f, library)),
       ...MEMORY_FURNITURE.map((f) => moved(f, memory)),
