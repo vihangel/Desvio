@@ -17,6 +17,15 @@ export function eachStep(frame: number, step: (delta: number) => void) {
   const steps = Math.max(1, Math.ceil(time / 0.05));
   for (let i = 0; i < steps; i++) step(time / steps);
 }
+// How the two of a guided walk keep together, from the metres between them: the
+// visitor lets the guide get ahead, and the guide waits up for the visitor.
+export const visitorEase = (gap: number, guideBehind: boolean) =>
+  guideBehind ? 0.12 : THREE.MathUtils.clamp((gap - 2.4) / 1.2, 0.12, 1);
+export const guideEase = (gap: number, guideBehind: boolean) =>
+  gap > 4.8 && !guideBehind ? 0.45 : 1;
+// By what is left to walk; their paths end a few steps apart.
+export const isGuideBehind = (guideLeft: number, visitorLeft: number) =>
+  guideLeft > visitorLeft + 1;
 // Someone walking along a path, advanced frame by frame.
 export default class Walk {
   readonly length: number;

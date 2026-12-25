@@ -1,7 +1,12 @@
 import type { Placement } from "../domain/entities";
 import {
+  DOOR_WIDTH,
   doorsBetween,
   spaceAt,
+  spaceById,
+  standingSpot,
+  stepTo,
+  type Door,
   type FloorPlan,
   type FloorPoint,
 } from "../domain/floorPlan";
@@ -83,16 +88,25 @@ export function guideSpot(placement: Placement, room: FloorPoint): FloorPoint {
     z: clamp(spot.z, room.z - 5.2, room.z + 5.2),
   };
 }
+const inDoorway = ({ x, z }: FloorPoint, door: Door) =>
+  Math.abs(x - door.x) < DOOR_WIDTH / 2 && Math.abs(z - door.z) < DOOR_MARGIN;
 // Doorways crossed on the way, as one point on each side of the wall, and the
 // middle of the open spaces walked across.
 function throughDoors(
   plan: FloorPlan,
   from: FloorPoint,
   to: FloorPoint,
+  doors: Door[],
 ): FloorPoint[] {
   const points = [from];
   let here = spaceAt(plan, from);
-  const doors = doorsBetween(plan, from, to);
+  // Setting off from a doorway: out of it first, clear of its frame.
+  const threshold = plan.doors.find((door) => inDoorway(from, door));
+  if (threshold && threshold !== doors[0])
+    points.push({
+      x: from.x,
+      z: threshold.z + Math.sign(here.z - threshold.z) * DOOR_MARGIN,
+    });
   doors.forEach((door, i) => {
     const previous = points[points.length - 1];
     const side = Math.sign(here.z - door.z);
@@ -105,10 +119,8 @@ function throughDoors(
     // Out of the reception clear of the benches by the glass wall.
     if (here.kind === "reception" && previous.z > door.z + 3)
       points.push({ x: door.x * 0.6, z: door.z + 3 });
-    points.push(
-      { x, z: door.z + side * DOOR_MARGIN },
-      { x, z: door.z - side * DOOR_MARGIN },
-    );
+    if (door !== threshold) points.push({ x, z: door.z + side * DOOR_MARGIN });
+    points.push({ x, z: door.z - side * DOOR_MARGIN });
     const next = door.between.find((id) => id !== here.id);
     here = plan.spaces.find((s) => s.id === next) ?? here;
     if (i < doors.length - 1 && here.kind === "reception")
@@ -153,8 +165,9 @@ export function planPath(
   from: FloorPoint,
   to: FloorPoint,
   obstacles: FloorPoint[] = [],
+  doors = doorsBetween(plan, from, to),
 ): FloorPoint[] {
-  const route = throughDoors(plan, from, to);
+  const route = throughDoors(plan, from, to, doors);
   const path = [route[0]];
   for (const next of route.slice(1)) {
     const previous = path[path.length - 1];
@@ -173,4 +186,44 @@ export function planPath(
     (p, i) =>
       i === 0 || Math.hypot(p.x - path[i - 1].x, p.z - path[i - 1].z) > 0.01,
   );
+}
+// The two paths of a guided walk to a work. The visitor's position alone picks
+// the doorways: two rooms may be linked both by the reception and by the
+// library, and each one on their own could choose a different way round.
+export function guidedPaths(
+  plan: FloorPlan,
+  visitor: FloorPoint & { yaw: number },
+  // Null when the guide is not in the scene yet.
+  guide: FloorPoint | null,
+  work: Placement,
+  obstacles: FloorPoint[] = [],
+) {
+  const { lookAt, ...ideal } = viewingSpot(work, obstacles);
+  const spot = standingSpot(plan, ideal);
+  const doors = doorsBetween(plan, visitor, spot);
+  const here = spaceAt(plan, visitor).id;
+  const at = guide && spaceAt(plan, guide).id;
+  // Already through the first doorway, waiting on the way.
+  const ahead = at !== here && !!at && !!doors[0]?.between.includes(at);
+  let start = guide;
+  if (!start || (at !== here && !ahead)) {
+    // Left in some other space: joins the visitor a few steps ahead or, facing
+    // a wall, right where they stand, unseen until it gets out of the way.
+    const { x, z } = stepTo(plan, visitor, {
+      x: visitor.x - Math.sin(visitor.yaw) * 2.8 + 0.5,
+      z: visitor.z - Math.cos(visitor.yaw) * 2.8,
+    });
+    start = spaceAt(plan, { x, z }).id === here ? { x, z } : visitor;
+  }
+  return {
+    lookAt,
+    visitor: planPath(plan, visitor, spot, obstacles, doors),
+    guide: planPath(
+      plan,
+      start,
+      guideSpot(work, spaceById(plan, work.roomId)),
+      obstacles,
+      ahead ? doors.slice(1) : doors,
+    ),
+  };
 }

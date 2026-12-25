@@ -5,8 +5,14 @@ import { prefersReducedMotion } from "../shared/motion";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mobileInput } from "./mobileControls";
-import Walk, { eachStep, facingError, turnTowards } from "./Walk";
-import { planPath, viewingSpot } from "./walkPath";
+import Walk, {
+  eachStep,
+  facingError,
+  isGuideBehind,
+  turnTowards,
+  visitorEase,
+} from "./Walk";
+import { guidedPaths, viewingSpot } from "./walkPath";
 import {
   arrivalSpot,
   scatteredArrival,
@@ -211,26 +217,23 @@ export default function Player({
       pitch.current = 0;
       return;
     }
+    if (jumpTo.walk) {
+      const { visitor: path, lookAt } = guidedPaths(
+        planRef.current,
+        { x: camera.position.x, z: camera.position.z, yaw: yaw.current },
+        null,
+        jumpTo.focus,
+        obstaclesRef.current,
+      );
+      look.current = false;
+      walk.current = { path: new Walk(path), lookAt };
+      return;
+    }
     const { lookAt, ...ideal } = viewingSpot(
       jumpTo.focus,
       obstaclesRef.current,
     );
     const spot = standingSpot(planRef.current, ideal);
-    if (jumpTo.walk) {
-      look.current = false;
-      walk.current = {
-        path: new Walk(
-          planPath(
-            planRef.current,
-            { x: camera.position.x, z: camera.position.z },
-            spot,
-            obstaclesRef.current,
-          ),
-        ),
-        lookAt,
-      };
-      return;
-    }
     camera.position.set(spot.x, EYE_HEIGHT, spot.z);
     camera.lookAt(new THREE.Vector3(...lookAt));
     yaw.current = camera.rotation.y;
@@ -257,12 +260,10 @@ export default function Player({
     );
     yaw.current = turnTowards(yaw.current, heading, delta);
     pitch.current = turnTowards(pitch.current, tilt, delta);
-    // Lets the guide get ahead before following.
+    leader.behind =
+      following && isGuideBehind(leader.remaining, path.remaining);
     const gap = Math.hypot(leader.x - x, leader.z - z);
-    path.advance(
-      delta,
-      following ? THREE.MathUtils.clamp((gap - 2.4) / 1.2, 0.12, 1) : 1,
-    );
+    path.advance(delta, following ? visitorEase(gap, leader.behind) : 1);
     const here = path.pointAhead();
     camera.position.set(
       here.x,

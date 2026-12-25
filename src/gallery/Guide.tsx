@@ -4,14 +4,13 @@ import * as THREE from "three";
 import {
   arrivalSpot,
   spaceById,
-  stepTo,
   type FloorPlan,
   type FloorPoint,
 } from "../domain/floorPlan";
 import type { GalleryNavigation, GuideState } from "./types";
 import Figure, { type Stride } from "./Figure";
-import Walk, { eachStep, turnTowards } from "./Walk";
-import { guideSpot, planPath } from "./walkPath";
+import Walk, { eachStep, guideEase, turnTowards } from "./Walk";
+import { guidedPaths, guideSpot } from "./walkPath";
 const INK = "#2b2724";
 const ACCENT = "#ff3b1f";
 // The figure that leads the guided visit: walks ahead to the next work and
@@ -50,32 +49,23 @@ export default function Guide({
       figure.position.set(spot.x, 0, spot.z);
       walk.current = null;
       placed.current = true;
-      state.current = { ...spot, walking: false };
+      state.current = { ...spot, walking: false, remaining: 0, behind: false };
       return;
     }
-    if (!placed.current) {
-      // First appearance: a few steps ahead of the visitor.
-      const ahead = camera.getWorldDirection(new THREE.Vector3());
-      const { x, z } = stepTo(planRef.current, camera.position, {
-        x: camera.position.x + ahead.x * 2.8 + 0.5,
-        z: camera.position.z + ahead.z * 2.8,
-      });
-      figure.position.set(x, 0, z);
-      placed.current = true;
-    }
-    walk.current = new Walk(
-      planPath(
-        planRef.current,
-        { x: figure.position.x, z: figure.position.z },
-        guideSpot(focus, space),
-        obstaclesRef.current,
-      ),
+    // The visitor's own path comes from the same place, in Player.
+    const { guide: path } = guidedPaths(
+      planRef.current,
+      { x: camera.position.x, z: camera.position.z, yaw: camera.rotation.y },
+      placed.current ? { x: figure.position.x, z: figure.position.z } : null,
+      focus,
+      obstaclesRef.current,
     );
-    state.current = {
-      x: figure.position.x,
-      z: figure.position.z,
-      walking: true,
-    };
+    const [{ x, z }] = path;
+    figure.position.set(x, 0, z);
+    placed.current = true;
+    walk.current = new Walk(path);
+    const { remaining } = walk.current;
+    state.current = { x, z, walking: true, remaining, behind: false };
   }, [camera, jumpTo, state]);
   // Nobody to follow once the guide leaves the scene.
   useEffect(
@@ -91,10 +81,12 @@ export default function Guide({
     if (path && !path.arrived) {
       // Waits up when the visitor falls behind.
       const away = Math.hypot(target.x - position.x, target.z - position.z);
-      path.advance(delta, away > 4.8 ? 0.45 : 1);
+      const { behind } = state.current;
+      path.advance(delta, guideEase(away, behind));
       const { x, z } = path.pointAhead();
       position.set(x, 0, z);
-      state.current = { x, z, walking: !path.arrived };
+      const { arrived, remaining } = path;
+      state.current = { x, z, walking: !arrived, remaining, behind };
       if (path.remaining > 0.4) target.copy(path.pointAhead(0.4));
     }
     figure.rotation.y = turnTowards(

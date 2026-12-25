@@ -4,6 +4,10 @@ export interface GuideState {
   x: number;
   z: number;
   walking: boolean;
+  // Metres left to walk.
+  remaining: number;
+  // Has further to go than the visitor, who waits for the guide to pass.
+  behind: boolean;
 }
 // Where the visitor is, updated every frame for the maps.
 export interface VisitorState {

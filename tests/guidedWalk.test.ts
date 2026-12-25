@@ -3,26 +3,41 @@ import { createSeed } from "../src/infrastructure/local/seed";
 import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
 import { selectArtworks } from "../src/domain/selectors";
 import {
+  arrivalSpot,
   canStand,
   floorPlan,
   placeInPlan,
   RECEPTION,
   roomSpace,
+  spaceAt,
+  standingSpot,
+  type FloorPlan,
+  type FloorPoint,
 } from "../src/domain/floorPlan";
 import { roomSlots } from "../src/domain/slots";
 import { tourStops } from "../src/domain/tour";
 import type { ExhibitionRoom, Placement } from "../src/domain/entities";
-import Walk, { eachStep } from "../src/gallery/Walk";
-import { guideSpot, planPath, viewingSpot } from "../src/gallery/walkPath";
+import Walk, {
+  eachStep,
+  guideEase,
+  isGuideBehind,
+  visitorEase,
+} from "../src/gallery/Walk";
+import {
+  guidedPaths,
+  guideSpot,
+  planPath,
+  viewingSpot,
+} from "../src/gallery/walkPath";
 const rooms = createSeed().draft.rooms;
 const plan = floorPlan(rooms);
 const works = placeInPlan(
   plan,
   selectArtworks(createLinsckerPreview(createSeed().published)),
 );
-const placementsOf = (room: ExhibitionRoom): Placement[] =>
+const placementsOf = (room: ExhibitionRoom, inPlan = plan): Placement[] =>
   roomSlots(room).map((slot) => {
-    const space = roomSpace(plan, room.id)!;
+    const space = roomSpace(inPlan, room.id)!;
     const [x, y, z] = slot.position;
     return {
       id: slot.id,
@@ -142,5 +157,134 @@ describe("guided visit", () => {
       return seconds;
     };
     expect(Math.abs(duration(1 / 6) - duration(1 / 60))).toBeLessThan(0.6);
+  });
+});
+const between = (a: FloorPoint, b: FloorPoint) =>
+  Math.hypot(a.x - b.x, a.z - b.z);
+// The visitor and the guide walking to a work at the same time, as in the scene.
+function together(
+  plan: FloorPlan,
+  from: FloorPoint,
+  guideAt: FloorPoint | null,
+  work: Placement,
+) {
+  const paths = guidedPaths(plan, { ...from, yaw: 0 }, guideAt, work);
+  const visitor = new Walk(paths.visitor);
+  const guide = new Walk(paths.guide);
+  const trail = [{ visitor: visitor.pointAhead(), guide: guide.pointAhead() }];
+  let seconds = 0;
+  while (!(visitor.arrived && guide.arrived) && seconds < 60) {
+    const gap = between(visitor.pointAhead(), guide.pointAhead());
+    const following = !guide.arrived && visitor.remaining > 0.8;
+    const behind =
+      following && isGuideBehind(guide.remaining, visitor.remaining);
+    visitor.advance(1 / 20, following ? visitorEase(gap, behind) : 1);
+    guide.advance(1 / 20, guideEase(gap, behind));
+    trail.push({ visitor: visitor.pointAhead(), guide: guide.pointAhead() });
+    seconds += 1 / 20;
+  }
+  return { trail, seconds };
+}
+type Company = ReturnType<typeof together>;
+// Same doorways, never through a wall, and never further apart than they began
+// (or than a few steps).
+function expectTogether(
+  plan: FloorPlan,
+  { trail, seconds }: Company,
+  work: Placement,
+  label: string,
+) {
+  const spacesOf = (who: "visitor" | "guide") =>
+    trail
+      .map((p) => spaceAt(plan, p[who]).id)
+      .filter((id, i, all) => id !== all[i - 1])
+      .join(" > ");
+  const visited = spacesOf("visitor");
+  const guided = spacesOf("guide");
+  expect(visited.endsWith(guided), `${label}: ${visited} | ${guided}`).toBe(
+    true,
+  );
+  const walls = { ...plan, taken: [] };
+  const blocked = trail.filter(
+    (p) => !canStand(walls, p.visitor) || !canStand(walls, p.guide),
+  );
+  expect(blocked, label).toEqual([]);
+  const gaps = trail.map((p) => between(p.visitor, p.guide));
+  expect(Math.max(...gaps), label).toBeLessThan(Math.max(6.5, gaps[0] + 1));
+  expect(seconds, label).toBeLessThan(20);
+  const last = trail[trail.length - 1];
+  const spot = standingSpot(plan, viewingSpot(work));
+  const beside = guideSpot(work, roomSpace(plan, work.roomId)!);
+  expect(between(last.visitor, spot), label).toBeLessThan(0.05);
+  expect(between(last.guide, beside), label).toBeLessThan(0.05);
+}
+describe.each([1, 2, 3, 4])("changing rooms with the guide, %i rooms", (n) => {
+  const some = Array.from({ length: n }, (_, order) => ({
+    ...rooms[order % rooms.length],
+    id: `sala-${order + 1}`,
+    order,
+  }));
+  const plan = floorPlan(some);
+  const stops = some.flatMap((room) => placementsOf(room, plan));
+  const named = (p: Placement) => `${p.roomId}/${p.slotId}`;
+  const beside = (p: Placement) => guideSpot(p, roomSpace(plan, p.roomId)!);
+  const before = (p: Placement) => standingSpot(plan, viewingSpot(p));
+  it("goes from any work to any other one", () => {
+    for (const from of stops)
+      for (const to of stops)
+        if (from !== to)
+          expectTogether(
+            plan,
+            together(plan, before(from), beside(from), to),
+            to,
+            `${named(from)} → ${named(to)}`,
+          );
+  });
+  it("goes on from the space picked in the menu or on the map", () => {
+    for (const space of plan.spaces)
+      for (const to of stops) {
+        const from = arrivalSpot(space);
+        const guide = { x: space.x + 1.2, z: from.z - 2.8 };
+        const label = `${space.name} → ${named(to)}`;
+        const company = together(plan, from, guide, to);
+        expect(between(company.trail[0].guide, guide), label).toBeLessThan(
+          0.01,
+        );
+        expectTogether(plan, company, to, label);
+      }
+  });
+  it("meets again a visitor who wandered off alone", () => {
+    const spots = plan.spaces
+      .flatMap(({ x, z }) =>
+        [-3, 0, 3].flatMap((dx) =>
+          [-5, 0, 5].map((dz) => ({ x: x + dx, z: z + dz })),
+        ),
+      )
+      .filter((p) => canStand(plan, p));
+    const few = stops.filter((_, i) => i % 5 === 0);
+    for (const from of spots)
+      for (const [i, to] of few.entries())
+        for (const guide of [null, beside(few[(i + 1) % few.length])])
+          expectTogether(
+            plan,
+            together(plan, from, guide, to),
+            to,
+            `${from.x},${from.z} → ${named(to)}`,
+          );
+  });
+  it("changes its mind halfway without jumping or getting stuck", () => {
+    const few = stops.filter((_, i) => i % 4 === 0);
+    for (const from of few)
+      for (const [i, to] of few.entries()) {
+        const { trail } = together(plan, before(from), beside(from), to);
+        const next = few[(i + 1) % few.length];
+        for (const share of [0.2, 0.4, 0.6, 0.8]) {
+          const { visitor, guide } = trail[Math.floor(trail.length * share)];
+          const label = `${named(from)} → ${named(to)} (${share}) → ${named(next)}`;
+          const company = together(plan, visitor, guide, next);
+          expect(between(company.trail[0].visitor, visitor), label).toBe(0);
+          expectTogether(plan, company, next, label);
+        }
+      }
   });
 });

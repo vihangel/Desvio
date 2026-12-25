@@ -83,7 +83,13 @@ export default function Scene({
   shared,
 }: SceneProps) {
   const [current, setCurrent] = useState(jumpTo.space);
-  const guide = useRef<GuideState>({ x: 0, z: 0, walking: false });
+  const guide = useRef<GuideState>({
+    x: 0,
+    z: 0,
+    walking: false,
+    remaining: 0,
+    behind: false,
+  });
   // What the guided walk goes around.
   const obstacles = useMemo(
     () =>
