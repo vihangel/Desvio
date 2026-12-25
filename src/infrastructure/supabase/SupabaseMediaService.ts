@@ -50,7 +50,12 @@ export class SupabaseMediaService implements MediaService {
     const path = `${data.user.id}/${crypto.randomUUID()}.${ext}`;
     const upload = await client.storage
       .from(BUCKET)
-      .upload(path, new Blob([bytes]), { contentType, upsert: false });
+      // The type goes in the Blob: for one, the client ignores `contentType`,
+      // and the bucket refuses files without a type.
+      .upload(path, new Blob([bytes], { type: contentType }), {
+        contentType,
+        upsert: false,
+      });
     if (upload.error) throw upload.error;
     const signed = await client.storage
       .from(BUCKET)
