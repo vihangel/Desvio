@@ -530,7 +530,7 @@ describe("in the database", () => {
       await expect(db.exec(script)).rejects.toThrow("ocupada");
       await asCurator();
       expect(await load()).toEqual(taken);
-    await edit("delete_record", { id });
+      await edit("delete_record", { id });
     },
   );
   it("adds the photographs once, leaving everything else as it was", async () => {
