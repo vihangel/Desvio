@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, VolumeX } from "lucide-react";
+import { Send, UserRound, VolumeX } from "lucide-react";
 import { MESSAGE_LENGTH, speaker } from "../../domain/chat";
 import type { Chat } from "./useChat";
 // What people in this space are saying, and a line to answer.
 export default function Conversation({
-  chat: { messages, say, mute },
+  chat: { messages, say, mute, accounts, member },
   self,
+  onAccount,
 }: {
   chat: Chat;
   self: string;
+  // Opens what is needed to have an account, or to leave it.
+  onAccount: () => void;
 }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -58,32 +61,42 @@ export default function Conversation({
         })}
         {!messages.length && <li>Ninguém escreveu aqui ainda.</li>}
       </ul>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send();
-        }}
-      >
-        <input
-          aria-label="Sua mensagem"
-          placeholder="Escreva uma mensagem"
-          autoComplete="off"
-          enterKeyHint="send"
-          maxLength={MESSAGE_LENGTH}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setProblem("");
-          }}
-        />
+      {accounts && !member?.name ? (
         <button
-          type="submit"
-          aria-label="Enviar"
-          disabled={!text.trim() || sending}
+          type="button"
+          className="conversation-enter"
+          onClick={onAccount}
         >
-          <Send size={18} aria-hidden="true" />
+          Entrar para escrever
         </button>
-      </form>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send();
+          }}
+        >
+          <input
+            aria-label="Sua mensagem"
+            placeholder="Escreva uma mensagem"
+            autoComplete="off"
+            enterKeyHint="send"
+            maxLength={MESSAGE_LENGTH}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setProblem("");
+            }}
+          />
+          <button
+            type="submit"
+            aria-label="Enviar"
+            disabled={!text.trim() || sending}
+          >
+            <Send size={18} aria-hidden="true" />
+          </button>
+        </form>
+      )}
       {problem && (
         <p className="conversation-problem" role="alert">
           {problem}
@@ -93,6 +106,15 @@ export default function Conversation({
         Quem está neste espaço lê o que você escreve. A curadoria pode apagar
         mensagens e bloquear quem ofende. Tudo some em um dia.
       </p>
+      {accounts && member?.name && (
+        <button
+          type="button"
+          className="conversation-account"
+          onClick={onAccount}
+        >
+          <UserRound size={16} aria-hidden="true" /> Sua conta: {member.name}
+        </button>
+      )}
     </section>
   );
 }

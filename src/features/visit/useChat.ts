@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   REFUSALS,
+  type ChatMember,
   type ChatMessage,
   type ChatRoom,
   type ChatService,
@@ -23,6 +24,24 @@ export function useChat(
   // People this visitor does not want to read; only here, until they leave.
   const [muted, setMuted] = useState(SILENT);
   const active = !!service && !!self;
+  const [member, setMember] = useState<ChatMember | null>(null);
+  const recheck = useRef(() => {});
+  const accounts = room?.accounts ? service?.accounts : undefined;
+  useEffect(() => {
+    if (!accounts) return;
+    let current = true;
+    const check = async () => {
+      const next = await accounts.current().catch(() => null);
+      if (current) setMember(next);
+    };
+    void check();
+    recheck.current = () => void check();
+    const stop = accounts.listen(() => void check());
+    return () => {
+      current = false;
+      stop();
+    };
+  }, [accounts]);
   const now = useRef({ here, open, muted, self });
   now.current = { here, open, muted, self };
   const known = useRef<Set<string> | null>(null);
@@ -106,6 +125,8 @@ export function useChat(
       });
       if ("error" in answer) {
         if (answer.error === "off") void look();
+        // Erased meanwhile, or signed out in another tab.
+        if (answer.error === "account") recheck.current();
         return REFUSALS[answer.error];
       }
       receive(here, answer);
@@ -130,6 +151,8 @@ export function useChat(
       active && room?.enabled
         ? {
             messages: room.messages.filter((m) => !muted.has(m.person)),
+            accounts,
+            member,
             say,
             mute,
           }

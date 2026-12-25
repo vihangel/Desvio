@@ -44,6 +44,7 @@ import MobileJoystick from "./MobileJoystick";
 import PeoplePanel from "./PeoplePanel";
 import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
+import AccountDialog from "./AccountDialog";
 import { useChat } from "./useChat";
 import { useCompany } from "./useCompany";
 // What to do in the spaces that are not rooms.
@@ -128,6 +129,7 @@ export default function VisitPage({
     here,
     open === "people",
   );
+  const [account, setAccount] = useState(false);
   const greetings = wavedText(company.waves.filter((p) => !muted.has(p.id)));
   const [seat, setSeat] = useState<Seat | null>(null);
   const { others } = company;
@@ -217,7 +219,9 @@ export default function VisitPage({
             seat={seat}
             onSit={sit}
             onStand={stand}
-            enabled={!disabled && !reading && !book}
+            enabled={
+              !disabled && !reading && !book && !(account && chat?.accounts)
+            }
             brightRooms={brightRooms}
             guided={guided}
             onArrive={arrive}
@@ -323,6 +327,7 @@ export default function VisitPage({
             onToggle={() => toggle("people")}
             onAlone={(alone) => preferences.set({ alone })}
             onWave={company.wave}
+            onAccount={() => setAccount(true)}
           />
         )}
         <MapPanel
@@ -443,6 +448,13 @@ export default function VisitPage({
         virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
         “Obras desta sala”
       </p>
+      {account && chat?.accounts && (
+        <AccountDialog
+          accounts={chat.accounts}
+          member={chat.member}
+          onClose={() => setAccount(false)}
+        />
+      )}
       {book && <BookDialog book={book} onClose={() => setBook(null)} />}
       {reading && exhibited && (
         <RoomTextsDialog

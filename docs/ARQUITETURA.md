@@ -146,10 +146,13 @@ Quem está no mesmo espaço pode conversar, no painel "Pessoas no museu"; a fala
 - `supabase/migrations/20261225090000_desvio_chat.sql`: tabelas e funções. Visitantes não leem nem escrevem nas tabelas; tudo passa por `desvio_chat_read` e `desvio_chat_say`, que aplicam tamanho, limite por minuto e bloqueios. A curadoria usa `desvio_chat_review` e `desvio_chat_moderate`.
 - O Realtime só avisa que algo mudou (canal `museu-conversa`, sem o texto); cada página então relê o banco. Assim, esconder uma mensagem a tira de todas as telas.
 - Cada visita tem um segredo aleatório. Os outros veem só um código feito a partir dele, então ninguém fala no lugar de outra pessoa.
-- O bloqueio dura um dia e vale para a visita e para a rede dela, guardada como código embaralhado, nunca como endereço. Quem divide a mesma rede também fica sem escrever.
+- **Só quem tem conta escreve** (`20261226090000_desvio_chat_accounts.sql`). Visitar, acenar e ler continuam livres. A conta pede nome, e-mail e senha, e fica no mesmo Supabase Auth do admin, sem dar acesso a ele: esse acesso depende das tabelas da curadoria e de artistas.
+- As outras pessoas veem só o nome de animal. Nome e e-mail aparecem apenas em `/admin/mensagens`. Apagar a conta, pela própria pessoa ou pela curadoria, apaga também o que ela escreveu; contas da curadoria e de artistas perdem só o nome na conversa.
+- O bloqueio vale para a conta, até a curadoria desbloquear. Por um dia, ninguém abre conta nova na mesma rede, guardada como código embaralhado, nunca como endereço. Quem já tem conta naquela rede não é afetado.
+- O e-mail não é verificado: o cadastro exige "Allow new users to sign up" ligado e "Confirm email" desligado no Supabase. Também não há recuperação de senha por e-mail; a curadoria apaga a conta e a pessoa cria outra.
 - Mensagens são apagadas um dia depois, na próxima vez que alguém usa a conversa.
 - Não há análise automática do conteúdo. O rascunho com o Gemini ficou no ramo local `claude/rascunho-analise-odio`.
-- Sem a migração, o museu funciona normalmente e a conversa não aparece.
+- Sem a migração `desvio_chat`, o museu funciona normalmente e a conversa não aparece. Sem a das contas, ela funciona como antes, sem pedir conta.
 
 ## Várias pessoas no museu
 

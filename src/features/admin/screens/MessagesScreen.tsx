@@ -4,6 +4,7 @@ import {
   type ChatAction,
   type ChatModeration,
   type ChatReview,
+  type ReviewedMember,
   type ReviewedMessage,
 } from "../../../domain/chat";
 import { errorMessage } from "../../../domain/errors";
@@ -65,22 +66,29 @@ export function MessagesScreen({
     }
   };
   const block = async (message: ReviewedMessage) => {
-    const { name } = speaker(message);
+    const name = message.author?.name ?? speaker(message).name;
     if (
       await confirm({
         title: `Bloquear ${name}?`,
-        body: "As mensagens dessa pessoa somem do museu e ela fica um dia sem poder escrever, mesmo abrindo o site de novo. Quem usa a mesma rede de internet também fica sem escrever. Você pode desbloquear antes.",
+        body: "As mensagens dessa pessoa somem do museu e ela não escreve mais com esta conta, até você desbloquear. Por um dia, ninguém abre conta nova na mesma rede de internet; quem já tem conta não é afetado.",
         confirmLabel: "Bloquear",
         tone: "danger",
       })
     )
-      await act(
-        "block",
-        `${name}: mensagens bloqueadas por um dia.`,
-        message.id,
-      );
+      await act("block", `${name}: mensagens bloqueadas.`, message.id);
   };
-  const { enabled, messages = [], blocks = [] } = review ?? {};
+  const remove = async ({ id, name, email }: ReviewedMember) => {
+    if (
+      await confirm({
+        title: `Apagar a conta de ${name}?`,
+        body: `O nome, o e-mail (${email}) e as mensagens dessa pessoa são apagados para sempre. Ela pode criar outra conta.`,
+        confirmLabel: "Apagar conta",
+        tone: "danger",
+      })
+    )
+      await act("remove", `A conta de ${name} foi apagada.`, id);
+  };
+  const { enabled, messages = [], members = [] } = review ?? {};
   return (
     <ListPage
       title="Mensagens"
@@ -102,7 +110,7 @@ export function MessagesScreen({
                   {enabled ? "Ligada" : "Desligada"}
                 </StatusPill>{" "}
                 {enabled
-                  ? "Visitantes no mesmo espaço podem escrever entre si."
+                  ? "Quem tem conta escreve; quem está no mesmo espaço lê."
                   : "Ninguém consegue ler nem escrever mensagens."}
               </>
             }
@@ -128,32 +136,6 @@ export function MessagesScreen({
               </p>
             )}
           </Section>
-          {blocks.length > 0 && (
-            <Section title="Pessoas bloqueadas">
-              <ul className="message-list">
-                {blocks.map((b) => (
-                  <li key={b.id}>
-                    <p>
-                      <b>{speaker(b).name}</b>{" "}
-                      <small>até {time(b.until)}</small>
-                    </p>
-                    <div>
-                      <button
-                        type="button"
-                        className="outline"
-                        disabled={busy}
-                        onClick={() =>
-                          void act("unblock", "Pessoa desbloqueada.", b.id)
-                        }
-                      >
-                        Desbloquear
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
           <Section title="Últimas mensagens">
             <ul className="message-list">
               {messages.map((m) => (
@@ -161,6 +143,7 @@ export function MessagesScreen({
                   <p>
                     <b>{speaker(m).name}</b>{" "}
                     <small>
+                      {m.author && `${m.author.name} (${m.author.email}) · `}
                       {spaces.get(m.space) ?? "Sala removida"} · {time(m.at)}
                     </small>
                     <span>{m.text}</span>
@@ -210,6 +193,52 @@ export function MessagesScreen({
               <p className="empty-state">Nenhuma mensagem no último dia.</p>
             )}
           </Section>
+          {!!members.length && (
+            <Section
+              title={`Contas da conversa (${members.length})`}
+              description="Nome e e-mail só aparecem aqui, para a curadoria. Quem esqueceu a senha precisa que a conta seja apagada para criar outra."
+            >
+              <ul className="message-list">
+                {members.map((m) => (
+                  <li key={m.id}>
+                    <p>
+                      <b>{m.name}</b>{" "}
+                      <small>
+                        {m.email} · desde {time(m.since)}
+                      </small>
+                      {m.blocked && (
+                        <span className="item-pills">
+                          <StatusPill tone="draft">Bloqueada</StatusPill>
+                        </span>
+                      )}
+                    </p>
+                    <div>
+                      {m.blocked && (
+                        <button
+                          type="button"
+                          className="outline"
+                          disabled={busy}
+                          onClick={() =>
+                            void act("unblock", "Pessoa desbloqueada.", m.id)
+                          }
+                        >
+                          Desbloquear
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="danger-outline"
+                        disabled={busy}
+                        onClick={() => void remove(m)}
+                      >
+                        Apagar conta
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
         </>
       )}
     </ListPage>

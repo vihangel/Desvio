@@ -125,3 +125,61 @@
   margin: 12px 0 0;
   font-size: 14px;
 }
+/* The account to write in the chat. */
+.modal-account {
+  width: min(460px, 100%);
+}
+.account {
+  padding: 40px clamp(20px, 6vw, 44px) 32px;
+}
+.account h2 {
+  margin: 12px 0;
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.25;
+}
+.account p {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.account form {
+  display: grid;
+  gap: 16px;
+}
+.account form p {
+  margin: 0;
+}
+.account label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.account input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  /* Smaller text makes iPhones zoom in on the field. */
+  font-size: 16px;
+}
+.account label small {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.account form button {
+  justify-content: center;
+  min-height: 48px;
+}
+.account [role="alert"] {
+  margin: 16px 0 0;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.account .account-note {
+  margin: 20px 0 0;
+  font-size: 14px;
+}

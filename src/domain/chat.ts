@@ -14,10 +14,36 @@ export interface ChatMessage {
 }
 export interface ChatRoom {
   enabled: boolean;
+  // Writing asks for an account; reading never does.
+  accounts?: boolean;
   messages: ChatMessage[];
 }
-export type ChatRefusal = "off" | "blocked" | "slow";
+export type ChatRefusal = "off" | "blocked" | "slow" | "account";
+export const NAME_LENGTH = 60;
+export const PASSWORD_LENGTH = 8;
+// The account of whoever writes. Only they and the curators see it.
+export interface ChatMember {
+  email: string;
+  // Null for someone with another account of the museum who never wrote here.
+  name: string | null;
+  blocked: boolean;
+}
+export interface ChatAccounts {
+  current(): Promise<ChatMember | null>;
+  create(account: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<void>;
+  enter(email: string, password: string): Promise<void>;
+  rename(name: string): Promise<void>;
+  exit(): Promise<void>;
+  // Erases the account and what it wrote.
+  erase(): Promise<void>;
+  listen(onChange: () => void): () => void;
+}
 export interface ChatService {
+  accounts: ChatAccounts;
   read(space: string): Promise<ChatRoom>;
   say(message: {
     visit: string;
@@ -33,21 +59,31 @@ export interface ReviewedMessage extends ChatMessage {
   space: string;
   hidden: boolean;
   blocked: boolean;
+  // Missing in messages from before the accounts.
+  author?: { name: string; email: string } | null;
+}
+export interface ReviewedMember {
+  id: string;
+  name: string;
+  email: string;
+  since: string;
+  blocked: boolean;
 }
 export interface ChatReview {
   enabled: boolean;
   messages: ReviewedMessage[];
-  blocks: { id: string; animal: number; until: string }[];
+  members?: ReviewedMember[];
 }
 export type ChatAction =
-  "enable" | "disable" | "hide" | "show" | "block" | "unblock";
+  "enable" | "disable" | "hide" | "show" | "block" | "unblock" | "remove";
 export interface ChatModeration {
   review(): Promise<ChatReview>;
   moderate(action: ChatAction, target?: string): Promise<ChatReview>;
 }
 export const REFUSALS: Record<ChatRefusal, string> = {
   off: "A conversa foi desligada pela curadoria.",
-  blocked: "A curadoria bloqueou suas mensagens por enquanto.",
+  account: "Entre na sua conta para escrever.",
+  blocked: "A curadoria bloqueou suas mensagens.",
   slow: "Muitas mensagens seguidas. Espere um minuto.",
 };
 const hex = (bytes: Uint8Array) =>

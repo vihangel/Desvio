@@ -41,6 +41,7 @@ export default function PeoplePanel({
   onToggle,
   onAlone,
   onWave,
+  onAccount,
 }: {
   state: CompanyState | null;
   alone: boolean;
@@ -52,6 +53,7 @@ export default function PeoplePanel({
   onAlone: (alone: boolean) => void;
   // At everyone in the same space, without `to`.
   onWave: (to?: Person) => void;
+  onAccount: () => void;
 }) {
   const { status, self, people = [], here = [] } = state ?? {};
   // Not connected, or not yet: nothing to show or choose.
@@ -92,7 +94,13 @@ export default function PeoplePanel({
           ) : (
             <>
               {/* First, so the line to write is in sight on small screens. */}
-              {chat && self && <Conversation chat={chat} self={self.id} />}
+              {chat && self && (
+                <Conversation
+                  chat={chat}
+                  self={self.id}
+                  onAccount={onAccount}
+                />
+              )}
               <ul>
                 {self && <Name person={self} note="você" />}
                 {people.map((person) => {

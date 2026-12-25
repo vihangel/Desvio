@@ -7,12 +7,15 @@ import type {
 } from "../../domain/chat";
 import type { RemoteClient } from "./client";
 import { RealtimeLines } from "./RealtimeLines";
+import { SupabaseChatAccounts } from "./SupabaseChatAccounts";
 // The chat lives in the database; Realtime only says when to look again.
 export class SupabaseChat implements ChatService, ChatModeration {
+  readonly accounts: SupabaseChatAccounts;
   #client: RemoteClient;
   #lines: RealtimeLines;
   constructor(client: RemoteClient) {
     this.#client = client;
+    this.accounts = new SupabaseChatAccounts(client);
     this.#lines = new RealtimeLines(client);
   }
   async #call<T>(name: string, args?: Record<string, unknown>) {

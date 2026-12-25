@@ -52,7 +52,8 @@ export default function App() {
   const repository = artistId ? artistRepository : collectionRepository;
   const { state, setState, loading, error, recover, reload } = useCollection(
     repository,
-    `${auth.userId}:${auth.role}:${artistId}`,
+    // An account that only writes in the chat sees the same as everyone else.
+    auth.role ? `${auth.userId}:${auth.role}:${artistId}` : "visitor",
   );
   const [selected, setSelected] = useState<Artwork | null>(null);
   const [guided, setGuided] = useState(false);
