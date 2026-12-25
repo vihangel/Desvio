@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { isOutdated } from "../src/app/freshPages";
+import { currentAddress } from "../src/gallery/ImportedGLB";
 import type { Artwork } from "../src/domain/entities";
 import { posterOf, selectArtworks } from "../src/domain/selectors";
 import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
@@ -117,4 +118,14 @@ it("loads an outdated page again, but not when it is the connection", () => {
   expect(isOutdated("/assets/index-velho.js", page)).toBe(true);
   expect(isOutdated("/assets/index-novo.js", page)).toBe(false);
   expect(isOutdated("/assets/index-velho.js", "")).toBe(false);
+});
+it("shows a museum file that was replaced under the same name", () => {
+  const { headers } = JSON.parse(readFileSync("vercel.json", "utf8"));
+  const art = headers.find((h: { source: string }) => h.source === "/art/(.*)");
+  expect(art.headers[0].value).toContain("must-revalidate");
+  expect(currentAddress("/art/linscker/a-neca-da-boneca.glb")).toMatch(/\?v=/);
+  // Signed addresses of uploads cannot change.
+  expect(currentAddress("https://example.com/obra.glb?token=a")).toBe(
+    "https://example.com/obra.glb?token=a",
+  );
 });

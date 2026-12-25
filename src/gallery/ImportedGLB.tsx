@@ -47,6 +47,10 @@ export function fitModel(model: THREE.Object3D, rotation: Vector3 = [0, 0, 0]) {
   fitted.scale.setScalar(fitted.userData.fit);
   return fitted;
 }
+// Until 25 December 2026 browsers were told to keep the museum's models for days
+// without asking again. Another address leaves those old copies behind.
+export const currentAddress = (url: string) =>
+  url.startsWith("/art/") ? `${url}?v=2` : url;
 export default function ImportedGLB({
   url,
   baseHeight = 1.04,
@@ -109,7 +113,12 @@ export default function ImportedGLB({
       // Uploaded models are stored with Meshopt compression.
       new GLTFLoader()
         .setMeshoptDecoder(MeshoptDecoder)
-        .load(url, (gltf) => loaded(gltf.scene), undefined, failed);
+        .load(
+          currentAddress(url),
+          (gltf) => loaded(gltf.scene),
+          undefined,
+          failed,
+        );
     return () => {
       mounted = false;
       if (owned) disposeModel(owned);

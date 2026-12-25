@@ -122,7 +122,7 @@ Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gal
 
 ## Arquivos pesados
 
-Modelos do museu, o vídeo do telão e o mapa ficam em `src/assets`: o Vite põe no nome de cada um um código que muda com o conteúdo, e `vercel.json` manda o navegador guardar por um ano tudo o que está em `/assets/`. Trocar o arquivo troca o nome, então ninguém fica com a versão antiga. O que está em `public/art` tem nome fixo (o acervo aponta para ele) e fica guardado por um dia.
+Modelos do museu, o vídeo do telão e o mapa ficam em `src/assets`: o Vite põe no nome de cada um um código que muda com o conteúdo, e `vercel.json` manda o navegador guardar por um ano tudo o que está em `/assets/`. Trocar o arquivo troca o nome, então ninguém fica com a versão antiga. O que está em `public/art` tem nome fixo (o acervo aponta para ele): o navegador guarda, mas pergunta a cada visita se mudou, e só baixa de novo se tiver mudado.
 
 O vídeo só é pedido quando a pessoa está no espaço do telão, e quem ligou a economia de dados do navegador vê as imagens das obras no lugar dele. `tools/compact.mjs` compacta os modelos.
 
