@@ -33,6 +33,30 @@
   background: #dad7ce;
   color: var(--color-text);
 }
+/* The picture of a 3D work, whole, and what tells it apart. */
+.public-work-model:has(img) {
+  position: relative;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-content: stretch;
+}
+.public-work-card .public-work-model img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.public-work-3d {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #fdfbf6e6;
+  font-size: 13px;
+  font-weight: 600;
+}
 .public-work-copy {
   min-width: 0;
   overflow-wrap: anywhere;

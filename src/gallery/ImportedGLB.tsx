@@ -54,6 +54,7 @@ export default function ImportedGLB({
   rotation = [0, 0, 0],
   scale = 1,
   centered = false,
+  onReady,
 }: {
   url: string;
   format?: ModelFormat;
@@ -62,6 +63,7 @@ export default function ImportedGLB({
   scale?: number;
   // Its middle at the origin, instead of standing on its base.
   centered?: boolean;
+  onReady?: () => void;
 }) {
   const [model, setModel] = useState<THREE.Object3D | null>(null);
   const [failed, setFailed] = useState(false);
@@ -119,6 +121,9 @@ export default function ImportedGLB({
     () => (model ? fitModel(model, [rx, ry, rz]) : null),
     [model, rx, ry, rz],
   );
+  useEffect(() => {
+    if (fitted) onReady?.();
+  }, [fitted, onReady]);
   if (failed) throw new Error("Falha ao carregar GLB.");
   const size = fitted ? (fitted.userData.fit as number) * scale : 1;
   return fitted ? (

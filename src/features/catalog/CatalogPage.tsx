@@ -27,6 +27,13 @@ export default function CatalogPage({
             >
               {w.image ? (
                 <img src={w.image} alt={w.alt} />
+              ) : w.poster ? (
+                <span className="public-work-model">
+                  <img src={w.poster} alt={w.alt} loading="lazy" />
+                  <span className="public-work-3d">
+                    <Rotate3d size={14} aria-hidden="true" /> 3D
+                  </span>
+                </span>
               ) : (
                 w.modelUrl && (
                   <span className="public-work-model">

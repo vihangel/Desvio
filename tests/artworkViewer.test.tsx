@@ -1,6 +1,11 @@
+import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { isOutdated } from "../src/app/freshPages";
 import type { Artwork } from "../src/domain/entities";
+import { posterOf, selectArtworks } from "../src/domain/selectors";
+import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
+import { createSeed } from "../src/infrastructure/local/seed";
 import { mountAt, scenographyFor } from "../src/domain/scenography";
 import { facing, wholeDistance } from "../src/gallery/ModelViewer";
 import ArtworkVisual from "../src/shared/ArtworkVisual";
@@ -83,8 +88,33 @@ it("offers the same tools for pictures and models", () => {
   for (const html of [model, picture])
     for (const label of ["Afastar", "Aproximar", "Ver a obra grande"])
       expect(html).toContain(label);
-  expect(model).toContain("Arraste para girar");
+  expect(model).toContain("Carregando o 3D");
+  // Its picture is there before the model, and if the model never comes.
+  expect(show({ modelUrl: "/obra.glb", poster: "/obra.webp" })).toContain(
+    'src="/obra.webp"',
+  );
   expect(model).toContain("Relevo rosa.");
   expect(picture).toContain('alt="Relevo rosa."');
   expect(show({})).not.toContain("Aproximar");
+});
+describe("the pictures of the 3D works", () => {
+  it("has one beside each of the museum's own models", () => {
+    const works = selectArtworks(createLinsckerPreview(createSeed().published));
+    const models = works.filter((w) => w.modelUrl);
+    expect(models.length).toBeGreaterThan(5);
+    for (const { title, poster } of models) {
+      expect(poster, title).toMatch(/\.webp$/);
+      expect(existsSync(`public${poster}`), title).toBe(true);
+    }
+  });
+  it("does not make one up for models sent through the admin", () => {
+    expect(posterOf("https://example.com/art/obra.glb")).toBeUndefined();
+    expect(posterOf("blob:obra")).toBeUndefined();
+  });
+});
+it("loads an outdated page again, but not when it is the connection", () => {
+  const page = '<script type="module" src="/assets/index-novo.js"></script>';
+  expect(isOutdated("/assets/index-velho.js", page)).toBe(true);
+  expect(isOutdated("/assets/index-novo.js", page)).toBe(false);
+  expect(isOutdated("/assets/index-velho.js", "")).toBe(false);
 });

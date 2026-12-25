@@ -164,6 +164,8 @@ export interface Artwork {
   type: MediaType;
   image?: string;
   modelUrl?: string;
+  // A picture of the model, for lists and for while it loads.
+  poster?: string;
   modelFormat?: ModelFormat;
   videoUrl?: string;
   narration?: ArtistAudio;

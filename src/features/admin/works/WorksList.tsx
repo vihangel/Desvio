@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CollectionSnapshot } from "../../../domain/entities";
+import { posterOf } from "../../../domain/selectors";
 import {
   RECORD_STATUSES,
   asRecordStatus,
@@ -26,7 +27,12 @@ function workItems(snapshot: CollectionSnapshot, access: Access) {
       return {
         record,
         status: asRecordStatus(record.status),
-        image: media?.type === "image" ? media.src : undefined,
+        image:
+          media?.type === "image"
+            ? media.src
+            : media?.type === "model" && media.src
+              ? posterOf(media.src)
+              : undefined,
         icon: mediaIcons[media?.type ?? "image"],
         author: [
           ...record.credits.map(

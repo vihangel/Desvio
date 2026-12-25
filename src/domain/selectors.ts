@@ -1,4 +1,7 @@
 import type { Artwork, CollectionSnapshot, RecordDraft } from "./entities";
+// The museum's own models have a picture beside them, made by tools/posters.py.
+export const posterOf = (model: string) =>
+  /^\/art\/.+\.glb$/.test(model) ? model.replace(/glb$/, "webp") : undefined;
 export function selectArtworks(snapshot: CollectionSnapshot): Artwork[] {
   return snapshot.placements.flatMap((placement) => {
     const record = snapshot.records.find((r) => r.id === placement.recordId);
@@ -21,6 +24,8 @@ export function selectArtworks(snapshot: CollectionSnapshot): Artwork[] {
         narration: media.narration,
         videoUrl: media.type === "video" ? media.src : undefined,
         modelUrl: media.type === "model" ? media.src : undefined,
+        poster:
+          media.type === "model" && media.src ? posterOf(media.src) : undefined,
         rights: media.rights,
         attribution: media.attribution,
         alt: media.alt,

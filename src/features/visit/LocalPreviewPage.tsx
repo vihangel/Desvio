@@ -33,8 +33,9 @@ export default function LocalPreviewPage({
     };
   }, [base, loadPreview]);
   const works = snapshot ? selectArtworks(snapshot) : [];
-  // The list shows pictures; the 3D works are only in the museum.
-  const samples = works.filter((w) => w.rights === "preview" && w.image);
+  const samples = works.filter(
+    (w) => w.rights === "preview" && (w.image || w.poster),
+  );
   const openGallery = (work: Artwork) => {
     setFocusId(work.id);
     setView("gallery");
@@ -70,9 +71,8 @@ export default function LocalPreviewPage({
           </div>
           <h1>Corpos que transgridem.</h1>
           <p>
-            Obras de Linscker para experimentar na sala Fios e dissidências; as
-            que são em 3D aparecem só no museu. A prévia não altera seus
-            rascunhos nem publica imagens no acervo.
+            Obras de Linscker para experimentar na sala Fios e dissidências. A
+            prévia não altera seus rascunhos nem publica imagens no acervo.
           </p>
           <div className="public-work-grid">
             {samples.map((work) => (
@@ -85,7 +85,7 @@ export default function LocalPreviewPage({
                   onClick={() => setSelected(work)}
                   aria-label={`Ver detalhes de ${work.title}`}
                 >
-                  <img src={work.image} alt={work.alt} />
+                  <img src={work.image ?? work.poster} alt={work.alt} />
                 </button>
                 <div className="public-work-copy">
                   <small>

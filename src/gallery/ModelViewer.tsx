@@ -1,6 +1,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import {
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -85,23 +86,40 @@ function View({ ref }: { ref?: Ref<ViewerHandle> }) {
     />
   );
 }
+// Phones short of memory may take a scene away at any time.
+function Watch({ onLost }: { onLost?: () => void }) {
+  const canvas = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    if (!onLost) return;
+    canvas.addEventListener("webglcontextlost", onLost);
+    return () => canvas.removeEventListener("webglcontextlost", onLost);
+  }, [canvas, onLost]);
+  return null;
+}
+// Small screens with many pixels would only make phones work harder.
+const sharpness = () =>
+  window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
 // One work by itself, to be turned around and seen up close. It is drawn only
 // when something changes.
 export default function ModelViewer({
   url,
   format,
   rotation,
+  onReady,
+  onLost,
   ref,
 }: {
   url: string;
   format?: ModelFormat;
   rotation: Vector3;
+  onReady?: () => void;
+  onLost?: () => void;
   ref?: Ref<ViewerHandle>;
 }) {
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 2]}
+      dpr={[1, sharpness()]}
       camera={{ fov: FOV, near: 0.02, far: 40 }}
     >
       <ambientLight intensity={1.1} />
@@ -109,9 +127,16 @@ export default function ModelViewer({
       <directionalLight position={[2, 3, 4]} intensity={2} />
       <directionalLight position={[-3, 1, -4]} intensity={0.8} />
       <group rotation={[0, -facing(rotation), 0]}>
-        <ImportedGLB url={url} format={format} rotation={rotation} centered />
+        <ImportedGLB
+          url={url}
+          format={format}
+          rotation={rotation}
+          centered
+          onReady={onReady}
+        />
       </group>
       <View ref={ref} />
+      <Watch onLost={onLost} />
     </Canvas>
   );
 }

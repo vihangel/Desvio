@@ -27,11 +27,17 @@ function Ready({ onReady }: { onReady: () => void }) {
 
 export default function Gallery(props: SceneProps) {
   const [ready, setReady] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => {
+    setReady(true);
+    // What shows a work up close, so that it opens at once when asked for.
+    import("./ModelViewer").catch(() => {});
+  }, []);
   return (
     <>
       <Canvas
         dpr={[1, 1.5]}
+        // Behind a work's sheet it stands still: phones cannot draw both.
+        frameloop={props.enabled ? "always" : "demand"}
         style={{ touchAction: "none" }}
         shadows
         camera={{ fov: 50, near: 0.1, far: 65 }}
