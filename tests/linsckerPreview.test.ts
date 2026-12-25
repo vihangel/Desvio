@@ -11,7 +11,7 @@ describe("local Linscker preview", () => {
     const before = structuredClone(state);
     const preview = createLinsckerPreview(state.published);
     expect(state).toEqual(before);
-    expect(preview.records).toHaveLength(10);
+    expect(preview.records).toHaveLength(11);
     const works = selectArtworks(preview).filter((w) => w.rights === "preview");
     expect(works.map((w) => w.title)).toEqual([
       "Além das Amarras",
@@ -20,23 +20,37 @@ describe("local Linscker preview", () => {
       "Olhar de Retorno",
       "TODAFEITAELAÉPERFEITA?",
       "Anatomicamente Estigmatizada",
+      "Brincando de boNECA",
     ]);
     expect(works.map((w) => w.year)).toEqual([
-      2024, 2023, 2023, 2023, 2023, 2024,
+      2024,
+      2023,
+      2023,
+      2023,
+      2023,
+      2024,
+      null,
     ]);
     expect(
       works.every(
         (w) =>
-          w.artistIds.includes(seedId(1)) &&
-          w.source?.startsWith(
-            "https://www.transgressoesdegenero.com/obras/",
-          ) &&
-          w.attribution.includes("Linscker"),
+          w.artistIds.includes(seedId(1)) && w.attribution.includes("Linscker"),
       ),
     ).toBe(true);
+    // Only the photographs have no page on the exhibition's site.
+    expect(
+      works
+        .filter(
+          (w) =>
+            !w.source?.startsWith(
+              "https://www.transgressoesdegenero.com/obras/",
+            ),
+        )
+        .map((w) => w.title),
+    ).toEqual(["Brincando de boNECA"]);
     expect(
       stateSchema.parse({ ...state, draft: preview }).draft.records,
-    ).toHaveLength(10);
+    ).toHaveLength(11);
   });
   it("does not duplicate works when the overlay is applied again", () => {
     const once = createLinsckerPreview(createSeed().published);

@@ -130,7 +130,8 @@ const ENTRE_FIOS: Scenography = {
       width: 1,
       height: 0.6,
       enlarged: 1,
-      frameScale: 0.5,
+      // The standard frame shows a picture lying down 1.88 m wide.
+      frameScale: 0.532,
       label: { at: "above" },
     },
     {

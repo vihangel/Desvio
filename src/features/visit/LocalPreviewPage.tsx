@@ -45,9 +45,7 @@ export default function LocalPreviewPage({
     >
       <div className="local-preview-banner">
         <strong>Prévia local · Linscker Marim</strong>
-        <span>
-          Imagens do catálogo da exposição para visualizar a montagem.
-        </span>
+        <span>Imagens das obras da exposição para visualizar a montagem.</span>
         <button onClick={() => setView("catalog")}>Ver obras</button>
         {samples[0] && (
           <button onClick={() => openGallery(samples[0])}>
@@ -72,9 +70,8 @@ export default function LocalPreviewPage({
           </div>
           <h1>Corpos que transgridem.</h1>
           <p>
-            Três obras de Linscker para experimentar na sala Fios e
-            dissidências. A prévia não altera seus rascunhos nem publica imagens
-            no acervo.
+            Obras de Linscker para experimentar na sala Fios e dissidências. A
+            prévia não altera seus rascunhos nem publica imagens no acervo.
           </p>
           <div className="public-work-grid">
             {samples.map((work) => (
@@ -91,13 +88,17 @@ export default function LocalPreviewPage({
                 </button>
                 <div className="public-work-copy">
                   <small>
-                    {work.kind} · {work.year}
+                    {work.kind} · {work.year ?? "Ano a confirmar"}
                   </small>
                   <h2>{work.title}</h2>
                   <span>{work.author}</span>
                   <span>
-                    {work.technicalDetails?.technique} ·{" "}
-                    {work.technicalDetails?.dimensions}
+                    {[
+                      work.technicalDetails?.technique,
+                      work.technicalDetails?.dimensions,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                   <div className="actions">
                     <button
@@ -113,14 +114,16 @@ export default function LocalPreviewPage({
                       Ver na sala
                     </button>
                   </div>
-                  <a
-                    href={work.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Catálogo de origem ↗
-                    <span className="sr-only"> (abre em nova aba)</span>
-                  </a>
+                  {work.source && (
+                    <a
+                      href={work.source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Catálogo de origem ↗
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
@@ -129,7 +132,8 @@ export default function LocalPreviewPage({
       )}
       {snapshot && view === "gallery" && (
         <VisitPage
-          key={focusId}
+          // The work's own card, beside it, goes by the work's id.
+          key={`visit-${focusId}`}
           works={works}
           artists={snapshot.artists}
           rooms={snapshot.rooms}

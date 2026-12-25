@@ -13,6 +13,7 @@ import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPrevi
 import { validateRoomScene } from "../src/domain/validation";
 import { createSeed, seedId } from "../src/infrastructure/local/seed";
 import { ENTRE_FIOS_TEXTS } from "../src/shared/entreFiosTexts";
+import { fitImage } from "../src/gallery/imageDimensions";
 import { standsInTheWay, viewingSpot } from "../src/gallery/walkPath";
 const ROOM = seedId(10);
 const room = createSeed().draft.rooms.find((r) => r.id === ROOM)!;
@@ -106,6 +107,30 @@ describe("the room that recreates Entre Fios & Tramas", () => {
             `${place.work} / ${other.work}`,
           ).toBeGreaterThan(half(place) + half(other));
     }
+  });
+  it("hangs the photographs lying down, one metre wide, clear of the rest", () => {
+    const place = placeOf(scenography, "Brincando de boNECA")!;
+    const file = readFileSync("public/art/linscker/brincando-de-boneca.jpg");
+    // The size is in the JPEG's start of frame.
+    const at = file.indexOf(Buffer.from([0xff, 0xc0]));
+    const size = {
+      height: file.readUInt16BE(at + 5),
+      width: file.readUInt16BE(at + 7),
+    };
+    expect(size.width).toBe(1800);
+    const shown = fitImage(size);
+    const [scale] = mountAt(place, false).scale;
+    expect(shown.width * scale).toBeCloseTo(1, 2);
+    expect(shown.height * scale).toBeCloseTo(0.6, 2);
+    const half = (p: typeof place) => (p.width * p.enlarged) / 2;
+    for (const other of scenography.places)
+      if (other !== place && other.position[0] === place.position[0])
+        expect(
+          Math.abs(other.position[2] - place.position[2]) -
+            half(place) -
+            half(other),
+          other.work,
+        ).toBeGreaterThan(0.5);
   });
   it("takes each work to its place even when the room has few slots", () => {
     const works = [
@@ -482,5 +507,109 @@ describe("in the database", () => {
     await expect(db.exec(script)).rejects.toThrow("ocupada");
     await asCurator();
     expect(await load()).toEqual(taken);
+  });
+  it("adds the photographs once, leaving everything else as it was", async () => {
+    const script = readFileSync(
+      "supabase/scripts/adicionar_brincando_de_boneca.sql",
+      "utf8",
+    );
+    const run = async () => {
+      await db.exec("reset role");
+      await db.exec(script);
+      await asCurator();
+      return load();
+    };
+    await asCurator();
+    const target = (await load()).draft.rooms.find((r) => r.id === ROOM)!;
+    // Depth has to count from the room's order.
+    expect(target.order).toBeGreaterThan(0);
+    const before = await edit("save_room", { ...target, wallSlots: 3 });
+    const after = await run();
+    expect(after.revision).toBe(before.revision + 1);
+
+    // The same work, words and place as in the demonstration.
+    const preview = createLinsckerPreview(createSeed().published);
+    const id = seedId(1009);
+    const roomNow = after.draft.rooms.find((r) => r.id === ROOM)!;
+    expect(roomNow.wallSlots).toBe(6);
+    const place = placeOf(scenography, "Brincando de boNECA")!;
+    const mount = mountAt(place, false);
+    const [x, y, z] = mount.position;
+    for (const edition of [after.draft, after.published]) {
+      const record = edition.records.find((r) => r.id === id)!;
+      const media = edition.media.find((m) => m.recordId === id)!;
+      const placement = edition.placements.find((p) => p.recordId === id)!;
+      expect(record).toEqual({
+        ...preview.records.find((r) => r.id === id),
+        status: "published",
+      });
+      expect(media).toEqual({
+        ...preview.media.find((m) => m.recordId === id),
+        attribution: media.attribution,
+      });
+      expect(existsSync(`public${media.src}`), media.src).toBe(true);
+      expect(placement).toMatchObject({
+        roomId: ROOM,
+        slotId: place.frame,
+        presentation: "frame",
+      });
+      for (const [found, expected] of [
+        [placement.position, [x, y, z - roomNow.order * 12]],
+        [placement.rotation, mount.rotation],
+        [placement.scale, mount.scale],
+      ] as const)
+        expected.forEach((n, i) => expect(found[i]).toBeCloseTo(n, 9));
+    }
+
+    // Without it, both editions are what they were.
+    const without = (snapshot: CollectionSnapshot) => ({
+      ...snapshot,
+      records: snapshot.records.filter((r) => r.id !== id),
+      media: snapshot.media.filter((m) => m.recordId !== id),
+      placements: snapshot.placements.filter((p) => p.recordId !== id),
+      rooms: snapshot.rooms.map((r) =>
+        r.id === ROOM ? { ...r, wallSlots: 3 } : r,
+      ),
+    });
+    expect(without(after.draft)).toEqual(before.draft);
+    expect(without(after.published)).toEqual(before.published);
+
+    expect(await run()).toEqual(after);
+
+    const refuses = async (reason: string) => {
+      const start = await load();
+      await db.exec("reset role");
+      await expect(db.exec(script)).rejects.toThrow(reason);
+      await asCurator();
+      expect(await load()).toEqual(start);
+    };
+    // Another work has taken its place, or its name.
+    await edit("delete_record", { id });
+    const other = {
+      id: seedId(9200),
+      media: seedId(9201),
+      placement: seedId(9202),
+    };
+    const added = {
+      record: after.draft.records.find((r) => r.id === id)!,
+      media: after.draft.media.find((m) => m.recordId === id)!,
+      placement: after.draft.placements.find((p) => p.recordId === id)!,
+    };
+    const save = (title: string, slotId: string) =>
+      edit("save_record", {
+        record: { ...added.record, id: other.id, title },
+        media: { ...added.media, id: other.media, recordId: other.id },
+        placement: {
+          ...added.placement,
+          id: other.placement,
+          recordId: other.id,
+          mediaId: other.media,
+          slotId,
+        },
+      });
+    await save("Outra fotografia", "wall-left-5");
+    await refuses("ocupada");
+    await save("Brincando de Boneca", "wall-left-4");
+    await refuses("Já existe uma obra");
   });
 });

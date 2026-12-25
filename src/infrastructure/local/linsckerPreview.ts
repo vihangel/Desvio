@@ -9,9 +9,12 @@ import { placeOf, scenographyFor } from "../../domain/scenography";
 import { mountingOf, roomSlots } from "../../domain/slots";
 import { seedId } from "./seed";
 interface Sample {
+  // Its page on the exhibition's site, unless it has none there.
   number: number;
+  unlisted?: boolean;
   title: string;
-  year: number;
+  year: number | null;
+  kind?: string;
   // A picture, or a 3D model.
   image?: string;
   model?: string;
@@ -110,9 +113,29 @@ const samples: Sample[] = [
         "Tecido, atadura gessada, goma para tecido, algodão, tinta acrílica, linha de bordado e apliques.",
     },
   },
+  {
+    // Neither the site nor the wall texts mention it: the year, the technique
+    // and the materials are still to be confirmed with the artist.
+    number: 9,
+    unlisted: true,
+    title: "Brincando de boNECA",
+    year: null,
+    kind: "Fotoperformance",
+    image: "/art/linscker/brincando-de-boneca.jpg",
+    description:
+      "Montagem de fotografias em que a mesma figura, vestida de malha rosa da cabeça aos pés, com máscara e genitália de tecido, se repete dez vezes. Em ponte, de pernas para o ar, deitada ou apoiada nos braços, ela muda de pose como uma boneca nas mãos de quem brinca. Descrição editorial a partir da imagem.",
+    alt: "Dez recortes fotográficos de uma figura coberta por malha rosa, com contas em volta dos olhos e sobre a boca e genitália de tecido, em poses acrobáticas, deitada ou apoiada nos braços, sobre fundo rosa-claro.",
+    technicalDetails: {
+      technique: "",
+      dimensions: "60 × 100 cm",
+      materials: "",
+    },
+  },
 ];
-// The 3D works hang at the fifth to seventh places for objects.
+// The 3D works hang at the fifth to seventh places for objects, and the
+// photographs at the last one on the left wall.
 const OBJECTS = 7;
+const PICTURES = 6;
 // Non-persistent overlay. Public seed, drafts and editorial approval are untouched.
 export function createLinsckerPreview(
   base: CollectionSnapshot,
@@ -130,6 +153,8 @@ export function createLinsckerPreview(
   );
   if (missingSamples.some((sample) => sample.model))
     room.pedestalSlots = Math.max(room.pedestalSlots ?? 2, OBJECTS);
+  if (missingSamples.length)
+    room.wallSlots = Math.max(room.wallSlots ?? 3, PICTURES);
   const available = roomSlots(room).filter(
     (s) =>
       !snapshot.placements.some(
@@ -154,11 +179,13 @@ export function createLinsckerPreview(
       title: sample.title,
       year: sample.year,
       description: sample.description,
-      kind: "Obra têxtil",
+      kind: sample.kind ?? "Obra têxtil",
       credits: [{ artistId: artist.id, role: "artista" }],
       creditNote: "",
       status: "draft",
-      source: `https://www.transgressoesdegenero.com/obras/${sample.number}/`,
+      ...(!sample.unlisted && {
+        source: `https://www.transgressoesdegenero.com/obras/${sample.number}/`,
+      }),
       technicalDetails: sample.technicalDetails,
     });
     snapshot.media.push({
@@ -171,7 +198,9 @@ export function createLinsckerPreview(
       rights: "preview",
       attribution: sample.model
         ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Modelo 3D fornecido pela equipe do museu; autoria do modelo não informada."
-        : "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem.",
+        : sample.unlisted
+          ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Imagem: arquivo de impressão fornecido pela equipe do museu. Crédito fotográfico não informado."
+          : "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem.",
     });
     snapshot.placements.push({
       id: seedId(1200 + sample.number),
