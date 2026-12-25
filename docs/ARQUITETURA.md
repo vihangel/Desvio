@@ -162,9 +162,12 @@ Quem abre o Museu 3D recebe um nome de animal sorteado e vê andar quem está no
 
 - `src/domain/company.ts`: nomes, cores, limites e a leitura do que chega de outros navegadores (o que for estranho é descartado).
 - `src/domain/companySession.ts`: a visita em companhia: entrar, trocar de espaço, enviar passos, perceber quem saiu.
-- `src/infrastructure/supabase/SupabaseCompany.ts`: Supabase Realtime, em canais públicos (`museu` para a presença e `museu:<espaço>` para os passos). Não usa tabelas nem migração. No modo demo, `LocalCompany` liga as abas do mesmo navegador.
+- `cloudflare/museum.js`: o ponto de encontro, um Durable Object no plano grátis do Cloudflare. Só repassa quem está no museu e os passos de quem está no mesmo espaço; não grava nada e descarta qualquer campo que não conheça. Aceita conexões apenas do endereço do site e de `localhost`, no máximo 60 ao mesmo tempo, e fecha a de quem envia demais.
+- `src/infrastructure/cloudflare/CloudflareCompany.ts`: a ligação do site com esse serviço, uma conexão por visita. Se cair, tenta de novo com esperas cada vez maiores. No modo demo, `LocalCompany` liga as abas do mesmo navegador.
 - `src/gallery/OtherPeople.tsx` e `src/features/visit/PeoplePanel.tsx`: as figuras e o painel "Pessoas no museu", com a opção "Prefiro visitar só".
 
 No painel dá para acenar a uma pessoa do mesmo espaço ou a todas dali. O gesto é um número de uma lista fechada (`GESTURES`), sem texto, e vai junto com um passo, sem gastar mensagem a mais. Cada pessoa acena no máximo uma vez a cada 5 segundos, conferido por quem envia e por quem recebe. Quem foi silenciado na conversa não aparece acenando nem gera aviso.
 
-O limite é de 20 outras pessoas (`CAPACITY`): acima disso, quem chega visita sem aparecer até abrir lugar. Quanto mais gente no museu, menos passos por segundo cada pessoa envia (`stepInterval`), por causa das 100 mensagens por segundo do plano grátis. O limite vale para o museu todo: cada espaço usa a parte que corresponde a quanta gente tem, contando que metade ande e o resto esteja parado. Abas escondidas saem do museu e voltam quando reaparecem. Sem conexão, a visita segue normalmente.
+O limite é de 20 outras pessoas (`CAPACITY`), para não pesar nos celulares: acima disso, quem chega visita sem aparecer até abrir lugar. Quem anda envia dois passos por segundo (`STEP_INTERVAL`); quem está só no espaço não envia. Abas escondidas saem do museu e voltam quando reaparecem. Sem conexão, ou se a cota grátis do dia acabar, a visita segue normalmente, sem ver outras pessoas.
+
+O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/services.ts`. Mudar `cloudflare/museum.js` não o publica: é preciso rodar `npx wrangler deploy` na pasta `cloudflare`, com acesso à conta. Se o endereço do site mudar, inclua o novo em `SITES` e publique de novo.

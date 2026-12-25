@@ -10,7 +10,7 @@ import { SupabaseMediaService } from "../infrastructure/supabase/SupabaseMediaSe
 import { LocalChat } from "../infrastructure/local/LocalChat";
 import { SupabaseChat } from "../infrastructure/supabase/SupabaseChat";
 import { LocalCompany } from "../infrastructure/local/LocalCompany";
-import { SupabaseCompany } from "../infrastructure/supabase/SupabaseCompany";
+import { CloudflareCompany } from "../infrastructure/cloudflare/CloudflareCompany";
 import { SupabaseArtistAccounts } from "../infrastructure/supabase/SupabaseArtistAccounts";
 const configuredMode = import.meta.env.VITE_DATA_MODE ?? "supabase";
 export const dataMode = configuredMode === "demo" ? "demo" : "supabase";
@@ -71,7 +71,7 @@ export const authService = remoteClient
 export const company =
   dataMode === "demo"
     ? new LocalCompany()
-    : remoteClient && new SupabaseCompany(remoteClient);
+    : new CloudflareCompany("wss://desvio-pessoas.linscker.workers.dev");
 
 // What those people say to each other, and its moderation in the admin.
 export const chat =

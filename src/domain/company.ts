@@ -46,9 +46,8 @@ export const GESTURES = ["wave"] as const;
 // Between two gestures of the same person, and how long one lasts.
 export const GESTURE_PAUSE = 5000;
 export const GESTURE_TIME = 2600;
-// People seen at once in the whole museum. Every step goes to everyone in the
-// same space, so the traffic grows with the square of this; the free plan of
-// Supabase carries 100 messages a second.
+// Other people seen at once in the whole museum: more of them would weigh on
+// phones, which draw each figure.
 export const CAPACITY = 20;
 export interface Person {
   id: string;
@@ -72,7 +71,7 @@ export interface Other extends Person, Spot {
   until: number;
   wavedAt?: number;
 }
-// What carries the messages: Supabase, or the other tabs in the demo.
+// What carries the messages: Cloudflare, or the other tabs in the demo.
 export interface CompanyConnection {
   // Everyone in the museum. `onPeople` hears who is there on arrival and
   // whenever that changes.
@@ -137,14 +136,8 @@ export function choosePerson(
 }
 // How often each visit looks at what there is to send.
 export const TICK = 250;
-// Milliseconds between two steps sent by someone walking among `here` people,
-// of the `museum` there are in all spaces, themselves included. Each step
-// counts once for whoever sends it and once for each person who hears it, and
-// the limit is of the whole museum: a space gets the part of it that goes with
-// how many people it has. With half of them walking, and the others only
-// showing they are still there, it all stays within 100 messages a second.
-export const stepInterval = (here: number, museum: number) =>
-  Math.max(500, Math.ceil((here * Math.max(here, museum) * 6) / TICK) * TICK);
+// Milliseconds between two steps of someone walking.
+export const STEP_INTERVAL = 500;
 // What the visitor reads when others wave at them.
 export function wavedText(people: Person[]) {
   if (!people.length) return "";

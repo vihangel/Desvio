@@ -1,0 +1,12 @@
+// Only runs what fits the free plan.
+{
+  "name": "desvio-pessoas",
+  "main": "museum.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "MUSEUM", "class_name": "Museum" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Museum"] }],
+}

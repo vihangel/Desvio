@@ -5,8 +5,7 @@ import {
   choosePerson,
   GESTURE_PAUSE,
   readStep,
-  stepInterval,
-  TICK,
+  STEP_INTERVAL,
   wavedText,
   type CompanyConnection,
   type Person,
@@ -16,13 +15,11 @@ import { CompanySession } from "../src/domain/companySession";
 import { canStand, floorPlan, scatteredArrival } from "../src/domain/floorPlan";
 import { createSeed } from "../src/infrastructure/local/seed";
 import type { RemoteClient } from "../src/infrastructure/supabase/client";
-import { SupabaseCompany } from "../src/infrastructure/supabase/SupabaseCompany";
-// A museum in memory, counting what goes through it.
+import { RealtimeLines } from "../src/infrastructure/supabase/RealtimeLines";
+// A museum in memory, keeping what goes through it.
 class Hub implements CompanyConnection {
   people = new Map<string, Person>();
   messages: unknown[] = [];
-  // As Supabase counts them: once for the sender and once for each listener.
-  traffic = 0;
   #doors = new Set<(people: unknown[]) => void>();
   #spaces = new Map<string, Set<(message: unknown) => void>>();
   tell() {
@@ -50,7 +47,6 @@ class Hub implements CompanyConnection {
     return {
       send: (message: unknown) => {
         this.messages.push(message);
-        this.traffic += listeners.size;
         [...listeners]
           .filter((l) => l !== onMessage)
           .forEach((l) => l(message));
@@ -132,55 +128,26 @@ describe("in company", () => {
     a.session.leave();
     b.session.leave();
   });
-  it.each([
-    ["10 in each of 2 spaces", [10, 10]],
-    ["20 in one space", [20]],
-    ["15 in one and 5 in another", [15, 5]],
-    ["5 in each of 4 spaces", [5, 5, 5, 5]],
-    ["11 in one space", [11]],
-    ["9 in one space", [9]],
-    ["2 in each of 2 spaces", [2, 2]],
-  ])(
-    "stays within the limit of the whole museum: %s, half of them walking",
-    async (_, spaces) => {
-      const hub = new Hub();
-      const visits = spaces.flatMap((count, s) =>
-        Array.from({ length: count }, (_, i) => ({
-          ...visit(hub, `${s}-${i}`, `space-${s}`),
-          walks: i % 2 === 0 && i < count - (count % 2),
-        })),
-      );
-      const walk = setInterval(
-        () => visits.forEach((v) => v.walks && (v.spot.x += 0.3)),
-        100,
-      );
-      await pass(20000);
-      for (const { session } of visits) {
-        const count = spaces[Number(session.state.self!.id[0])];
-        expect(session.state.here).toHaveLength(count - 1);
-      }
-      hub.traffic = 0;
-      await pass(60000);
-      expect(hub.traffic / 60).toBeLessThanOrEqual(100);
-      clearInterval(walk);
-      visits.forEach((v) => v.session.leave());
-    },
-    // A minute of a full museum: takes long when the computer is busy.
-    30000,
-  );
-  it("slows down only when the museum fills up, a whole number of ticks", () => {
-    for (const [here, museum] of [
-      [2, 2],
-      [4, 8],
-      [5, 15],
-      [9, 9],
-    ])
-      expect(stepInterval(here, museum)).toBe(500);
-    expect(stepInterval(10, 20)).toBe(1250);
-    expect(stepInterval(20, 20)).toBe(2500);
-    for (let n = 1; n <= CAPACITY; n++)
-      expect(stepInterval(n, CAPACITY) % TICK).toBe(0);
-  });
+  it("moves everyone at the same pace, even in a full museum", async () => {
+    const hub = new Hub();
+    const visits = Array.from({ length: CAPACITY }, (_, i) =>
+      visit(hub, `p${i}`),
+    );
+    const walk = setInterval(
+      () => visits.forEach((v) => (v.spot.x += 0.3)),
+      100,
+    );
+    await pass(5000);
+    for (const { session } of visits)
+      expect(session.state.here).toHaveLength(CAPACITY - 1);
+    hub.messages = [];
+    await pass(10000);
+    const each = hub.messages.length / CAPACITY;
+    expect(each).toBeGreaterThan((10000 / STEP_INTERVAL) * 0.9);
+    expect(each).toBeLessThanOrEqual(10000 / STEP_INTERVAL + 1);
+    clearInterval(walk);
+    visits.forEach((v) => v.session.leave());
+  }, 30000);
   it("carries a wave with a step, to one person or to everyone here", async () => {
     const hub = new Hub();
     const [a, b, c] = ["a", "b", "c"].map((id) => visit(hub, id));
@@ -309,33 +276,22 @@ it("spreads arrivals over places where one can stand", () => {
         space.name,
       ).toBe(true);
 });
-describe("over Supabase", () => {
+describe("lines to Supabase, for the chat", () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve));
   const fakeClient = () => {
     const log: string[] = [];
-    const channels: {
-      topic: string;
-      join: (status: string) => void;
-      sync: () => void;
-    }[] = [];
+    const channels: { join: (status: string) => void }[] = [];
     let closed = () => {};
     const client = {
       channel(topic: string) {
         log.push(`open ${topic}`);
-        const entry = { topic, join: (_: string) => {}, sync: () => {} };
+        const entry = { join: (_: string) => {} };
         channels.push(entry);
         const channel = {
-          on(type: string, _: unknown, callback: () => void) {
-            if (type === "presence") entry.sync = callback;
-            return channel;
-          },
           subscribe(callback: (status: string) => void) {
             entry.join = callback;
             return channel;
           },
-          presenceState: () => ({ a: [person("a")], b: [person("b")] }),
-          track: async (p: Person) => log.push(`track ${p.id}`),
-          send: async () => log.push(`send ${topic}`),
         };
         return channel;
       },
@@ -352,35 +308,33 @@ describe("over Supabase", () => {
       closed: () => closed(),
     };
   };
-  it("shows the visitor on joining, and again after a dropped connection", async () => {
-    const { client, channels, log } = fakeClient();
-    const onPeople = vi.fn();
-    const museum = new SupabaseCompany(client).museum("a", onPeople);
+  it("tells when it joins, and again after a dropped connection", async () => {
+    const { client, channels } = fakeClient();
+    const onJoined = vi.fn();
+    const line = new RealtimeLines(client).open(
+      "r",
+      undefined,
+      () => {},
+      onJoined,
+    );
     await settle();
-    channels[0].join("SUBSCRIBED");
-    channels[0].sync();
-    expect(onPeople).toHaveBeenCalledWith([person("a"), person("b")]);
-    museum.show(person("a"));
-    channels[0].join("CHANNEL_ERROR");
-    channels[0].join("SUBSCRIBED");
-    expect(log).toEqual(["open museu", "track a", "track a"]);
+    expect(line.joined).toBe(false);
+    for (const status of ["SUBSCRIBED", "CHANNEL_ERROR", "SUBSCRIBED"])
+      channels[0].join(status);
+    expect(line.joined).toBe(true);
+    expect(onJoined).toHaveBeenCalledTimes(2);
   });
-  it("sends only once joined, and reopens a space after it has closed", async () => {
-    const { client, channels, log, closed } = fakeClient();
-    const company = new SupabaseCompany(client);
-    const step = { ...person("a"), x: 0, z: 0, yaw: 0 };
-    const first = company.space("r", () => {});
+  it("opens a topic again only after it has closed", async () => {
+    const { client, log, closed } = fakeClient();
+    const lines = new RealtimeLines(client);
+    const first = lines.open("r", undefined, () => {});
     await settle();
-    first.send(step);
-    expect(log).toEqual(["open museu:r"]);
-    channels[0].join("SUBSCRIBED");
-    first.send(step);
-    first.leave();
-    company.space("r", () => {});
+    first.close();
+    lines.open("r", undefined, () => {});
     await settle();
-    expect(log).toEqual(["open museu:r", "send museu:r", "close"]);
+    expect(log).toEqual(["open r", "close"]);
     closed();
     await settle();
-    expect(log.at(-1)).toBe("open museu:r");
+    expect(log.at(-1)).toBe("open r");
   });
 });

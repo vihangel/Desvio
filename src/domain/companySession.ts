@@ -5,7 +5,7 @@ import {
   GESTURES,
   readPerson,
   readStep,
-  stepInterval,
+  STEP_INTERVAL,
   TICK,
   type CompanyConnection,
   type Other,
@@ -165,7 +165,7 @@ export class CompanySession {
       ...spot,
       heardAt,
       // A little longer than the wait for the next step, so nobody stutters.
-      until: heardAt + this.#interval() * 1.2,
+      until: heardAt + STEP_INTERVAL * 1.2,
       wavedAt: known?.wavedAt,
     });
     if (gesture !== undefined) this.#see(this.others.get(step.id)!, to);
@@ -185,9 +185,6 @@ export class CompanySession {
     const { id, animal, color } = other;
     this.#onWave({ id, animal, color });
   }
-  #interval() {
-    return stepInterval(this.others.size + 1, this.#state.people.length + 1);
-  }
   #refresh() {
     const here = [...this.others.values()]
       .map(({ id, animal, color }) => ({ id, animal, color }))
@@ -203,7 +200,7 @@ export class CompanySession {
     if (!self || !this.#channel) return;
     const since = now - (this.#sent?.at ?? -Infinity);
     // One step per interval, however much there is to tell.
-    if (since < this.#interval() - TICK / 2) return;
+    if (since < STEP_INTERVAL - TICK / 2) return;
     const { x, z, yaw } = this.#whereabouts();
     const moved =
       !this.#sent ||
