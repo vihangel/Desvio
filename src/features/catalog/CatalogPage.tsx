@@ -1,3 +1,4 @@
+import { Rotate3d } from "lucide-react";
 import type { Artwork } from "../../domain/entities";
 export default function CatalogPage({
   works,
@@ -24,7 +25,16 @@ export default function CatalogPage({
               onClick={() => open(w)}
               className="public-work-card"
             >
-              {w.image && <img src={w.image} alt={w.alt} />}
+              {w.image ? (
+                <img src={w.image} alt={w.alt} />
+              ) : (
+                w.modelUrl && (
+                  <span className="public-work-model">
+                    <Rotate3d size={36} strokeWidth={1.4} aria-hidden="true" />
+                    Obra em 3D
+                  </span>
+                )
+              )}
               <span className="public-work-copy">
                 <small>
                   {w.kind || "Registro"} · {w.year ?? "Ano a confirmar"}

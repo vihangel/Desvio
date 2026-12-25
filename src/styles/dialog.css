@@ -63,10 +63,116 @@
   .modal .visual img {
     max-height: 36dvh;
   }
+  .modal .visual:has(.viewer2d) {
+    padding-bottom: 0;
+  }
   .modal .description {
     padding: 24px;
   }
 }
+/* The work itself: turned, zoomed, or seen alone and large. */
+.viewer2d,
+.viewer3d {
+  width: 100%;
+  min-width: 0;
+}
+.viewer2d:focus-visible,
+.viewer3d:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: -2px;
+}
+.modal .visual:has(.viewer3d) {
+  padding: 0;
+}
+.viewer3d {
+  height: min(520px, calc(100dvh - 100px));
+  display: grid;
+  align-items: center;
+  cursor: grab;
+}
+.viewer3d:active {
+  cursor: grabbing;
+}
+.zoomable {
+  overflow: hidden;
+  /* One finger scrolls the sheet until the picture is zoomed. */
+  touch-action: pan-y;
+  cursor: zoom-in;
+  user-select: none;
+}
+.zoomable[data-zoomed] {
+  touch-action: none;
+  cursor: grab;
+}
+.zoomable[data-zoomed][data-held] {
+  cursor: grabbing;
+}
+.visual-tools {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+.visual-tools span {
+  margin-right: auto;
+  padding-left: 8px;
+}
+.visual-tools button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffffd9;
+  color: inherit;
+}
+.visual:has(.viewer2d) {
+  padding-bottom: 6px;
+}
+.visual-note {
+  margin: 0;
+  padding: 24px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--color-text);
+}
+@media (max-width: 700px) {
+  .viewer3d {
+    height: 44dvh;
+  }
+}
+.modal-expanded {
+  width: 100%;
+  height: calc(100dvh - 24px);
+}
+.modal-expanded .dialog-content {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.modal-expanded .description {
+  display: none;
+}
+.modal-expanded .visual {
+  position: static;
+  height: 100%;
+  padding: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-self: stretch;
+}
+.modal-expanded :is(.viewer2d, .viewer3d, .zoomable) {
+  height: 100%;
+}
+.modal-expanded .visual img {
+  height: 100%;
+  max-height: none;
+}
+
 /* Video works: the player gets the full width, details follow below. */
 .modal-video .dialog-content {
   grid-template-columns: minmax(0, 1fr);

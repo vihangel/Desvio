@@ -112,6 +112,10 @@ Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para sere
 
 Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`src/assets/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
 
+## Ficha da obra
+
+`src/shared/ArtworkDialog.tsx` mostra a obra e os dados dela. `ArtworkVisual` põe ali a imagem, que amplia (`ZoomableImage`, com as contas em `zoom.ts`), ou o modelo 3D, que também gira (`src/gallery/ModelViewer.tsx`, carregado só quando preciso). Os dois têm os mesmos botões, atendem ao teclado e podem ser vistos na janela toda. O modelo aparece de frente, qualquer que seja a parede em que está, e só é redesenhado quando algo muda.
+
 ## Arquivos pesados
 
 Modelos do museu, o vídeo do telão e o mapa ficam em `src/assets`: o Vite põe no nome de cada um um código que muda com o conteúdo, e `vercel.json` manda o navegador guardar por um ano tudo o que está em `/assets/`. Trocar o arquivo troca o nome, então ninguém fica com a versão antiga. O que está em `public/art` tem nome fixo (o acervo aponta para ele) e fica guardado por um dia.

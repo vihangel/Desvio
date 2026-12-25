@@ -43,6 +43,7 @@ export function fitModel(model: THREE.Object3D, rotation: Vector3 = [0, 0, 0]) {
   fitted.add(oriented);
   // Kept apart from `scale`, which the renderer overwrites with the final size.
   fitted.userData.fit = 1.5 / Math.max(0.01, size.x, size.y, size.z);
+  fitted.userData.height = size.y;
   fitted.scale.setScalar(fitted.userData.fit);
   return fitted;
 }
@@ -52,12 +53,15 @@ export default function ImportedGLB({
   format = "glb",
   rotation = [0, 0, 0],
   scale = 1,
+  centered = false,
 }: {
   url: string;
   format?: ModelFormat;
   baseHeight?: number;
   rotation?: Vector3;
   scale?: number;
+  // Its middle at the origin, instead of standing on its base.
+  centered?: boolean;
 }) {
   const [model, setModel] = useState<THREE.Object3D | null>(null);
   const [failed, setFailed] = useState(false);
@@ -116,15 +120,20 @@ export default function ImportedGLB({
     [model, rx, ry, rz],
   );
   if (failed) throw new Error("Falha ao carregar GLB.");
+  const size = fitted ? (fitted.userData.fit as number) * scale : 1;
   return fitted ? (
     <primitive
       object={fitted}
-      position={[0, baseHeight, 0]}
-      scale={(fitted.userData.fit as number) * scale}
+      position={[
+        0,
+        centered ? (-fitted.userData.height * size) / 2 : baseHeight,
+        0,
+      ]}
+      scale={size}
       dispose={null}
     />
   ) : (
-    <mesh position={[0, baseHeight + 0.5, 0]}>
+    <mesh position={[0, centered ? 0 : baseHeight + 0.5, 0]}>
       <icosahedronGeometry args={[0.43, 1]} />
       <meshStandardMaterial color="#a6a69c" wireframe />
     </mesh>

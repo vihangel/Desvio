@@ -1,7 +1,8 @@
 import ArtistNarration from "./ArtistNarration";
 import YouTubeVideo from "./YouTubeVideo";
 import { mediaPlayback } from "./mediaPlayback";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import ArtworkVisual from "./ArtworkVisual";
 import { useDialogFocus } from "./useDialogFocus";
 import { createPortal } from "react-dom";
 import { X, Pause, Volume2 } from "lucide-react";
@@ -32,7 +33,10 @@ export default function ArtworkDialog({
   onClose: () => void;
 }) {
   const { speaking, toggle } = useNarration();
-  const dialog = useDialogFocus<HTMLDivElement>(close);
+  // The work alone, as large as the screen allows.
+  const [expanded, setExpanded] = useState(false);
+  const back = () => (expanded ? setExpanded(false) : close());
+  const dialog = useDialogFocus<HTMLDivElement>(back);
   useEffect(() => {
     mediaPlayback.stopAll();
     const previousOverflow = document.body.style.overflow;
@@ -42,18 +46,22 @@ export default function ArtworkDialog({
     };
   }, []);
   return createPortal(
-    <div className="scrim" onClick={close}>
+    <div className="scrim" onClick={back}>
       <div
         ref={dialog}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={selected.title}
-        className={selected.videoUrl ? "modal modal-video" : "modal"}
+        className={`modal${selected.videoUrl ? " modal-video" : ""}${expanded ? " modal-expanded" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialog-toolbar">
-          <button className="dismiss" onClick={close} aria-label="Fechar">
+          <button
+            className="dismiss"
+            onClick={back}
+            aria-label={expanded ? "Voltar à ficha" : "Fechar"}
+          >
             <X />
           </button>
         </div>
@@ -65,10 +73,12 @@ export default function ArtworkDialog({
                 title={selected.title}
                 autoplay
               />
-            ) : selected.image ? (
-              <img src={selected.image} alt={selected.alt} />
             ) : (
-              <span>◈</span>
+              <ArtworkVisual
+                work={selected}
+                expanded={expanded}
+                onExpand={setExpanded}
+              />
             )}
           </div>
           <div className="description">
@@ -82,8 +92,11 @@ export default function ArtworkDialog({
             {selected.rights === "preview" && (
               <>
                 <p className="rights-note">
-                  Imagem da obra usada para prévia local de montagem.
-                  Autorização de publicação ainda não registrada.
+                  {selected.modelUrl
+                    ? "Modelo 3D da obra usado"
+                    : "Imagem da obra usada"}{" "}
+                  para prévia local de montagem. Autorização de publicação ainda
+                  não registrada.
                 </p>
                 <p className="media-attribution">{selected.attribution}</p>
               </>
