@@ -12,7 +12,7 @@ describe("local Linscker preview", () => {
     const before = structuredClone(state);
     const preview = createLinsckerPreview(state.published);
     expect(state).toEqual(before);
-    expect(preview.records).toHaveLength(11);
+    expect(preview.records).toHaveLength(12);
     const works = selectArtworks(preview).filter((w) => w.rights === "preview");
     expect(works.map((w) => w.title)).toEqual([
       "Além das Amarras",
@@ -21,6 +21,7 @@ describe("local Linscker preview", () => {
       "Olhar de Retorno",
       "TODAFEITAELAÉPERFEITA?",
       "Anatomicamente Estigmatizada",
+      "Balaio de Bubu",
       "Brincando de boNECA",
     ]);
     expect(works.map((w) => w.year)).toEqual([
@@ -30,6 +31,7 @@ describe("local Linscker preview", () => {
       2023,
       2023,
       2024,
+      2023,
       null,
     ]);
     expect(
@@ -51,7 +53,7 @@ describe("local Linscker preview", () => {
     ).toEqual(["Brincando de boNECA"]);
     expect(
       stateSchema.parse({ ...state, draft: preview }).draft.records,
-    ).toHaveLength(11);
+    ).toHaveLength(12);
   });
   it("does not duplicate works when the overlay is applied again", () => {
     const once = createLinsckerPreview(createSeed().published);

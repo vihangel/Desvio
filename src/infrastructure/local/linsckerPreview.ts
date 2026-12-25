@@ -116,6 +116,23 @@ const samples: Sample[] = [
     },
   },
   {
+    number: 7,
+    title: "Balaio de Bubu",
+    year: 2023,
+    model: "/art/linscker/balaio-de-bubu.glb",
+    description:
+      "Sobre a tela de uma peneira, oito vulvas de tecido, cada uma com formas e tons próprios, foram costuradas à mão e arrematadas com uma conta. A obra questiona a ideia de que a cirurgia de redesignação seria o capítulo final e obrigatório da vida de uma mulher trans e a defende como escolha pessoal. Síntese editorial a partir do texto da artista no catálogo da exposição.",
+    alt: "Peneira redonda com o aro forrado de tecidos vermelhos, corais e bege. Na tela rosa estão costuradas oito vulvas de tecido, de formatos e tons diferentes, cada uma com uma conta rosa-clara. Na borda de cima, “Balaio de Bubu” está escrito com miçangas vermelhas.",
+    attribution:
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Modelo 3D fornecido e ajustado pela equipe do museu, que refez a inscrição em miçangas a partir de uma foto da obra; autoria do modelo não informada.",
+    technicalDetails: {
+      technique: "Mista",
+      dimensions: "30 × 30 cm",
+      materials:
+        "Peneira de aço, tinta spray, tecido, linha de bordar e miçangas.",
+    },
+  },
+  {
     // Neither the site nor the wall texts mention it: the year, the technique
     // and the materials are still to be confirmed with the artist.
     number: 9,
@@ -136,9 +153,9 @@ const samples: Sample[] = [
     },
   },
 ];
-// The reliefs hang at the fifth to seventh places for objects, and the
+// The reliefs hang at the fourth to eighth places for objects, and the
 // photographs at the last one on the left wall.
-const OBJECTS = 7;
+const OBJECTS = 8;
 const PICTURES = 6;
 // Non-persistent overlay. Public seed, drafts and editorial approval are untouched.
 export function createLinsckerPreview(

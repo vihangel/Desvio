@@ -191,6 +191,7 @@ const ENTRE_FIOS: Scenography = {
       width: 0.3,
       height: 0.3,
       enlarged: 2,
+      depth: 0.031,
       frameScale: 0.42,
       label: { question: "A quem se deve a redesignação?" },
     },

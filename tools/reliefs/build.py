@@ -23,12 +23,16 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import sieve
+
 # Height in metres, and whether the model came lying down.
 WORKS = {
     "olhar-de-retorno": (0.37, False),
     "anatomicamente-estigmatizada": (0.52, False),
     "todafeitaelaeperfeita": (0.4, True),
     "retificada": (0.33, False),
+    "balaio-de-bubu": (0.3, False),
 }
 # The mask's tulle is pale pink; the model has it off-white, which looks grey
 # on the room's pink wall.
@@ -54,6 +58,9 @@ def read(items, field, width=3):
     items.foreach_get(field, values)
     return values.reshape(-1, width)
 
+
+# What was wrong with the model itself.
+paint = sieve.mend(mesh) if NAME == "balaio-de-bubu" else None
 
 # --- standing, in real size --------------------------------------------------
 if LYING:
@@ -113,6 +120,8 @@ for name, size in (("Base Color", 1024), ("Normal", 1024), ("Roughness", 512)):
         tulle = matt & (darkest > 0.6) & (lightest - darkest < 0.2)
         pixels[tulle, :3] *= TULLE[NAME]
         print("tulle:", round(tulle.mean() * 100), "% of the colours")
+    if paint:
+        pixels = paint(name, pixels)
     times = len(pixels) // size
     small = bpy.data.images.new(f"{NAME}-{name.split()[0].lower()}", size, size)
     small.colorspace_settings.name = node.image.colorspace_settings.name
