@@ -1,3 +1,4 @@
+import { cageIn } from "./cage";
 import type { Artwork, ExhibitionRoom } from "./entities";
 import { ROOM_DEPTH } from "./constants";
 import { LIBRARY_FURNITURE, LIBRARY_SEATS, type Seat } from "./libraryLayout";
@@ -52,6 +53,7 @@ interface Area {
   z: number;
   width: number;
   depth: number;
+  round?: boolean;
 }
 export interface FloorPlan {
   spaces: Space[];
@@ -129,6 +131,20 @@ function reception(): Space {
     ],
   };
 }
+// The cages people walk around, as the middle of each one and its width.
+export const cages = (spaces: Space[]): Area[] =>
+  spaces.flatMap(({ room, x, z }) => {
+    const cage = room && cageIn(room);
+    if (!cage) return [];
+    const size = cage.radius * 2;
+    return {
+      x: x + cage.x,
+      z: z + cage.z,
+      width: size,
+      depth: size,
+      round: true,
+    };
+  });
 export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
   const ordered = [...rooms].sort((a, b) => a.order - b.order);
   const rows = Math.ceil(ordered.length / 2);
@@ -214,6 +230,7 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     furniture,
     taken: [
       ...furniture,
+      ...cages([...left, ...right]),
       ...LIBRARY_FURNITURE.map((f) => moved(f, library)),
       ...MEMORY_FURNITURE.map((f) => moved(f, memory)),
     ],
@@ -246,10 +263,11 @@ const WALL_MARGIN = 0.45;
 // Whether someone can stand there: inside a space or crossing a doorway.
 export function canStand(plan: FloorPlan, { x, z }: FloorPoint) {
   if (
-    plan.taken.some(
-      (f) =>
-        Math.abs(x - f.x) < f.width / 2 + 0.3 &&
-        Math.abs(z - f.z) < f.depth / 2 + 0.3,
+    plan.taken.some((f) =>
+      f.round
+        ? Math.hypot(x - f.x, z - f.z) < f.width / 2 + 0.25
+        : Math.abs(x - f.x) < f.width / 2 + 0.3 &&
+          Math.abs(z - f.z) < f.depth / 2 + 0.3,
     )
   )
     return false;
@@ -274,6 +292,12 @@ export function stepTo(plan: FloorPlan, from: FloorPoint, to: FloorPoint) {
 export function arrivalSpot({ kind, x, z }: Space): FloorPoint {
   if (kind === "reception") return { x: 0, z: RECEPTION_SPACE.front - 1.1 };
   return { x, z: z + (kind === "memory" ? 4.5 : 5.2) };
+}
+// Which way to look on arriving: at the cage, which a phone would leave out of
+// the picture, or straight ahead.
+export function arrivalYaw(space: Space, from: FloorPoint) {
+  const [cage] = cages([space]);
+  return cage ? Math.atan2(from.x - cage.x, from.z - cage.z) : 0;
 }
 // The seat at a point, if any. Nobody can stand on one, so whoever is there is
 // sitting, and there is no need to say so to the others.

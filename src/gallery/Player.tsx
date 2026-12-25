@@ -19,9 +19,10 @@ import Walk, {
   turnTowards,
   visitorEase,
 } from "./Walk";
-import { guidedPaths, viewingSpot } from "./walkPath";
+import { guidedPaths, viewingSpot, type Obstacle } from "./walkPath";
 import {
   arrivalSpot,
+  arrivalYaw,
   scatteredArrival,
   RECEPTION,
   spaceAt,
@@ -29,7 +30,6 @@ import {
   standingSpot,
   stepTo,
   type FloorPlan,
-  type FloorPoint,
 } from "../domain/floorPlan";
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -61,7 +61,7 @@ export default function Player({
   shared?: boolean;
   guide: React.RefObject<GuideState>;
   guided: boolean;
-  obstacles: FloorPoint[];
+  obstacles: Obstacle[];
   onArrive: () => void;
   plan: FloorPlan;
   visitor: React.RefObject<VisitorState>;
@@ -242,7 +242,10 @@ export default function Player({
     if (!jumpTo.focus) {
       const { x, z } = arrival.current(jumpTo.space);
       camera.position.set(x, EYE_HEIGHT, z);
-      yaw.current = 0;
+      yaw.current = arrivalYaw(spaceById(planRef.current, jumpTo.space), {
+        x,
+        z,
+      });
       pitch.current = 0;
       return;
     }

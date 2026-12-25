@@ -26,7 +26,7 @@ import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
 import { Lounge } from "./SharedSpaces";
 import RoomSet from "./scenery/RoomSet";
-import { standsInTheWay } from "./walkPath";
+import { cageObstacles, standsInTheWay } from "./walkPath";
 export interface SceneProps {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
@@ -92,8 +92,9 @@ export default function Scene({
   });
   // What the guided walk goes around.
   const obstacles = useMemo(
-    () =>
-      works
+    () => [
+      ...cageObstacles(plan),
+      ...works
         .filter((w) => {
           const space = roomSpace(plan, w.roomId);
           return !!space && standsInTheWay(w.placement, space);
@@ -102,6 +103,7 @@ export default function Scene({
           x: position[0],
           z: position[2],
         })),
+    ],
     [works, plan],
   );
   const here = spaceById(plan, current).room;
@@ -199,6 +201,7 @@ export default function Scene({
                 room={room}
                 works={works.filter((a) => a.roomId === room.id)}
                 origin={space}
+                active={enabled && space.id === current}
                 onReadTexts={enabled ? onReadTexts : undefined}
               />
               {/* Only the room in view and those next to it keep their lights

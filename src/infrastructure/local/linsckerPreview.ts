@@ -157,6 +157,9 @@ const samples: Sample[] = [
 // photographs at the last one on the left wall.
 const OBJECTS = 8;
 const PICTURES = 6;
+// The cage has its room to itself, as in the museum: "Trans•forma•ação" left it,
+// and the study in 3D was only ever in the sample.
+const REMOVED = [seedId(104), seedId(106)];
 // Non-persistent overlay. Public seed, drafts and editorial approval are untouched.
 export function createLinsckerPreview(
   base: CollectionSnapshot,
@@ -166,6 +169,8 @@ export function createLinsckerPreview(
   const room = snapshot.rooms.find((r) => r.id === seedId(10));
   if (!artist || !room)
     throw new Error("A sala e o cadastro de Linscker não estão disponíveis.");
+  for (const record of snapshot.records)
+    if (REMOVED.includes(record.id)) record.status = "archived";
   const missingSamples = samples.filter(
     (sample) =>
       !snapshot.records.some(

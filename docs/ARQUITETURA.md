@@ -116,6 +116,18 @@ Cada `.glb` de `public/art` tem ao lado uma imagem `.webp` de mesmo nome, feita 
 
 Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`src/assets/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
 
+## Gaiola da sala 2
+
+A sala "Arquivos em movimento" tem uma gaiola em que cabe uma pessoa, à espera de uma boneca 3D da Linscker. É reconhecida pelo id da sala.
+
+- `src/domain/cage.ts`: lugar e tamanho, luzes e cores iniciais (o que for salvo no admin vale mais) e quem está dentro.
+- `src/gallery/scenery/cageGeometry.ts` e `Birdcage.tsx`: a gaiola, em uma peça só.
+- `src/gallery/scenery/AnimatedFigure.tsx`: a figura dentro dela.
+
+Visitantes e o guia dão a volta nela, e quem chega à sala pelo mapa ou pela lista já olha para ela.
+
+Para pôr a boneca: exporte um `.glb` com os ossos e uma animação, com a frente para o lado de quem entra, compacte com `tools/compact.mjs`, ponha o arquivo em `public/art/linscker/` e preencha `figure` em `cage.ts` com o endereço e a altura em metros. A primeira animação do arquivo toca sem parar enquanto a pessoa está na sala. Quem pediu menos movimento vê a primeira pose, parada. Uma pose com os braços abertos precisa caber em 2,2 m de largura.
+
 ## Ficha da obra
 
 `src/shared/ArtworkDialog.tsx` mostra a obra e os dados dela. `ArtworkVisual` põe ali a imagem, que amplia (`ZoomableImage`, com as contas em `zoom.ts`), ou o modelo 3D, que também gira (`src/gallery/ModelViewer.tsx`, carregado só quando preciso). Os dois têm os mesmos botões, atendem ao teclado e podem ser vistos na janela toda. O modelo aparece de frente, qualquer que seja a parede em que está, e só é redesenhado quando algo muda.

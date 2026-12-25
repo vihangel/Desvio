@@ -24,6 +24,7 @@ import Walk, {
   visitorEase,
 } from "../src/gallery/Walk";
 import {
+  cageObstacles,
   guidedPaths,
   guideSpot,
   planPath,
@@ -64,7 +65,8 @@ function walked(points: ReturnType<typeof planPath>) {
 }
 describe("guided visit", () => {
   it("follows the rooms from front to back and skips demonstrations", () => {
-    const stops = tourStops(works, plan);
+    const [first, ...others] = works;
+    const stops = tourStops([{ ...first, rights: "demo" }, ...others], plan);
     expect(stops.some((w) => w.rights === "demo")).toBe(false);
     expect(stops).toHaveLength(works.length - 1);
     for (let i = 1; i < stops.length; i++) {
@@ -102,18 +104,22 @@ describe("guided visit", () => {
       const pedestals = all
         .filter((p) => p.slotId.startsWith("pedestal"))
         .map((p) => ({ x: p.position[0], z: p.position[2] }));
+      const obstacles = [...cageObstacles(plan), ...pedestals];
+      // The closest to the usual spot where someone fits, as in the scene.
+      const spotFor = (p: Placement) =>
+        standingSpot(plan, viewingSpot(p, obstacles));
       const starts = [
         { label: RECEPTION, start: { x: 0, z: 19.4 } },
         ...all.map((from) => ({
           label: `${from.roomId}/${from.slotId}`,
-          start: viewingSpot(from, pedestals),
+          start: spotFor(from),
         })),
       ];
       for (const { label: origin, start } of starts)
         for (const to of all) {
-          const end = viewingSpot(to, pedestals);
+          const end = spotFor(to);
           const { trail, seconds } = walked(
-            planPath(plan, start, end, pedestals),
+            planPath(plan, start, end, obstacles),
           );
           const label = `${origin} → ${to.roomId}/${to.slotId}`;
           expect(seconds, label).toBeLessThan(12);

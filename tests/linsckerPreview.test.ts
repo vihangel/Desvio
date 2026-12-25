@@ -59,6 +59,10 @@ describe("local Linscker preview", () => {
     const once = createLinsckerPreview(createSeed().published);
     expect(createLinsckerPreview(once)).toEqual(once);
   });
+  it("leaves the room of the cage to the cage", () => {
+    const works = selectArtworks(createLinsckerPreview(createSeed().published));
+    expect(works.filter((w) => w.roomId === seedId(12))).toEqual([]);
+  });
   it("uses free slots and preserves existing placements", () => {
     const base = createSeed().published,
       preview = createLinsckerPreview(base);

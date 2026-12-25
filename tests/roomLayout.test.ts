@@ -42,8 +42,11 @@ const layoutOf = (
 describe("room lighting", () => {
   it("keeps the original look for rooms nobody configured", async () => {
     const { state } = await setup();
-    // The first room recreates an exhibition and starts with its light.
-    const room = state.draft.rooms.find((r) => r.order === 1)!;
+    // The rooms with something built in them start with a light of their own.
+    const room = {
+      ...state.draft.rooms.find((r) => r.order === 1)!,
+      id: "another-room",
+    };
     expect(roomLights(room)).toEqual(defaultLights());
     expect(roomAmbience(room).ambient).toBe(1);
   });
