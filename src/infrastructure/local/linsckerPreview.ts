@@ -1,11 +1,25 @@
 import alemDasAmarras from "../../assets/linscker/alem-das-amarras.png";
 import aNecaDaBoneca from "../../assets/linscker/a-neca-da-boneca.png";
 import retificada from "../../assets/linscker/retificada.png";
-import type { CollectionSnapshot } from "../../domain/entities";
+import type {
+  CollectionSnapshot,
+  TechnicalDetails,
+} from "../../domain/entities";
 import { placeOf, scenographyFor } from "../../domain/scenography";
 import { mountingOf, roomSlots } from "../../domain/slots";
 import { seedId } from "./seed";
-const samples = [
+interface Sample {
+  number: number;
+  title: string;
+  year: number;
+  // A picture, or a 3D model.
+  image?: string;
+  model?: string;
+  description: string;
+  alt: string;
+  technicalDetails: TechnicalDetails;
+}
+const samples: Sample[] = [
   {
     number: 3,
     title: "Além das Amarras",
@@ -51,7 +65,54 @@ const samples = [
         "Tecido, folha de acetato, linha de bordado, caneta esferográfica com tinta à base d’água, linha de costura e apliques.",
     },
   },
+  {
+    number: 4,
+    title: "Olhar de Retorno",
+    year: 2023,
+    model: "/art/linscker/olhar-de-retorno.glb",
+    description:
+      "Um rosto em relevo, percorrido por linhas de bordado, devolve o olhar de quem o observa. A obra parte da procura da artista por alguém em quem se reconhecer e trata o ver e o ser visto como uma troca. Síntese editorial a partir do texto da artista no catálogo da exposição.",
+    alt: "Relevo de um rosto rosa percorrido por linhas vermelhas, com uma abertura em forma de amêndoa na testa, sobre base oval magenta contornada por contas e renda rosa.",
+    technicalDetails: {
+      technique: "Mista",
+      dimensions: "37 × 33 cm",
+      materials:
+        "Base em MDF, tecido, gesso, tinta spray, linha de bordar, renda e aplicações em pérola.",
+    },
+  },
+  {
+    number: 5,
+    title: "TODAFEITAELAÉPERFEITA?",
+    year: 2023,
+    model: "/art/linscker/todafeitaelaeperfeita.glb",
+    description:
+      "Retrato em uma tela de retalhos costurados, com cabelos de linha, maquiagem marcada e colar. A obra aborda a pressão estética sobre corpos trans e questiona a busca por validação externa. Síntese editorial a partir do texto da artista no catálogo da exposição.",
+    alt: "Tela vertical de retalhos vermelhos, roxos e laranja, com o rosto de uma figura feminina de longos cabelos de linha rosa, olhos maquiados, lábios escuros, colar de contas e decote bordô.",
+    technicalDetails: {
+      technique: "Mista",
+      dimensions: "40 × 20 cm",
+      materials:
+        "Tinta acrílica sobre tela, tecido, algodão, linha de bordar e apliques.",
+    },
+  },
+  {
+    number: 8,
+    title: "Anatomicamente Estigmatizada",
+    year: 2024,
+    model: "/art/linscker/anatomicamente-estigmatizada.glb",
+    description:
+      "Máscara de retalhos com ornamento de cabeça em tecido vermelho, bordado e cercado de tule. Os elementos genitais esculpidos no rosto tornam visível a redução das pessoas trans à sua anatomia e questionam os estigmas que a acompanham. Síntese editorial a partir do texto da artista no catálogo da exposição.",
+    alt: "Máscara de retalhos em tons de rosa, com dois pênis esculpidos na testa e uma vulva no lugar da boca, sob um ornamento vermelho com linhas brancas e contas rosas, contornado por um babado claro.",
+    technicalDetails: {
+      technique: "Mista",
+      dimensions: "52 × 56 cm",
+      materials:
+        "Tecido, atadura gessada, goma para tecido, algodão, tinta acrílica, linha de bordado e apliques.",
+    },
+  },
 ];
+// The 3D works hang at the fifth to seventh places for objects.
+const OBJECTS = 7;
 // Non-persistent overlay. Public seed, drafts and editorial approval are untouched.
 export function createLinsckerPreview(
   base: CollectionSnapshot,
@@ -67,24 +128,27 @@ export function createLinsckerPreview(
         (record) => record.id === seedId(1000 + sample.number),
       ),
   );
+  if (missingSamples.some((sample) => sample.model))
+    room.pedestalSlots = Math.max(room.pedestalSlots ?? 2, OBJECTS);
   const available = roomSlots(room).filter(
     (s) =>
-      s.type === "image" &&
       !snapshot.placements.some(
         (p) => p.roomId === room.id && p.slotId === s.id,
       ),
   );
-  if (available.length < missingSamples.length)
-    throw new Error(
-      "A sala de Linscker precisa de três slots livres para esta prévia.",
-    );
   missingSamples.forEach((sample) => {
     const id = seedId(1000 + sample.number),
       mediaId = seedId(1100 + sample.number);
+    const type = sample.model ? "model" : "image";
     // The place it had in the exhibition, or the next free one.
     const place = placeOf(scenographyFor(room)!, sample.title);
-    const own = available.findIndex((s) => s.id === place?.frame);
-    const [slot] = available.splice(Math.max(own, 0), 1);
+    const wanted = sample.model ? place?.object : place?.frame;
+    const slot =
+      available.find((s) => s.id === wanted) ??
+      available.find((s) => s.type === type);
+    if (!slot)
+      throw new Error("A sala de Linscker não tem lugar livre para a prévia.");
+    available.splice(available.indexOf(slot), 1);
     snapshot.records.push({
       id,
       title: sample.title,
@@ -100,19 +164,21 @@ export function createLinsckerPreview(
     snapshot.media.push({
       id: mediaId,
       recordId: id,
-      type: "image",
-      src: sample.image,
+      type,
+      ...(sample.model && { modelFormat: "glb" as const }),
+      src: sample.model ?? sample.image,
       alt: sample.alt,
       rights: "preview",
-      attribution:
-        "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem.",
+      attribution: sample.model
+        ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Modelo 3D fornecido pela equipe do museu; autoria do modelo não informada."
+        : "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem.",
     });
     snapshot.placements.push({
       id: seedId(1200 + sample.number),
       recordId: id,
       mediaId,
       roomId: room.id,
-      ...mountingOf(slot, "image"),
+      ...mountingOf(slot, type),
     });
   });
   return snapshot;

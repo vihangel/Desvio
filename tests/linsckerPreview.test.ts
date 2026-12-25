@@ -6,19 +6,24 @@ import { validatePublication, validateRecord } from "../src/domain/validation";
 import { stateSchema } from "../src/infrastructure/local/schema";
 import { pageForPath } from "../src/app/routes";
 describe("local Linscker preview", () => {
-  it("adds three sourced works without mutating or replacing the collection", () => {
+  it("adds sourced works without mutating or replacing the collection", () => {
     const state = createSeed();
     const before = structuredClone(state);
     const preview = createLinsckerPreview(state.published);
     expect(state).toEqual(before);
-    expect(preview.records).toHaveLength(7);
+    expect(preview.records).toHaveLength(10);
     const works = selectArtworks(preview).filter((w) => w.rights === "preview");
     expect(works.map((w) => w.title)).toEqual([
       "Além das Amarras",
       "A Neca da Boneca",
       "Retificada",
+      "Olhar de Retorno",
+      "TODAFEITAELAÉPERFEITA?",
+      "Anatomicamente Estigmatizada",
     ]);
-    expect(works.map((w) => w.year)).toEqual([2024, 2023, 2023]);
+    expect(works.map((w) => w.year)).toEqual([
+      2024, 2023, 2023, 2023, 2023, 2024,
+    ]);
     expect(
       works.every(
         (w) =>
@@ -31,7 +36,7 @@ describe("local Linscker preview", () => {
     ).toBe(true);
     expect(
       stateSchema.parse({ ...state, draft: preview }).draft.records,
-    ).toHaveLength(7);
+    ).toHaveLength(10);
   });
   it("does not duplicate works when the overlay is applied again", () => {
     const once = createLinsckerPreview(createSeed().published);

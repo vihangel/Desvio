@@ -23,6 +23,8 @@ export interface ScenePlace {
   width: number;
   height: number;
   enlarged: number;
+  // How far a relief comes out of the wall, so that its back rests on it.
+  depth?: number;
   // Size of a picture there, compared with the museum's standard frame.
   frameScale: number;
   // What stands with the work.
@@ -98,6 +100,7 @@ const ENTRE_FIOS: Scenography = {
       width: 0.2,
       height: 0.4,
       enlarged: 2,
+      depth: 0.047,
       frameScale: 0.42,
       label: {
         question:
@@ -113,6 +116,7 @@ const ENTRE_FIOS: Scenography = {
       width: 0.33,
       height: 0.37,
       enlarged: 2,
+      depth: 0.08,
       frameScale: 0.42,
       label: {
         question: "O que você vê, quando retorna o olhar para si?",
@@ -165,9 +169,10 @@ const ENTRE_FIOS: Scenography = {
       object: "pedestal-6",
       position: [WALL, 1.7, -1.5],
       yaw: RIGHT,
-      width: 0.52,
-      height: 0.56,
+      width: 0.56,
+      height: 0.52,
       enlarged: 1.5,
+      depth: 0.128,
       frameScale: 0.45,
       label: {
         question: "Quais estigmas recaem sobre o seu corpo?",
@@ -274,8 +279,10 @@ export function mountAt(place: ScenePlace, model: boolean) {
       Math.max(place.width, place.height) * (place.enlarged / 1.5)
     : place.frameScale;
   const [x, y, z] = place.position;
+  // A model's position is its middle. The thread along the walls passes behind.
+  const out = place.depth ? (place.depth * place.enlarged) / 2 - 0.03 : 0.08;
   const hanging: Vector3 = [
-    x - Math.sign(x) * 0.08,
+    x - Math.sign(x) * out,
     y - (place.height * place.enlarged) / 2,
     z,
   ];

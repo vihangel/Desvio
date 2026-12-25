@@ -80,6 +80,7 @@
   border-radius: 8px;
 }
 .tour h3 {
+  overflow-wrap: anywhere;
   font-family: Georgia, serif;
   font-size: 21px;
   margin: 8px 0;

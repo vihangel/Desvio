@@ -73,3 +73,4 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
 ## Tarefas avulsas
 
 - `supabase/scripts/desativar_obras_do_sol.sql`: tira do ar as três obras de O Sol, sem apagar nada (ficam "Desativadas" no admin). Não é uma migração. **Ainda não executado.** O mesmo resultado se consegue pelo admin, em Obras.
+- `supabase/scripts/adicionar_obras_3d_linscker.sql`: põe no museu, já publicadas, as três obras 3D de Linscker Marim, nos lugares da exposição, e deixa a sala com 7 posições para objetos 3D. Entram as três ou nenhuma; rodar de novo não muda nada. Não é uma migração. Rode só depois de publicar o site com os arquivos `.glb`. **Ainda não executado.**

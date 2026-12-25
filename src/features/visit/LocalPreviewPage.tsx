@@ -33,7 +33,8 @@ export default function LocalPreviewPage({
     };
   }, [base, loadPreview]);
   const works = snapshot ? selectArtworks(snapshot) : [];
-  const samples = works.filter((w) => w.rights === "preview");
+  // The list shows pictures; the 3D works are only in the museum.
+  const samples = works.filter((w) => w.rights === "preview" && w.image);
   const openGallery = (work: Artwork) => {
     setFocusId(work.id);
     setView("gallery");

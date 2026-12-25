@@ -1,5 +1,5 @@
 import type { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase } from "./helpers/postgres";
 import { arrangeAsExhibited } from "../src/domain/arrangement";
@@ -7,8 +7,9 @@ import { ROOM_BOUNDS, ROOM_CAPACITY } from "../src/domain/constants";
 import type { CollectionSnapshot, MediaType } from "../src/domain/entities";
 import { floorPlan } from "../src/domain/floorPlan";
 import { roomAmbience, roomLights } from "../src/domain/lighting";
-import { placeOf, scenographyFor } from "../src/domain/scenography";
+import { mountAt, placeOf, scenographyFor } from "../src/domain/scenography";
 import { roomSlots, slotSupports } from "../src/domain/slots";
+import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
 import { validateRoomScene } from "../src/domain/validation";
 import { createSeed, seedId } from "../src/infrastructure/local/seed";
 import { ENTRE_FIOS_TEXTS } from "../src/shared/entreFiosTexts";
@@ -82,6 +83,29 @@ describe("the room that recreates Entre Fios & Tramas", () => {
       "Entre Fios & Tramas",
     );
     expect(at("Outra obra")).toBeUndefined();
+  });
+  it("hangs reliefs with their back on the wall, clear of each other", () => {
+    const reliefs = scenography.places.filter((p) => p.depth);
+    expect(reliefs.map((p) => p.work)).toEqual([
+      "TODAFEITAELAÉPERFEITA",
+      "Olhar de Retorno",
+      "Anatomicamente Estigmatizada",
+    ]);
+    for (const place of reliefs) {
+      const { position, presentation } = mountAt(place, true);
+      const back = Math.abs(position[0]) + (place.depth! * place.enlarged) / 2;
+      // The wall is at 4.9, and its bricks at 4.86.
+      expect(back, place.work).toBeGreaterThan(4.8);
+      expect(back, place.work).toBeLessThan(4.86);
+      expect(presentation).toBe("floor");
+      const half = (p: typeof place) => (p.width * p.enlarged) / 2;
+      for (const other of scenography.places)
+        if (other !== place && other.position[0] === place.position[0])
+          expect(
+            Math.abs(other.position[2] - place.position[2]),
+            `${place.work} / ${other.work}`,
+          ).toBeGreaterThan(half(place) + half(other));
+    }
   });
   it("takes each work to its place even when the room has few slots", () => {
     const works = [
@@ -276,5 +300,119 @@ describe("in the database", () => {
     await db.exec(script);
     await asCurator();
     expect((await load()).revision).toBe(after.revision);
+  });
+  it("adds Linscker's three 3D works once, leaving everything else as it was", async () => {
+    const script = readFileSync(
+      "supabase/scripts/adicionar_obras_3d_linscker.sql",
+      "utf8",
+    );
+    const run = async () => {
+      await db.exec("reset role");
+      await db.exec(script);
+      await asCurator();
+      return load();
+    };
+    await asCurator();
+    // Another room comes first, so depth has to count from this one's order.
+    const { rooms } = (await load()).draft;
+    const { draft: moved } = await edit("reorder_rooms", {
+      ids: [...rooms.map((r) => r.id).filter((id) => id !== ROOM), ROOM],
+    });
+    const target = moved.rooms.find((r) => r.id === ROOM)!;
+    expect(target.order).toBeGreaterThan(0);
+    await edit("save_room", { ...target, pedestalSlots: 2 });
+    const before = await load();
+    const after = await run();
+    expect(after.revision).toBe(before.revision + 1);
+
+    // The same works, words and places as in the demonstration.
+    const preview = createLinsckerPreview(createSeed().published);
+    const roomNow = after.draft.rooms.find((r) => r.id === ROOM)!;
+    expect(roomNow.pedestalSlots).toBe(7);
+    const numbers = [4, 5, 8];
+    const added = numbers.map((n) => seedId(1000 + n));
+    for (const edition of [after.draft, after.published])
+      for (const id of added) {
+        const record = edition.records.find((r) => r.id === id)!;
+        const media = edition.media.find((m) => m.recordId === id)!;
+        const placement = edition.placements.find((p) => p.recordId === id)!;
+        const { status, ...shown } = record;
+        expect(status).toBe("published");
+        expect(preview.records.find((r) => r.id === id)).toMatchObject(shown);
+        expect(preview.media.find((m) => m.recordId === id)).toMatchObject({
+          type: "model",
+          modelFormat: "glb",
+          src: media.src,
+          alt: media.alt,
+          rights: media.rights,
+        });
+        expect(existsSync(`public${media.src}`), media.src).toBe(true);
+        const place = placeOf(scenography, record.title)!;
+        const mount = mountAt(place, true);
+        const [x, y, z] = mount.position;
+        expect(placement).toMatchObject({
+          roomId: ROOM,
+          slotId: place.object,
+          presentation: "floor",
+        });
+        for (const [found, expected] of [
+          [placement.position, [x, y, z - roomNow.order * 12]],
+          [placement.rotation, mount.rotation],
+          [placement.scale, mount.scale],
+        ] as const)
+          expected.forEach((n, i) => expect(found[i]).toBeCloseTo(n, 9));
+      }
+
+    // Without them, both editions are what they were.
+    const without = (snapshot: CollectionSnapshot) => ({
+      ...snapshot,
+      records: snapshot.records.filter((r) => !added.includes(r.id)),
+      media: snapshot.media.filter((m) => !added.includes(m.recordId)),
+      placements: snapshot.placements.filter(
+        (p) => !added.includes(p.recordId),
+      ),
+      rooms: snapshot.rooms.map((r) =>
+        r.id === ROOM ? { ...r, pedestalSlots: 2 } : r,
+      ),
+    });
+    expect(without(after.draft)).toEqual(before.draft);
+    expect(without(after.published)).toEqual(before.published);
+    expect(after.draft.records).toHaveLength(before.draft.records.length + 3);
+
+    expect(await run()).toEqual(after);
+
+    // All or nothing: a place already taken stops everything.
+    for (const id of added) await edit("delete_record", { id });
+    const base = before.draft.placements.find((p) => p.roomId === ROOM)!;
+    const id = seedId(9100);
+    await edit("save_record", {
+      record: {
+        ...before.draft.records.find((r) => r.id === base.recordId)!,
+        id,
+        title: "Outra peça",
+        status: "draft",
+      },
+      media: {
+        id: seedId(9101),
+        recordId: id,
+        type: "model",
+        alt: "",
+        attribution: "",
+        rights: "demo",
+      },
+      placement: {
+        ...base,
+        id: seedId(9102),
+        recordId: id,
+        mediaId: seedId(9101),
+        slotId: "pedestal-6",
+        presentation: "floor",
+      },
+    });
+    const taken = await load();
+    await db.exec("reset role");
+    await expect(db.exec(script)).rejects.toThrow("ocupada");
+    await asCurator();
+    expect(await load()).toEqual(taken);
   });
 });
