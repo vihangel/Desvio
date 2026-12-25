@@ -1,31 +1,40 @@
-import { RECEPTION_SPACE } from "./floorPlan";
-// The reception's front wall, on both sides of the glass doors: the shop, and
-// the signatures with the postcards. Measures match tools/reception/build.py:
-// x runs to the right of whoever faces the wall, from the middle of each side.
+import { RECEPTION_SPACE, SHOP_ROOM } from "./floorPlan";
+
+// The two sides of the reception's glass doors: the shop, a room of its own,
+// and the wall with the signatures and the postcards. Measures match
+// tools/reception/build.py: x runs to the right of whoever faces the wall,
+// from its middle, and z comes out of it.
 export interface WallSpot {
   x: number;
   y: number;
   width: number;
   height: number;
-  // How far out of the wall it reaches.
+  // How far out of the wall it reaches, and where it starts when not on it.
   depth: number;
+  from?: number;
 }
-export const FRONT_WALL = {
-  z: RECEPTION_SPACE.front,
-  shop: 6.35,
-  signatures: -4.9,
+export interface WallSide {
+  x: number;
+  z: number;
+}
+export const SHOP_WALL: WallSide = {
+  x: (SHOP_ROOM.left + SHOP_ROOM.right) / 2,
+  z: SHOP_ROOM.end,
 };
-export const SIGNATURE_BOARD: WallSpot = {
-  x: 0.65,
-  y: 1.775,
+export const SIGNATURE_WALL: WallSide = { x: -4.9, z: RECEPTION_SPACE.front };
+// The colour painted on the wall, and the part of it for the names.
+export const SIGNATURE_FIELD: WallSpot = {
+  x: -0.45,
+  y: 1.87,
   width: 3.2,
-  height: 1.95,
-  depth: 0.05,
+  height: 2.3,
+  depth: 0.02,
 };
+export const SIGNATURE_NAMES = { x: -0.45, y: 1.66, width: 2.8, height: 1.4 };
 export const POSTCARD_DESK: WallSpot = {
-  x: -1.67,
-  y: 1,
-  width: 0.86,
-  height: 2,
+  x: 1.83,
+  y: 1.05,
+  width: 0.92,
+  height: 2.1,
   depth: 0.56,
 };

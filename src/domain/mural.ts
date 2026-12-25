@@ -59,14 +59,25 @@ export const signatureDate = (at: string) =>
 // Whoever signed sees their own name on the board while it waits for approval.
 export const onBoard = ({ signatures, mine }: Mural): Signature[] =>
   mine?.status === "pending" ? [mine, ...signatures] : signatures;
-// Where each name goes on the board: rows and columns, a little out of line,
-// as if written by hand. Always the same for the same signature.
+// How many names side by side and one under another: few names are written
+// large, and get smaller as more people sign.
+export const boardGrid = (count: number): [number, number] =>
+  count <= 1
+    ? [1, 1]
+    : count <= 2
+      ? [2, 1]
+      : count <= 6
+        ? [3, 2]
+        : count <= 12
+          ? [3, 4]
+          : [4, 7];
+// Where each name goes on the wall: rows and columns, a little out of line, as
+// if written by hand. Always the same for the same signature.
 export function boardSpots(
   signatures: Signature[],
   { width, height }: { width: number; height: number },
-  columns = 4,
-  rows = 7,
 ) {
+  const [columns, rows] = boardGrid(signatures.length);
   return signatures.slice(0, columns * rows).map((signature, i) => {
     const seed = [...signature.id].reduce(
       (n, c) => (n * 31 + c.charCodeAt(0)) % 9973,

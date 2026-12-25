@@ -217,4 +217,7 @@ it("writes the names inside the board, each on its own place", () => {
         true,
       );
   expect(boardSpots(names, size)).toEqual(spots);
+  // A single name has the wall for itself.
+  const [only] = boardSpots(names.slice(0, 1), size);
+  expect(Math.hypot(only.x, only.y)).toBeLessThan(0.05);
 });

@@ -14,6 +14,9 @@ const io = new WebIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
 });
 const before = await readFile(file);
 const model = await io.readBinary(new Uint8Array(before));
+// Printed pictures, seen over the cloth or paper behind them.
+for (const material of model.getRoot().listMaterials())
+  if (material.getName().endsWith("-ink")) material.setAlphaMode("BLEND");
 await model.transform(
   dedup(),
   weld(),

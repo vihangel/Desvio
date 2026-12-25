@@ -136,6 +136,10 @@ export default function MuralDialog({
     >
       <small>RECEPÇÃO</small>
       <h2>Quem passou por aqui</h2>
+      <p>
+        Escreva seu nome na parede da recepção, junto com quem já visitou o
+        museu.
+      </p>
       {form()}
       {error && <p role="alert">{error}</p>}
       <p>

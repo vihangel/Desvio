@@ -83,13 +83,16 @@ export const RECEPTION_SPACE = {
   corner: 6.95,
   height: 6,
 };
+// The shop, a small room behind the reception's front wall. It is part of the
+// reception, open to it along the whole width.
+export const SHOP_ROOM = { left: 3.1, right: 9.7, end: 23.1 };
 // The reception's benches and planters, along the glass wall.
 const FURNITURE: Area = { x: -6, z: 12.9, width: 2.9, depth: 7.2 };
-// The shop's counter and shelves, and the desk of the postcards, by the front
-// wall. See frontWall.ts.
+// The shop's counter and shelves, and the desk of the postcards. See
+// frontWall.ts.
 const FRONT_FURNITURE: Area[] = [
-  { x: 6.35, z: 20.15, width: 6.6, depth: 0.7 },
-  { x: -3.23, z: 20.2, width: 0.86, depth: 0.6 },
+  { x: 6.4, z: 22.75, width: 6.6, depth: 0.7 },
+  { x: -6.73, z: 20.2, width: 0.86, depth: 0.6 },
 ];
 // Three people on each bench, with their backs to the glass.
 const BENCH_SEATS: Seat[] = [14.7, 11.9].flatMap((bench, n) =>
@@ -278,8 +281,13 @@ export function canStand(plan: FloorPlan, { x, z }: FloorPoint) {
     )
   )
     return false;
+  const { left, right, end } = SHOP_ROOM;
   return (
     plan.spaces.some((space) => depthInside(space, { x, z }) >= WALL_MARGIN) ||
+    (x >= left + WALL_MARGIN &&
+      x <= right - WALL_MARGIN &&
+      z >= RECEPTION_SPACE.front - WALL_MARGIN &&
+      z <= end - WALL_MARGIN) ||
     plan.doors.some(
       (door) =>
         Math.abs(x - door.x) < DOOR_WIDTH / 2 - 0.3 &&
@@ -446,17 +454,39 @@ export function placeInPlan(plan: FloorPlan, works: Artwork[]): Artwork[] {
     };
   });
 }
+// The shop's floor on the maps: it is not a space of its own.
+export const SHOP_OUTLINE = rectangle(
+  (SHOP_ROOM.left + SHOP_ROOM.right) / 2,
+  (RECEPTION_SPACE.front + SHOP_ROOM.end) / 2,
+  SHOP_ROOM.right - SHOP_ROOM.left,
+  SHOP_ROOM.end - RECEPTION_SPACE.front,
+);
+export const SHOP_COLOR = "#e8a396";
 // Wall segments with the doorways left open, for drawing the plan.
 export function planWalls(plan: FloorPlan): [FloorPoint, FloorPoint][] {
-  return plan.spaces.flatMap(({ id, outline }) =>
-    outline.flatMap((a, i): [FloorPoint, FloorPoint][] => {
-      const b = outline[(i + 1) % outline.length];
+  return plan.spaces.flatMap(({ id, outline }) => {
+    const sides = outline.map((a, i): [FloorPoint, FloorPoint] => [
+      a,
+      outline[(i + 1) % outline.length],
+    ]);
+    const [a, b, c, d] = SHOP_OUTLINE;
+    const shop: [FloorPoint, FloorPoint][] =
+      id === RECEPTION
+        ? [
+            [b, c],
+            [c, d],
+            [d, a],
+          ]
+        : [];
+    return sides.concat(shop).flatMap(([a, b]): [FloorPoint, FloorPoint][] => {
       if (a.z !== b.z) return [[a, b]];
       const [from, to] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
       const gaps = plan.doors
         .filter((d) => d.z === a.z && d.between.includes(id))
         .sort((c, d) => c.x - d.x)
         .flatMap((d) => [d.x - DOOR_WIDTH / 2, d.x + DOOR_WIDTH / 2]);
+      if (a.z === RECEPTION_SPACE.front)
+        gaps.push(SHOP_ROOM.left, SHOP_ROOM.right);
       const stops = [from, ...gaps, to];
       return stops.flatMap((x, n): [FloorPoint, FloorPoint][] =>
         n % 2
@@ -468,8 +498,8 @@ export function planWalls(plan: FloorPlan): [FloorPoint, FloorPoint][] {
               ],
             ],
       );
-    }),
-  );
+    });
+  });
 }
 // The suggested way through the rooms, from the reception and back to it.
 export function planRoute(plan: FloorPlan): FloorPoint[] {
@@ -487,7 +517,7 @@ export function planRoute(plan: FloorPlan): FloorPoint[] {
   ];
 }
 export function planBounds(plan: FloorPlan) {
-  const points = plan.spaces.flatMap((s) => s.outline);
+  const points = [...plan.spaces.flatMap((s) => s.outline), ...SHOP_OUTLINE];
   const xs = points.map((p) => p.x);
   const zs = points.map((p) => p.z);
   return {

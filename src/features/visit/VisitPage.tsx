@@ -206,7 +206,7 @@ export default function VisitPage({
       : []),
     {
       title: "Cartão-postal",
-      text: "Com o carimbo da visita, para mandar a alguém",
+      text: "Com uma obra e o carimbo da visita",
       onOpen: () => setDesk({ kind: "postcard" }),
     },
     ...(onAbout
@@ -557,6 +557,7 @@ export default function VisitPage({
         <PostcardDialog
           visited={visited.size}
           spaces={plan.spaces.length}
+          works={works}
           name={mural?.mine?.name}
           onClose={closeDesk}
         />

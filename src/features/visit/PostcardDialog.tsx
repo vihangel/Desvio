@@ -1,30 +1,45 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Share2 } from "lucide-react";
+import type { Artwork } from "../../domain/entities";
 import { SIGNATURE_LENGTH } from "../../domain/mural";
 import CopyButton from "./CopyButton";
-import { drawPostcard, MESSAGE_LENGTH, SCENES, type SceneId } from "./postcard";
+import {
+  drawPostcard,
+  MESSAGE_LENGTH,
+  SPACE_SCENES,
+  workScenes,
+} from "./postcard";
 import VisitDialog from "./VisitDialog";
 const FILE = "cartao-museu-do-desvio.jpg";
 // A postcard stamped with the day of the visit, to keep or to call a friend.
 export default function PostcardDialog({
   visited,
   spaces,
+  works,
   name = "",
   onClose,
 }: {
   // How many spaces of the museum the visitor has been in, and how many it has.
   visited: number;
   spaces: number;
+  works: Artwork[];
   name?: string;
   onClose: () => void;
 }) {
-  const [scene, setScene] = useState<SceneId>("recepcao");
+  const [scene, setScene] = useState(SPACE_SCENES[0]);
   const [message, setMessage] = useState("");
   const [from, setFrom] = useState(name);
   const [at] = useState(() => new Date());
   const [card, setCard] = useState<{ file: File; url: string } | null>(null);
   const [problem, setProblem] = useState("");
   const complete = visited >= spaces;
+  const choices = useMemo(
+    () => [
+      { title: "Obras", scenes: workScenes(works) },
+      { title: "Espaços do museu", scenes: SPACE_SCENES },
+    ],
+    [works],
+  );
   useEffect(() => {
     let current = true;
     // Not at every letter.
@@ -81,20 +96,29 @@ export default function PostcardDialog({
           <span role="status">Preparando o cartão…</span>
         )}
       </div>
-      <fieldset className="postcard-scenes">
-        <legend>Imagem</legend>
-        {SCENES.map(({ id, label }) => (
-          <label key={id} className={scene === id ? "selected" : ""}>
-            <input
-              type="radio"
-              name="postcard-scene"
-              checked={scene === id}
-              onChange={() => setScene(id)}
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      {choices.map(
+        ({ title, scenes }) =>
+          !!scenes.length && (
+            <fieldset key={title} className="postcard-scenes">
+              <legend>{title}</legend>
+              {scenes.map((choice) => (
+                <label
+                  key={choice.id}
+                  className={scene.id === choice.id ? "selected" : ""}
+                >
+                  <input
+                    type="radio"
+                    name="postcard-scene"
+                    checked={scene.id === choice.id}
+                    onChange={() => setScene(choice)}
+                  />
+                  <img src={choice.image} alt="" loading="lazy" />
+                  <span>{choice.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          ),
+      )}
       <form onSubmit={(e) => e.preventDefault()}>
         <label>
           Recado (opcional)

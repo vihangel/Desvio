@@ -50,9 +50,10 @@ function Outside() {
       />
       <Daylight position={[left - 1, 3, back + 0.05]} scale={[2, 7, 1]} />
       <Daylight
-        position={[0, 2, front + 1]}
+        // Close to the doors: the shop's room is right beside them.
+        position={[0, 2, front + 0.05]}
         rotation={[0, Math.PI, 0]}
-        scale={[9, 6, 1]}
+        scale={[5.3, 6, 1]}
       />
       <mesh
         position={[0, height + 0.88, back + 0.85]}

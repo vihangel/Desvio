@@ -5,6 +5,8 @@ import {
   mapMark,
   markedSpaces,
   RECEPTION,
+  SHOP_COLOR,
+  SHOP_OUTLINE,
   spaceById,
   spaceColor,
   WING,
@@ -88,6 +90,11 @@ export default function MapPanel({
                 onClick={() => onGoTo(space.id)}
               />
             ))}
+            <polygon
+              points={corners(SHOP_OUTLINE)}
+              fill={SHOP_COLOR}
+              onClick={() => onGoTo(RECEPTION)}
+            />
             <path className="map-walls" d={walls} />
             {marked.map((space) => (
               <text

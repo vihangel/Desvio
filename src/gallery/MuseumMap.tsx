@@ -8,6 +8,8 @@ import {
   planBounds,
   planRoute,
   planWalls,
+  SHOP_COLOR,
+  SHOP_OUTLINE,
   spaceColor,
   type FloorPlan,
   type FloorPoint,
@@ -76,6 +78,9 @@ export default function MuseumMap({
           space.outline.map((p) => new THREE.Vector2(...at(p))),
         ),
       })),
+      shop: new THREE.Shape(
+        SHOP_OUTLINE.map((p) => new THREE.Vector2(...at(p))),
+      ),
       walls: planWalls(plan).flatMap(([a, b]) => [
         point(a, 0.008),
         point(b, 0.008),
@@ -158,6 +163,10 @@ export default function MuseumMap({
           )}
         </group>
       ))}
+      <mesh position={[0, 0, 0.004]}>
+        <shapeGeometry args={[drawing.shop]} />
+        {flat(SHOP_COLOR)}
+      </mesh>
       <Line
         points={drawing.route}
         color={RED}

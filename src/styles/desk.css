@@ -113,8 +113,13 @@
   object-fit: cover;
 }
 .shop-items b {
-  padding: 10px 12px 12px;
+  padding: 10px 12px 0;
   line-height: 1.3;
+}
+.shop-items span {
+  padding: 2px 12px 12px;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 .modal-shop section + .outline {
   margin-top: 28px;
@@ -127,13 +132,60 @@
   border-radius: 8px;
   margin: 8px 0 20px;
 }
-.desk-pix {
+.shop-photos {
+  list-style: none;
+  margin: -8px 0 20px;
+  padding: 0;
   display: grid;
-  gap: 8px;
-  justify-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
 }
-.desk-pix code {
-  font-size: 16px;
+.shop-photos button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.shop-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  outline: 1px solid var(--color-border);
+}
+.shop-photos [aria-pressed="true"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.shop-photos [aria-pressed="true"] img {
+  outline: 3px solid var(--color-ink);
+}
+.desk .shop-price b {
+  font-size: 22px;
+}
+.desk-pix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 24px;
+}
+.desk-pix > div {
+  flex: 1 1 240px;
+}
+.desk-pix .outline {
+  margin-bottom: 16px;
+}
+.qr-code {
+  flex: none;
+  width: 220px;
+  border-radius: 8px;
 }
 .signatures {
   list-style: none;
@@ -166,12 +218,13 @@
   display: block;
 }
 .postcard-scenes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 18px 0;
   padding: 0;
   border: 0;
+  min-width: 0;
 }
 .postcard-scenes legend {
   padding: 0;
@@ -179,21 +232,40 @@
   font-weight: 600;
 }
 .postcard-scenes label {
-  display: inline-flex;
-  align-items: center;
+  position: relative;
+  display: grid;
+  align-content: start;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.postcard-scenes img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f2c9c2;
+  outline: 1px solid var(--color-border);
 }
 .postcard-scenes label.selected {
-  border-color: var(--color-ink);
+  color: var(--color-text);
   font-weight: 600;
 }
+.postcard-scenes label.selected img {
+  outline: 3px solid var(--color-ink);
+}
+/* The picture is what is chosen; the button itself stays for the keyboard. */
 .postcard-scenes input {
-  accent-color: var(--color-accent-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.postcard-scenes label:focus-within img {
+  outline: 3px solid var(--color-accent-text);
+  outline-offset: 2px;
 }
 @media (max-width: 700px) {
   .desk-actions > * {

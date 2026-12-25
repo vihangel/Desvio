@@ -3,12 +3,16 @@
 Run from the project root, without opening Blender's window:
 
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-    -P tools/reception/build.py -- [--quick] [--preview out.png]
+    -P tools/reception/build.py -- --designs folder [--quick] [--preview out.png]
+
+The posters, prints and cards of the shop come from tools/shop/designs.mjs,
+which writes them to that folder first.
 
 Light is computed once here and stored in the textures ("baked"), so the site
 shows soft shadows and sunlight without paying for them on phones. The texts,
 the map and the rooms are drawn by the site itself: changing them does not need
-this file. Measures match RECEPTION_SPACE in src/domain/floorPlan.ts.
+this file. Measures match RECEPTION_SPACE and SHOP_ROOM in
+src/domain/floorPlan.ts.
 
 Coordinates below are the site's (x right, y up, z towards the entrance).
 """
@@ -22,6 +26,9 @@ from scene3d import *
 OUT = os.path.join(ROOT, "src", "assets", "recepcao.glb")
 LEFT, RIGHT, FRONT, BACK, CORNER, H = -7.4, 10.0, 20.5, 6.0, 6.95, 6.0
 DOOR_X, DOOR_HALF, DOOR_H = 5.1, 1.7, 3.1
+# The shop: a small room behind the front wall, beside the entrance.
+SHOP0, SHOP1, SHOP_END, SHOP_H = 3.1, 9.7, 23.1, 3.2
+DESIGNS = ARGS[ARGS.index("--designs") + 1]
 
 
 # --- architecture ------------------------------------------------------------
@@ -81,7 +88,9 @@ def front(x0, x1, y0, y1):
 # Entrance: glass doors in the middle of the front wall.
 E = 2.6
 front(LEFT, -E, 0, H)
-front(E, RIGHT, 0, H)
+front(E, SHOP0, 0, H)
+front(SHOP0, SHOP1, SHOP_H, H)
+front(SHOP1, RIGHT, 0, H)
 front(-E, E, 3.2, H)
 for x in (-E, -E / 2, 0, E / 2, E):
     box("mullion", x - 0.05, x + 0.05, 0, 3.2, FRONT - 0.1, FRONT + 0.02, STEEL, "props")
@@ -144,10 +153,10 @@ bench(LEFT + 1.95, 11.9, 2.3)
 
 
 # --- shop --------------------------------------------------------------------
-# On the front wall, between the corner and the glass doors. Below, x runs to
-# the right of who faces that wall and z comes out of it: the same measures as
-# in src/domain/shopLayout.ts, where the site finds what can be clicked.
-FRAME = Matrix.Translation((6.35, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
+# A pink room of its own, open to the reception. Below, x runs to the right of
+# who faces its back wall and z comes out of it: the same measures as in
+# src/domain/shop.ts, where the site finds what can be clicked.
+FRAME = Matrix.Translation(((SHOP0 + SHOP1) / 2, 0, SHOP_END)) @ Matrix.Rotation(math.pi, 4, "Y")
 ROSE = material("rose", (0.66, 0.3, 0.25), noise=0.04)
 RED = material("red", (0.6, 0.05, 0.03), 0.6)
 CREAM = material("cream", (0.86, 0.8, 0.68), 0.8)
@@ -216,7 +225,34 @@ def cloth(outline, matrix, thick, mat):
     return solid(obj)
 
 
-shop("backdrop", -3.3, 3.25, 0, 3.05, 0.002, 0.05, ROSE)
+quad("shop-floor", [(SHOP0, 0, SHOP_END), (SHOP1, 0, SHOP_END), (SHOP1, 0, FRONT), (SHOP0, 0, FRONT)], FLOOR, "floor")
+for points in (
+    [(SHOP1, 0, SHOP_END), (SHOP0, 0, SHOP_END), (SHOP0, SHOP_H, SHOP_END), (SHOP1, SHOP_H, SHOP_END)],
+    [(SHOP1, 0, FRONT), (SHOP1, 0, SHOP_END), (SHOP1, SHOP_H, SHOP_END), (SHOP1, SHOP_H, FRONT)],
+    [(SHOP0, 0, SHOP_END), (SHOP0, 0, FRONT), (SHOP0, SHOP_H, FRONT), (SHOP0, SHOP_H, SHOP_END)],
+    [(SHOP0, SHOP_H, FRONT), (SHOP1, SHOP_H, FRONT), (SHOP1, SHOP_H, SHOP_END), (SHOP0, SHOP_H, SHOP_END)],
+):
+    quad("shop-wall", points, ROSE, "shop-walls")
+# The colour comes out a little, around the way in.
+for x0, x1, y0, y1 in (
+    (SHOP0 - 0.09, SHOP0, 0, SHOP_H + 0.09), (SHOP1, SHOP1 + 0.09, 0, SHOP_H + 0.09), (SHOP0, SHOP1, SHOP_H, SHOP_H + 0.09),
+):
+    box("shop-trim", x0, x1, y0, y1, FRONT - 0.03, FRONT + 0.02, ROSE, "shop-walls")
+WALL = Matrix.Translation(((SHOP0 + SHOP1) / 2, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
+lettering("lojinha", -3.3, 3.48, 0.002, 0.44, INK, bold=True, matrix=WALL)
+# A line of light along the ceiling, and a round rug under it.
+shop("light-line", -2.9, 2.9, SHOP_H - 0.02, SHOP_H - 0.004, 1.42, 1.47, material("glow", (1, 0.9, 0.78), emit=5))
+turned([(0.004, 0.014), (0.92, 0.014), (0.95, 0.007), (0.95, 0.001)], -0.1, 0, 1.55, CREAM, 48)
+turned([(0.8, 0.012), (0.8, 0.0165), (0.004, 0.0165)], -0.1, 0, 1.55, RED, 48)
+turned([(0.7, 0.012), (0.7, 0.0185), (0.004, 0.0185)], -0.1, 0, 1.55, CREAM, 48)
+design = lambda name, **k: printed(os.path.join(DESIGNS, name + ".png"), **k)
+
+# Posters on the side wall that is seen from the entrance.
+SIDE = Matrix.Translation((-3.3, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+for i, name in enumerate(("poster-olhar", "poster-fios", "poster-museu", "poster-todafeita")):
+    x, y = -1.99 + 0.68 * (i % 2), 1.87 - 0.93 * (i // 2)
+    shop("poster-frame", x - 0.3, x + 0.3, y - 0.416, y + 0.416, 0.002, 0.025, BLACK, matrix=SIDE)
+    picture("poster", x - 0.28, x + 0.28, y - 0.396, y + 0.396, 0.026, design(name), "shop-prints", FRAME @ SIDE)
 
 # Clothes rail.
 for x in (-3.15, -1.6):
@@ -225,20 +261,24 @@ for x in (-3.15, -1.6):
 tube([(-3.2, 1.93, 0.42), (-1.55, 1.93, 0.42)], 0.016, STEEL, "shop")
 HALF_SHIRT = [(0.1, 0.0), (0.2, -0.035), (0.34, -0.2), (0.26, -0.28), (0.2, -0.22), (0.215, -0.72)]
 SHIRT = [(0, -0.055), *HALF_SHIRT, *[(-x, y) for x, y in reversed(HALF_SHIRT)]]
-for x, mat, turn in ((-2.76, CREAM, 0.12), (-2.24, BLACK, -0.1)):
+for x, mat, turn in ((-2.86, CREAM, 0.12), (-2.36, BLACK, -0.06), (-1.9, CREAM, -0.2)):
     at = Matrix.Translation((x, 1.78, 0.39)) @ Matrix.Rotation(turn, 4, "Y")
     cloth(SHIRT, at, 0.07, mat)
     tube([(-0.17, -0.03, 0.035), (0, 0.045, 0.035), (0.17, -0.03, 0.035)], 0.008, WOOD, matrix=at)
     hook = [(0.022 * math.sin(a), 0.125 - 0.022 * math.cos(a) + 0.0, 0.035) for a in (2.4, 3.1, 3.9, 4.7)]
     tube([(0, 0.045, 0.035), (0, 0.1, 0.035), *hook], 0.004, STEEL, matrix=at)
-    if mat is CREAM:
-        logo(0.24, 0, -0.27, 0.071, FRAME @ at, "shop-goods", False, 0.4)
-    else:
-        shop("print", -0.1, 0.1, -0.38, -0.18, 0.066, 0.074, RED, "shop-goods", matrix=at)
-bag = Matrix.Translation((-1.86, 1.42, 0.4))
-cloth([(-0.17, 0), (0.17, 0), (0.18, -0.42), (-0.18, -0.42)], bag, 0.06, CREAM)
-tube([(-0.09, -0.02, 0.03), (-0.07, 0.3, 0.03), (-0.02, 0.52, 0.03), (0.02, 0.52, 0.03), (0.07, 0.3, 0.03), (0.09, -0.02, 0.03)], 0.011, CREAM, matrix=bag)
-shop("bag-print", -0.11, 0.11, -0.3, -0.08, 0.056, 0.064, MAGENTA, "shop-goods", matrix=bag)
+    name, base = {-2.86: ("estampa-logo", (0.86, 0.8, 0.68)), -2.36: ("estampa-simbolo-branco", (0.03, 0.03, 0.034)), -1.9: ("estampa-olhar", (0.86, 0.8, 0.68))}[x]
+    w, h = (0.13, 0.03) if "logo" in name else (0.11, 0.11) if "simbolo" in name else (0.12, 0.132)
+    picture("print", -w, w, -0.28 - h, -0.28 + h, 0.0704, design(name, base=base, rough=0.85), "shop-ink", FRAME @ at)
+# Bags on pegs, on the other side wall.
+OTHER = Matrix.Translation((3.3, 0, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Y")
+for x, name, base in ((1.0, "estampa-simbolo", (0.86, 0.8, 0.68)), (1.55, "estampa-olhar", (0.86, 0.8, 0.68)), (2.1, "estampa-simbolo-branco", (0.05, 0.22, 0.24))):
+    bag = OTHER @ Matrix.Translation((x, 1.45, 0.015))
+    mat = material("bag", base, 0.85)
+    cloth([(-0.19, 0), (0.19, 0), (0.2, -0.44), (-0.2, -0.44)], bag, 0.05, mat)
+    tube([(-0.1, -0.02, 0.03), (-0.07, 0.25, 0.04), (-0.012, 0.42, 0.045), (0.012, 0.42, 0.045), (0.07, 0.25, 0.04), (0.1, -0.02, 0.03)], 0.011, mat, matrix=bag)
+    shop("peg", -0.012, 0.012, 0.395, 0.415, -0.013, 0.08, WOOD, "shop-goods", matrix=bag)
+    picture("bag-print", -0.12, 0.12, -0.36, -0.1, 0.0504, design(name, base=base, rough=0.85), "shop-ink", FRAME @ bag)
 
 # Shelves.
 SHELVES = (0.42, 0.98, 1.54, 2.1)
@@ -256,13 +296,15 @@ for i, mat in enumerate((RED, CREAM, BLACK, OCHRE, TEAL)):
     tube([(x + 0.055 + 0.043 * math.sin(a), y + 0.068 + 0.043 * math.cos(a), z) for a in np.linspace(0.05, math.pi - 0.05, 9)], 0.009, mat)
 # Postcards, leaning in two rows, and a stack of them.
 COLORS = (MAGENTA, CREAM, TEAL, OCHRE, RED, PRINT)
-for i in range(6):
-    lean = Matrix.Translation((0.2 + i * 0.205, SHELVES[2], 0.24)) @ Matrix.Rotation(-0.22, 4, "X")
-    shop("card", -0.08, 0.08, 0, 0.23, 0, 0.006, BOARD, "shop-goods", matrix=lean)
-    shop("card-image", -0.066, 0.066, 0.06, 0.216, 0.006, 0.0085, COLORS[i], "shop-goods", matrix=lean)
+PHOTOS = os.path.join(ROOT, "public", "postais")
+CARDS = [design("cartao-olhar"), *(printed(os.path.join(PHOTOS, n + ".webp")) for n in ("recepcao", "biblioteca")), design("cartao-todafeita"), printed(os.path.join(PHOTOS, "lojinha.webp"))]
+for i, mat in enumerate(CARDS):
+    lean = Matrix.Translation((0.22 + i * 0.245, SHELVES[2], 0.24)) @ Matrix.Rotation(-0.22, 4, "X")
+    shop("card", -0.112, 0.112, 0, 0.165, 0, 0.006, BOARD, "shop-goods", matrix=lean)
+    picture("card-image", -0.105, 0.105, 0.008, 0.156, 0.0075, mat, "shop-prints", FRAME @ lean)
 shop("card-rail", 0.1, 1.31, SHELVES[2], SHELVES[2] + 0.03, 0.29, 0.305, STEEL)
 
-# Miniatures, each on its base: the museum's name, a tangle of thread, a door.
+# Miniatures, each on its base: the museum's name, a tangle of thread, two works.
 y = SHELVES[1]
 for x, w in ((-0.86, 0.3), (-0.3, 0.13), (0.36, 0.14), (0.95, 0.13)):
     shop("base", x - w, x + w, y, y + 0.045, 0.14, 0.36, BLACK, "shop-goods", bevel=0.006)
@@ -273,10 +315,8 @@ for i in range(120):
     r = 0.075 + 0.035 * math.cos(3 * a)
     knot.append((-0.3 + r * math.cos(2 * a), y + 0.19 + r * math.sin(2 * a), 0.25 + 0.045 * math.sin(3 * a)))
 tube(knot, 0.017, RED, closed=True)
-for side in (-1, 1):
-    shop("arch", 0.36 + side * 0.075 - 0.02, 0.36 + side * 0.075 + 0.02, y + 0.045, y + 0.26, 0.2, 0.3, CREAM, "shop-goods", bevel=0.004)
-shop("arch", 0.24, 0.48, y + 0.26, y + 0.3, 0.19, 0.31, CREAM, "shop-goods", bevel=0.004)
-turned([(0.02, 0), (0.07, 0.03), (0.085, 0.09), (0.05, 0.16), (0.03, 0.2), (0.045, 0.24), (0.004, 0.26)], 0.95, y + 0.045, 0.25, TEAL)
+for x, name, height in ((0.36, "olhar-de-retorno", 0.33), (0.95, "todafeitaelaeperfeita", 0.33)):
+    miniature(os.path.join(ROOT, "public", "art", "linscker", name + ".glb"), height, FRAME @ Matrix.Translation((x, y + 0.045, 0.25)), "shop-minis", 3500)
 
 # Rolled posters in a box, folded shirts and boxes to send things in.
 y = SHELVES[0]
@@ -292,11 +332,11 @@ shop("parcel", 0.99, 1.29, y, y + 0.22, 0.1, 0.36, PRINT, "shop-goods", bevel=0.
 lean = Matrix.Translation((-0.75, SHELVES[3], 0.2)) @ Matrix.Rotation(-0.16, 4, "X")
 shop("framed", -0.26, 0.26, 0, 0.66, 0, 0.025, BLACK, "shop-goods", bevel=0.003, matrix=lean)
 shop("framed-paper", -0.235, 0.235, 0.025, 0.635, 0.025, 0.028, BOARD, "shop-goods", matrix=lean)
-logo(0.36, 0, 0.36, 0.028, FRAME @ lean, "shop-goods", False, 0.3)
+picture("framed-print", -0.2, 0.2, 0.29, 0.38, 0.0285, design("estampa-logo", base=(0.9, 0.885, 0.86)), "shop-ink", FRAME @ lean)
 turned([(0.07, 0), (0.1, 0.17), (0.085, 0.17), (0.08, 0.14), (0.004, 0.14)], 0.85, SHELVES[3], 0.24, CONCRETE)
 # Not one of the "plants", which the site repeats in the lounge.
 others = len(groups["plants"])
-fern(6.35 - 0.85, FRONT - 0.24, SHELVES[3] + 0.14, 0.42)
+fern(6.4 - 0.85, SHOP_END - 0.24, SHELVES[3] + 0.14, 0.42)
 groups["shop-plants"] = groups["plants"][others:]
 del groups["plants"][others:]
 
@@ -305,33 +345,42 @@ shop("counter", 1.72, 3.18, 0, 0.94, 0.05, 0.6, BOARD, bevel=0.008)
 shop("counter-top", 1.68, 3.22, 0.94, 0.99, 0.05, 0.64, WOOD, bevel=0.006)
 shop("donations", 2.72, 3.06, 0.99, 1.29, 0.2, 0.46, RED, "shop-goods", bevel=0.012)
 shop("slot", 2.8, 2.98, 1.288, 1.2935, 0.322, 0.338, BLACK, "shop-goods")
-for x0, x1, y0, y1 in ((1.8, 2.64, 2.5, 2.57), (1.8, 2.64, 1.45, 1.52), (1.8, 1.87, 1.45, 2.57), (2.57, 2.64, 1.45, 2.57)):
-    shop("frame", x0, x1, y0, y1, 0.05, 0.1, OCHRE, "shop-goods", bevel=0.01)
-shop("frame-inside", 1.86, 2.58, 1.5, 2.52, 0.05, 0.062, BOARD, "shop-goods")
+for x0, x1, y0, y1 in ((1.83, 2.61, 2.515, 2.545), (1.83, 2.61, 1.475, 1.505), (1.83, 1.86, 1.475, 2.545), (2.58, 2.61, 1.475, 2.545)):
+    shop("frame", x0, x1, y0, y1, 0.002, 0.04, OCHRE, "shop-goods", bevel=0.004)
+shop("frame-inside", 1.85, 2.59, 1.5, 2.52, 0.002, 0.012, BOARD, "shop-goods")
 
 
 # --- signatures and postcards ------------------------------------------------
-# On the same wall, at the other side of the glass doors.
+# At the other side of the glass doors. The names go straight on the wall, on a
+# field of colour: no board, no frame.
 FRAME = Matrix.Translation((-4.9, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
-shop("wall-book", -0.95, 2.25, 0.8, 2.75, 0.002, 0.05, BOARD, bevel=0.006)
-for x0, x1, y0, y1 in ((-0.99, 2.29, 2.74, 2.79), (-0.99, 2.29, 0.76, 0.81), (-0.99, -0.94, 0.76, 2.79), (2.24, 2.29, 0.76, 2.79)):
-    shop("wall-book-frame", x0, x1, y0, y1, 0.002, 0.075, WOOD, bevel=0.005)
-shop("pen-ledge", 0.35, 0.95, 0.7, 0.73, 0.002, 0.13, WOOD, bevel=0.005)
+BLUSH = material("blush", (0.8, 0.5, 0.42), noise=0.03)
+x0, x1, y0, y1, r = -2.05, 1.15, 0.72, 3.02, 0.28
+outline = [
+    (cx + r * math.cos(a), cy + r * math.sin(a), 0.003)
+    for cx, cy, start in ((x1 - r, y0 + r, -math.pi / 2), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, math.pi / 2), (x0 + r, y0 + r, math.pi))
+    for a in np.linspace(start, start + math.pi / 2, 9)
+]
+quad("mural", [tuple(FRAME @ Vector(p)) for p in outline], BLUSH, "mural")
+lettering("quem passou por aqui", -1.8, 2.6, 0.003, 0.25, INK, bold=True, matrix=FRAME)
+shop("pen-ledge", -0.75, -0.15, 0.92, 0.93, 0.003, 0.09, STEEL)
 for i, mat in enumerate((RED, TEAL, BLACK)):
-    tube([(0.46 + i * 0.14, 0.745, 0.05 + i * 0.012), (0.56 + i * 0.14, 0.745, 0.09)], 0.009, mat)
+    tube([(-0.69 + i * 0.17, 0.941, 0.035 + i * 0.012), (-0.56 + i * 0.17, 0.941, 0.06)], 0.009, mat)
 # A desk with an ink pad and a stamp, and cards on the wall behind it.
-shop("desk", -2.05, -1.3, 0, 0.92, 0.05, 0.5, BOARD, bevel=0.008)
-shop("desk-top", -2.09, -1.26, 0.92, 0.965, 0.05, 0.54, WOOD, bevel=0.006)
-shop("ink-pad", -1.56, -1.4, 0.965, 0.99, 0.24, 0.36, BLACK, "shop-goods", bevel=0.004)
-shop("ink", -1.545, -1.415, 0.99, 0.992, 0.255, 0.345, RED, "shop-goods")
-turned([(0.05, 0), (0.05, 0.03), (0.018, 0.045), (0.014, 0.085), (0.03, 0.115), (0.024, 0.145), (0.004, 0.152)], -1.68, 0.965, 0.3, WOOD)
+D = 3.5
+shop("desk", D - 2.05, D - 1.3, 0, 0.92, 0.05, 0.5, BOARD, bevel=0.008)
+shop("desk-top", D - 2.09, D - 1.26, 0.92, 0.965, 0.05, 0.54, WOOD, bevel=0.006)
+shop("ink-pad", D - 1.56, D - 1.4, 0.965, 0.99, 0.24, 0.36, BLACK, "shop-goods", bevel=0.004)
+shop("ink", D - 1.545, D - 1.415, 0.99, 0.992, 0.255, 0.345, RED, "shop-goods")
+turned([(0.05, 0), (0.05, 0.03), (0.018, 0.045), (0.014, 0.085), (0.03, 0.115), (0.024, 0.145), (0.004, 0.152)], D - 1.68, 0.965, 0.3, WOOD)
 for i in range(5):
-    shop("cards", -2.0 + i * 0.004, -1.79 + i * 0.004, 0.965 + i * 0.006, 0.97 + i * 0.006, 0.22 + (i % 2) * 0.006, 0.37 + (i % 2) * 0.006, BOARD, "shop-goods")
-for i, mat in enumerate((RED, TEAL, OCHRE, MAGENTA)):
-    x, y = -1.87 + 0.39 * (i % 2), 1.62 + 0.29 * (i // 2)
+    shop("cards", D - 2.0 + i * 0.004, D - 1.79 + i * 0.004, 0.965 + i * 0.006, 0.97 + i * 0.006, 0.22 + (i % 2) * 0.006, 0.37 + (i % 2) * 0.006, BOARD, "shop-goods")
+for i, mat in enumerate((CARDS[0], CARDS[1], CARDS[2], CARDS[3])):
+    x, y = D - 1.88 + 0.41 * (i % 2), 1.45 + 0.33 * (i // 2)
     tilt = Matrix.Translation((x, y, 0.004)) @ Matrix.Rotation((0.05, -0.04, -0.06, 0.03)[i], 4, "Z")
-    shop("card", -0.165, 0.165, -0.115, 0.115, 0, 0.008, BOARD, "shop-goods", matrix=tilt)
-    shop("card-image", -0.15, 0.03, -0.1, 0.1, 0.008, 0.0095, mat, "shop-goods", matrix=tilt)
+    shop("card", -0.185, 0.185, -0.135, 0.135, 0, 0.006, BOARD, "shop-goods", matrix=tilt)
+    picture("card-image", -0.172, 0.172, -0.121, 0.121, 0.0075, mat, "shop-prints", FRAME @ tilt)
+lettering("cartão-postal", D - 2.09, 2.03, 0.003, 0.12, INK, bold=True, matrix=FRAME, depth=0.004)
 
 
 # --- light -------------------------------------------------------------------
@@ -348,7 +397,8 @@ sun_obj.rotation_euler = (to_blender(8.6, -5.2, -4.4)).to_track_quat("-Z", "Y").
 area("window", (LEFT - 0.3, 3, 13.2), (0, 2, 13.2), 11, 5.2, 400, (0.93, 0.97, 1))
 area("skylight", (0, H + 0.85, BACK + 0.9), (0, 0, BACK + 1.2), 6.6, 1.5, 80, (1, 0.98, 0.94))
 area("fill", (1.3, H - 0.05, 14.5), (1.3, 0, 14.5), 11, 9, 260, (1, 0.96, 0.9))
-area("shop-light", (6.35, H - 0.1, 17.6), (6.35, 1.3, FRONT), 5.5, 0.5, 170, (1, 0.93, 0.84))
+area("shop-light", (6.4, SHOP_H - 0.04, 21.4), (6.4, 1.1, SHOP_END), 5.8, 0.3, 105, (1, 0.94, 0.86))
+area("shop-front-light", (6.4, H - 0.1, 17.6), (6.4, 2.4, FRONT), 5.5, 0.5, 90, (1, 0.93, 0.84))
 area("wall-book-light", (-4.9, H - 0.1, 17.8), (-4.9, 1.5, FRONT), 4, 0.5, 110, (1, 0.94, 0.86))
 area("map-light", (7.0, H - 0.1, 9.2), (8.4, 2, 7.6), 1.6, 0.4, 70, (1, 0.93, 0.84))
 
@@ -373,17 +423,4 @@ neighbour(DOOR_X, WHITE)
 box("cap", -10.2, 10.2, 4.1, 4.15, -6, BACK - 2.9, WHITE, None)
 box("cap", -10.2, D0 - 0.05, 4.1, H + 0.9, BACK - 0.35, BACK - 0.3, WHITE, None)
 
-# Pictures of what the shop has, for its page: --shop-photos folder
-if "--shop-photos" in ARGS:
-    folder = ARGS[ARGS.index("--shop-photos") + 1]
-    for name, (x, y, away) in {
-        "camiseta": (-2.5, 1.42, 2.1), "ecobag": (-1.86, 1.42, 1.7), "caneca": (-0.67, 1.62, 1.15),
-        "postais": (0.71, 1.64, 1.3), "miniatura": (-0.62, 1.15, 1.75), "poster": (-0.75, 2.42, 1.6),
-        "original": (2.22, 2.0, 2.3), "doacao": (2.89, 1.15, 1.5),
-    }.items():
-        FRAME = Matrix.Translation((6.35, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
-        eye, target = FRAME @ Vector((x + away * 0.22, y + away * 0.12, away)), FRAME @ Vector((x, y, 0.25))
-        photograph(os.path.join(folder, name + ".webp"), eye, target, (800, 600), 34)
-    sys.exit()
-
-finish(OUT, ("floor", "walls"), (0, 1.7, 19.4), (0, 1.7, 0), vertex=("plants", "shop-plants"))
+finish(OUT, ("floor", "walls"), (0, 1.7, 19.4), (0, 1.7, 0), vertex=("plants", "shop-plants"), prints=("shop-ink", "mural"))
