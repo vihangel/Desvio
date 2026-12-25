@@ -172,6 +172,37 @@
 }
 
 /* Call to the article inside "Sobre" */
+.about-foundations {
+  margin: 28px 0 20px;
+}
+.about-foundations > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 24px;
+  padding: 18px 0;
+  border-top: 1px solid #dedbd2;
+}
+.about-foundations dt {
+  font-weight: 700;
+  color: var(--color-text);
+}
+.about-foundations dd {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+.about-foundations small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+/* Tall enough to touch, one under or beside the other. */
+.about-foundations a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--color-accent-text);
+  text-underline-offset: 3px;
+}
 .about-more {
   display: inline-flex;
   align-items: center;
@@ -205,6 +236,9 @@
   .foundations-heuristics div {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+  .about-foundations > div {
+    grid-template-columns: 1fr;
   }
   .foundations-choice {
     padding: 18px;

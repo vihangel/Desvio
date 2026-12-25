@@ -14,8 +14,9 @@
 }
 .artist-grid h2 {
   font:
-    normal 35px Georgia,
+    normal clamp(28px, 7vw, 35px) Georgia,
     serif;
+  overflow-wrap: break-word;
 }
 .artist-grid p {
   line-height: 1.6;
@@ -48,4 +49,12 @@
   object-fit: cover;
   display: block;
   margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .artist-grid {
+    grid-template-columns: 1fr;
+  }
+  .artist-grid article {
+    padding: 22px 20px;
+  }
 }

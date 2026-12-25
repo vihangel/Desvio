@@ -35,4 +35,11 @@ describe("foundations article", () => {
       renderToStaticMarkup(<Header go={noop} current="foundations" />),
     ).toMatch(/href="\/sobre" aria-current="true"/);
   });
+  it("shows the main ideas and their sources in Sobre itself", () => {
+    const about = renderToStaticMarkup(
+      <AboutPage onVisit={noop} onCollection={noop} go={noop} />,
+    );
+    for (const id of ["baptista", "henriques", "falk", "lbi"] as const)
+      expect(about).toContain(references[id].short);
+  });
 });

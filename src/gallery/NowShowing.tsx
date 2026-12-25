@@ -6,9 +6,13 @@ import type { Artwork } from "../domain/entities";
 import type { Space } from "../domain/floorPlan";
 import { prefersReducedMotion } from "../shared/motion";
 import { ModelBoundary } from "./BakedSpace";
-// A short clip without sound, played on the screen over and over. Without one,
-// or until it plays, the screen shows the images of the works.
-const CLIP: string | undefined = undefined;
+// A short clip without sound, played over and over. Until it plays, or if the
+// browser does not let it, the screen shows the images of the works.
+const CLIP = {
+  src: "/video/em-cartaz.mp4",
+  credit:
+    "Trecho de “Emaranhados Psíquicos”, de Linscker Marim. Imagens: Vitor Costa.",
+};
 const SCREEN = { width: 5.6, height: 3.15 };
 const INK = "#1c1a18";
 const RED = "#b3260f";
@@ -126,7 +130,7 @@ export default function NowShowing({
           position={[0, 0, 0.002]}
           onClick={(e) => {
             // Whoever minds the movement can stop it.
-            if (!CLIP || e.delta > 4) return;
+            if (e.delta > 4) return;
             e.stopPropagation();
             setStopped(!stopped);
           }}
@@ -141,7 +145,16 @@ export default function NowShowing({
             </Suspense>
           </ModelBoundary>
         )}
-        {CLIP && <Clip src={CLIP} playing={here && !stopped} />}
+        <Clip src={CLIP.src} playing={here && !stopped} />
+        <Text
+          position={[-SCREEN.width / 2, -SCREEN.height / 2 - 0.17, 0]}
+          anchorX="left"
+          anchorY="top"
+          fontSize={0.12}
+          color="#4c453e"
+        >
+          {CLIP.credit}
+        </Text>
       </group>
       <group
         position={[1.45, 3.75, 0.01]}

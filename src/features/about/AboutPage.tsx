@@ -10,8 +10,43 @@ import {
 import AppLink from "../../shared/AppLink";
 import type { Page } from "../../app/routes";
 import { ABOUT_INTRO, ABOUT_QUOTE } from "../../shared/aboutMuseum";
+import { references, type ReferenceId } from "../../shared/references";
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
+// What the readings brought, in one sentence each. The full text, with what
+// was decided from them, is in FoundationsPage.
+const foundations: [title: string, text: string, sources: ReferenceId[]][] = [
+  [
+    "Museologia LGBT+",
+    "Falta debate sobre pessoas LGBT nos museus, e o protagonismo delas pode ajudar a torná-los mais democráticos.",
+    ["baptista", "boita"],
+  ],
+  [
+    "Museu virtual",
+    "Colocar obras em um site não basta: um museu virtual cria interação com o público e não precisa imitar um prédio.",
+    ["henriques", "schweibenz"],
+  ],
+  [
+    "Percurso de visita",
+    "Interesse, escolha e orientação influenciam o que cada pessoa leva da visita. Por isso há mais de um jeito de visitar.",
+    ["falk", "bitgood"],
+  ],
+  [
+    "Espaço 3D",
+    "É fácil se perder em mundos virtuais. Pistas no ambiente e um trajeto que se vê ajudam a entender o espaço.",
+    ["darken", "bowman", "bederson"],
+  ],
+  [
+    "Acessibilidade",
+    "O acesso à cultura em formato acessível é um direito, e precisa ser pensado desde o começo.",
+    ["lbi", "wcag", "oliveira"],
+  ],
+  [
+    "Autoria e cuidado",
+    "Quem guarda um acervo tem responsabilidade por quem criou, por quem é retratado e pela comunidade.",
+    ["caswell", "tmdc"],
+  ],
+];
 const residency = [
   ["Sala própria", "Cada pessoa residente tem uma sala no museu."],
   ["Autoria da expografia", "A pessoa artista decide como montar a sala."],
@@ -73,20 +108,54 @@ export default function AboutPage({
             experimentação e preservação de produções que costumam ficar fora
             dos circuitos tradicionais.
           </p>
+        </div>
+      </section>
+
+      <section className="about-row" id="embasamento">
+        <h2>
+          <span>03</span> O que sustenta o Desvio
+        </h2>
+        <div>
           <p>
-            As escolhas do museu, da visita em 3D à acessibilidade, partem de
-            leituras sobre museologia e interação. Reunimos essas fontes em um
-            texto próprio.
+            As escolhas do museu, da visita em 3D à acessibilidade, partem de{" "}
+            {Object.keys(references).length} leituras sobre museologia, arquivos
+            e interação. Estas são as ideias principais:
           </p>
+          <dl className="about-foundations">
+            {foundations.map(([title, text, sources]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>
+                  {text}
+                  <small>
+                    {sources.map((id, i) => (
+                      <span key={id}>
+                        {i > 0 && " · "}
+                        <a
+                          href={references[id].url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {references[id].short}
+                          <span className="sr-only"> (abre em nova aba)</span>
+                        </a>
+                      </span>
+                    ))}
+                  </small>
+                </dd>
+              </div>
+            ))}
+          </dl>
           <AppLink page="foundations" go={go} className="about-more">
-            Ler o embasamento <ArrowRight size={16} aria-hidden="true" />
+            Ler o texto completo, com todas as referências{" "}
+            <ArrowRight size={16} aria-hidden="true" />
           </AppLink>
         </div>
       </section>
 
       <section className="about-row" id="quem">
         <h2>
-          <span>03</span> Quem constrói
+          <span>04</span> Quem constrói
         </h2>
         <div>
           <ul className="about-people">
@@ -106,7 +175,7 @@ export default function AboutPage({
 
       <section className="about-band" id="residencias">
         <div className="about-band-inner">
-          <div className="eyebrow">04 · RESIDÊNCIAS</div>
+          <div className="eyebrow">05 · RESIDÊNCIAS</div>
           <h2>Uma sala para cada pessoa residente</h2>
           <ol>
             {residency.map(([title, text]) => (
@@ -125,7 +194,7 @@ export default function AboutPage({
 
       <section className="about-visit" id="visitar">
         <h2>
-          <span>05</span> Como visitar
+          <span>06</span> Como visitar
         </h2>
         <div className="about-cards">
           <button className="about-card" onClick={() => onVisit(false)}>
