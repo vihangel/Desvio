@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createSeed, seedId } from "../src/infrastructure/local/seed";
 import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
@@ -78,6 +79,15 @@ describe("local Linscker preview", () => {
     expect(
       preview.records.filter((r) => r.status !== "published").length,
     ).toBeGreaterThan(0);
+  });
+  it("says the doll in 3D is the museum's reconstruction, not the artist's file", () => {
+    const works = selectArtworks(createLinsckerPreview(createSeed().published));
+    const doll = works.find((w) => w.title === "A Neca da Boneca")!;
+    expect(doll.modelUrl).toBe("/art/linscker/a-neca-da-boneca.glb");
+    expect(existsSync(`public${doll.modelUrl}`)).toBe(true);
+    expect(doll.placement.slotId).toBe("pedestal-front");
+    expect(doll.attribution).toContain("Reconstituição 3D aproximada");
+    expect(doll.attribution).toContain("não é o arquivo da artista");
   });
   it("opens the preview route during local development", () => {
     expect(pageForPath("/previa/linscker")).toBe("preview");

@@ -70,8 +70,9 @@ export default function LocalPreviewPage({
           </div>
           <h1>Corpos que transgridem.</h1>
           <p>
-            Obras de Linscker para experimentar na sala Fios e dissidências. A
-            prévia não altera seus rascunhos nem publica imagens no acervo.
+            Obras de Linscker para experimentar na sala Fios e dissidências; as
+            que são em 3D aparecem só no museu. A prévia não altera seus
+            rascunhos nem publica imagens no acervo.
           </p>
           <div className="public-work-grid">
             {samples.map((work) => (

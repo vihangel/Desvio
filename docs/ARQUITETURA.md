@@ -110,6 +110,8 @@ Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para sere
 
 "Olhar de Retorno", "TODAFEITAELAÉPERFEITA?" e "Anatomicamente Estigmatizada" são relevos em 3D presos à parede, sem pedestal. Usam posições de objeto 3D da sala (`pedestal-4` a `pedestal-6`), e o campo `depth` diz quanto cada um sai da parede, para as costas encostarem nela. Os arquivos `public/art/linscker/*.glb` são feitos por `tools/reliefs/` a partir dos modelos completos, que não ficam no repositório; os três comandos estão no começo de `build.py`.
 
+"A Neca da Boneca" flutua no meio da sala (`pedestal-front`), presa por fios nos pontos que o campo `ties` lista. `public/art/linscker/a-neca-da-boneca.glb` não é um arquivo da artista: é uma reconstituição aproximada, feita pela equipe do museu a partir de fotos da exposição, e os créditos da mídia dizem isso. A boneca é modelada por código em `tools/doll/build.py`, com os comandos no começo do arquivo, que também imprime os pontos dos fios; os genitais de tecido da obra original ficaram de fora. A imagem do catálogo continua em `public/art/linscker/a-neca-da-boneca.png`, para poder voltar atrás.
+
 Na parede em frente aos bancos da recepção fica o telão "Em cartaz" (`src/gallery/NowShowing.tsx`): nome e texto da primeira sala com obras e as imagens delas, uma após a outra, com um clique para entrar. Segue o que está publicado, sem nada a cadastrar. Por cima das imagens toca um trecho da videoarte (`src/assets/em-cartaz.mp4`), que um clique pausa. Ele começa mudo; "Ligar o som", embaixo do telão, e o botão de som da visita mudam a mesma preferência. Quem pediu menos movimento vê uma imagem parada.
 
 ## Ficha da obra

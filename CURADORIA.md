@@ -41,7 +41,7 @@ Pendências principais: Supabase Auth + RLS, Storage, aprovação curatorial, up
 A rota de desenvolvimento `/previa/linscker` contém uma montagem temporária com três imagens do catálogo [Entre Fios & Tramas — TRANSgressões de Gênero](https://www.transgressoesdegenero.com/galeria/):
 
 - [Além das Amarras](https://www.transgressoesdegenero.com/obras/3/), 2024, técnica mista, 59 × 111 cm. PNG fornecido pelo usuário.
-- [A Neca da Boneca](https://www.transgressoesdegenero.com/obras/1/), 2023, técnica mista, 175 × 182 cm. PNG obtido do catálogo.
+- [A Neca da Boneca](https://www.transgressoesdegenero.com/obras/1/), 2023, técnica mista, 175 × 182 cm. PNG obtido do catálogo; na prévia, a obra aparece como reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição.
 - [Retificada](https://www.transgressoesdegenero.com/obras/2/), 2023, técnica mista, 33 × 24 cm. PNG obtido do catálogo.
 
 As imagens são representações das obras disponíveis no catálogo, não os painéis editoriais SVG do Desvio. Os textos são sínteses editoriais; ano, técnica, dimensões e materiais foram conferidos nas páginas de origem. Crédito fotográfico individual não identificado nessas páginas.

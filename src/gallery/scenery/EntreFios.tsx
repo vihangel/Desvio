@@ -594,7 +594,21 @@ function Suspended({
   children?: React.ReactNode;
 }) {
   const [x, y, z] = place.position;
-  const top = model ? y - 0.1 : y + 1.26 * place.frameScale;
+  // From the work up to the roof, opening a little on the way.
+  const threads = useMemo(() => {
+    const up = ([px, py, pz]: Vector3, out: number): Vector3[] => [
+      [px, py, pz],
+      [x + out, roofAt(out) - 0.1, pz],
+    ];
+    if (!model)
+      return [-0.7, -0.35, 0, 0.35, 0.7].map((dx) =>
+        up([x + dx, y + 1.26 * place.frameScale, z], dx * 1.3),
+      );
+    const [rx, ry, rz] = place.rest ?? place.position;
+    return (place.ties ?? []).map(([dx, dy, dz]) =>
+      up([rx + dx, ry + dy, rz + dz], dx * 1.1),
+    );
+  }, [place, model, x, y, z]);
   const rope = useBuilt(() => {
     const half = 0.85;
     return cord(
@@ -615,16 +629,8 @@ function Suspended({
   return (
     <>
       {inMuseum &&
-        [-0.7, -0.35, 0, 0.35, 0.7].map((dx) => (
-          <Line
-            key={dx}
-            points={[
-              [x + dx, top, z],
-              [x + dx * 1.3, roofAt(dx * 1.3) - 0.1, z],
-            ]}
-            color="#fff3f5"
-            lineWidth={1}
-          />
+        threads.map((points, i) => (
+          <Line key={i} points={points} color="#fff3f5" lineWidth={1} />
         ))}
       <mesh geometry={rope} position={[x, 0.03, z]}>
         <meshStandardMaterial color="#d8b48c" roughness={1} />

@@ -1,5 +1,4 @@
 import alemDasAmarras from "../../assets/linscker/alem-das-amarras.png";
-import aNecaDaBoneca from "../../assets/linscker/a-neca-da-boneca.png";
 import retificada from "../../assets/linscker/retificada.png";
 import type {
   CollectionSnapshot,
@@ -20,6 +19,8 @@ interface Sample {
   model?: string;
   description: string;
   alt: string;
+  // Who made what is shown, when it is neither of the two usual cases below.
+  attribution?: string;
   technicalDetails: TechnicalDetails;
 }
 const samples: Sample[] = [
@@ -42,10 +43,12 @@ const samples: Sample[] = [
     number: 1,
     title: "A Neca da Boneca",
     year: 2023,
-    image: aNecaDaBoneca,
+    model: "/art/linscker/a-neca-da-boneca.glb",
     description:
       "A artista parte de lembranças de infância para construir uma boneca travesti e refletir sobre representação, identidade e pertencimento. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Imagem rosa de uma boneca têxtil com máscara, deitada sobre fundo claro; título A Neca da Boneca na lateral.",
+    alt: "Boneca de tecido rosa em tamanho de gente, no ar e de bruços. A cabeça é uma almofada oval, com olhos contornados por pérolas rosa-claro e boca de contas magenta, voltada para o chão. Um braço desce reto até a mão aberta, o outro se curva para baixo da barriga, a cintura é franzida e as pernas se esticam para trás, com os pés caídos.",
+    attribution:
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição, sem a genitália de tecido da obra original; não é o arquivo da artista.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "175 × 182 cm",
@@ -118,6 +121,8 @@ const samples: Sample[] = [
     // and the materials are still to be confirmed with the artist.
     number: 9,
     unlisted: true,
+    attribution:
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Imagem: arquivo de impressão fornecido pela equipe do museu. Crédito fotográfico não informado.",
     title: "Brincando de boNECA",
     year: null,
     kind: "Fotoperformance",
@@ -132,7 +137,7 @@ const samples: Sample[] = [
     },
   },
 ];
-// The 3D works hang at the fifth to seventh places for objects, and the
+// The reliefs hang at the fifth to seventh places for objects, and the
 // photographs at the last one on the left wall.
 const OBJECTS = 7;
 const PICTURES = 6;
@@ -196,11 +201,11 @@ export function createLinsckerPreview(
       src: sample.model ?? sample.image,
       alt: sample.alt,
       rights: "preview",
-      attribution: sample.model
-        ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Modelo 3D fornecido pela equipe do museu; autoria do modelo não informada."
-        : sample.unlisted
-          ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Imagem: arquivo de impressão fornecido pela equipe do museu. Crédito fotográfico não informado."
-          : "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem.",
+      attribution:
+        sample.attribution ??
+        (sample.model
+          ? "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Modelo 3D fornecido pela equipe do museu; autoria do modelo não informada."
+          : "Obra: Linscker Marim. Imagem: catálogo Entre Fios & Tramas — TRANSgressões de Gênero. Crédito fotográfico não informado na página de origem."),
     });
     snapshot.placements.push({
       id: seedId(1200 + sample.number),

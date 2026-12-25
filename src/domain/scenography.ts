@@ -31,6 +31,8 @@ export interface ScenePlace {
   support?: "stool" | "suspended" | "projector";
   // Where a 3D model rests; without it, the model hangs at `position`.
   rest?: Vector3;
+  // Where threads hold a suspended model, from where it rests.
+  ties?: Vector3[];
   // Where its label goes, as photographed; under or beside the work if not said.
   label?: { at?: "beside" | "above"; question?: string };
   // Not a work of the exhibition: room for one more.
@@ -227,8 +229,19 @@ const ENTRE_FIOS: Scenography = {
       enlarged: 1,
       frameScale: 0.58,
       support: "suspended",
-      // The doll lies in the air, two metres up.
+      // The doll lies in the air, two metres up, with its head on the left and
+      // one hand reaching down. The threads hold its back: head, shoulders,
+      // hips and knees, as tools/doll/build.py lists them.
       rest: [0, 1.7, 0.2],
+      ties: [
+        [-0.75, 1.07, 0.04],
+        [-0.475, 1.04, 0.18],
+        [-0.475, 1.04, -0.1],
+        [-0.06, 0.79, 0.13],
+        [-0.06, 0.79, -0.05],
+        [0.523, 0.705, 0.13],
+        [0.523, 0.75, -0.03],
+      ],
       label: {
         question:
           "Ao reviver suas memórias, na sua infância, quais foram suas válvulas de escape para ser quem você realmente é?",
