@@ -26,8 +26,8 @@ declare
  }$imagem$;
  modelo constant jsonb:=$modelo${
   "midia": {"type": "model", "modelFormat": "glb", "src": "/art/linscker/a-neca-da-boneca.glb", "rights": "preview",
-   "alt": "Boneca de tecido rosa em tamanho de gente, no ar e de bruços. A cabeça é uma almofada oval, com olhos contornados por pérolas rosa-claro e boca de contas magenta, voltada para o chão. Um braço desce reto até a mão aberta, o outro se curva para baixo da barriga, a cintura é franzida e as pernas se esticam para trás, com os pés caídos.",
-   "attribution": "Linscker Marim — Entre Fios & Tramas. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição, sem a genitália de tecido da obra original; não é o arquivo da artista. Autorização editorial pendente."},
+   "alt": "Boneca de tecido rosa em tamanho de gente, no ar e de bruços. A cabeça é uma almofada oval, com olhos contornados por pérolas rosa-claro e boca de contas magenta, voltada para o chão. Um braço desce reto até a mão aberta, o outro se curva para baixo da barriga, a cintura é franzida, do quadril pende a genitália de tecido, um cilindro costurado, e as pernas se esticam para trás, com os pés caídos.",
+   "attribution": "Linscker Marim — Entre Fios & Tramas. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição, com a genitália de tecido simplificada; não é o arquivo da artista. Autorização editorial pendente."},
   "montagem": {"slotId": "pedestal-front", "presentation": "floor", "position": [0, 1.7, 0.2], "rotation": [0, 0, 0], "scale": [1.2133333333333334, 1.2133333333333334, 1.2133333333333334]}
  }$modelo$;
  de constant jsonb:=case when voltar then modelo else imagem end;

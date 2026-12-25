@@ -1,7 +1,7 @@
 """Builds public/art/linscker/a-neca-da-boneca.glb: an approximation, made by the
 museum from photographs, of the cloth doll that floats in the middle of Linscker
-Marim's room. It is not the artist's file. The original's fabric genitals are
-left out: there is only gathered cloth.
+Marim's room. It is not the artist's file. The original's fabric genitals, which
+the work is named after, are a plain stuffed tube of the same cloth.
 
 Run from the project root, without opening Blender's window:
 
@@ -219,6 +219,10 @@ RIGHT_HAND = [
 ]
 
 
+# What the work is named after ("neca"): a tube of cloth, sewn on and hanging.
+NECA = Limb((337, 218, 0, 8.5, 0), (336, 240, 0, 8.5, 0), (333, 264, 0, 8.5, 0), (329, 287, 0, 8.5, 0))
+
+
 # --- surface -----------------------------------------------------------------
 def soft(a, b, k):
     """Joins two shapes as cloth would, with a fillet about `k` wide."""
@@ -272,6 +276,7 @@ for arm, fingers in ((LEFT_ARM, LEFT_HAND), (RIGHT_ARM, RIGHT_HAND)):
     whole = soft(draw([arm]), hand(fingers), 0.006)
     # Sewn to the body at the shoulder; elsewhere they only touch.
     body = soft(body, whole, 0.004 + 0.05 * near(arm.path[0, :3], 0.2))
+body = soft(body, draw([NECA]), 0.008)
 
 grid = openvdb.FloatGrid(FAR)
 grid.copyFromArray(body.astype(np.float32))
@@ -354,6 +359,7 @@ parts = {
     "neck": NECK.measure(p),
     "feet": np.minimum(FEET[0].measure(p), FEET[1].measure(p)),
     "toes": np.min([t.measure(p) for foot_toes in TOES for t in foot_toes], 0),
+    "neca": NECA.measure(p),
     "hands": np.min([f.measure(p) for f in LEFT_HAND + RIGHT_HAND], 0),
 }
 around = {}
@@ -382,7 +388,7 @@ which = np.argmin([parts[n] for n in names], 0)
 of = lambda *some: np.isin(which, [names.index(n) for n in some])
 
 push = 0.0032 * noise(p, 0.09, 1) + 0.0012 * noise(p, 0.035, 2)
-push[of("hands")] *= 0.3
+push[of("hands", "neca")] *= 0.3
 crease = np.zeros(len(p), np.float32)  # how deep in a fold: darker
 
 
@@ -478,6 +484,9 @@ for side in (1, -1):
     push -= 0.003 * line
     crease = np.maximum(crease, 0.6 * line)
 
+# The tube is sewn on around its base.
+groove(np.where(of("neca", "lleg", "rleg", "hips") & (parts["neca"] < 0.012), p[:, 1] - spot(0, 243)[1], 1), 0.0035, 0.004)
+
 p = p + normal * even(push, 3)[:, None]
 crease = even(crease, 2)
 full.data.vertices.foreach_set("co", site(p).astype(np.float32).ravel())
@@ -497,6 +506,7 @@ trousers = rise(from_waist, -0.002, 0.004) * trunk
 colour += (hexa("d97371") - colour) * trousers[:, None]
 colour[of("feet", "toes")] = hexa("dd7f7d")
 colour[of("hands")] = hexa("e38480")
+colour[of("neca")] = hexa("e08480")
 for x, z in EYES:
     inside = of("head") * (p[:, 1] < HEAD.centre[1]) * rise(-np.hypot((p[:, 0] - x) / 0.024, (p[:, 2] - z) / 0.031), -1.05, -0.6)
     colour += (hexa("b5747e") - colour) * (0.55 * inside)[:, None]
@@ -655,6 +665,7 @@ for attribute in [a.name for a in doll.data.color_attributes]:
 # The texture is cut like a sewing pattern: each part in two halves.
 PATTERN = [
     ([NECK], (0, 1, 0)),
+    ([NECA], (0, 0, 1)),
     ([CHEST], (0.67, 0.74, 0)),
     ([HIPS], (0, 1, 0)),
     ([LEFT_ARM], (0, 0, 1)),

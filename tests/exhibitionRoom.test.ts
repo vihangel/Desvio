@@ -767,4 +767,49 @@ describe("in the database", () => {
       expect(await run(back)).toEqual(returned);
     },
   );
+  it("corrects what is said of the doll once, sparing what was edited", async () => {
+    const sql = (name: string) =>
+      readFileSync(`supabase/scripts/${name}_linscker.sql`, "utf8");
+    const run = async (script: string) => {
+      await db.exec("reset role");
+      await db.exec(script);
+      await asCurator();
+      return load();
+    };
+    const fix = sql("creditos_da_boneca");
+    // The words the museum has today, before the doll was finished.
+    const now = sql("boneca_em_3d")
+      .replace(
+        "com a genitália de tecido simplificada",
+        "sem a genitália de tecido da obra original",
+      )
+      .replace(
+        ", do quadril pende a genitália de tecido, um cilindro costurado,",
+        "",
+      );
+    expect(now).not.toBe(sql("boneca_em_3d"));
+    await db.exec("reset role");
+    await expect(db.exec(fix)).rejects.toThrow("há 0");
+    const before = await run(now);
+    const after = await run(fix);
+    expect(after.revision).toBe(before.revision + 1);
+    const doll = (edition: CollectionSnapshot) =>
+      edition.media.find((m) => m.src?.endsWith("a-neca-da-boneca.glb"))!;
+    const shown = doll(createLinsckerPreview(createSeed().published));
+    for (const edition of ["draft", "published"] as const) {
+      const { alt, attribution, ...rest } = doll(after[edition]);
+      expect(alt).toBe(shown.alt);
+      expect(attribution).toContain("com a genitália de tecido simplificada");
+      expect(attribution).toContain("Autorização editorial pendente.");
+      expect(doll(before[edition])).toMatchObject(rest);
+      const others = (state: typeof after) => ({
+        ...state[edition],
+        media: state[edition].media.filter(
+          (m) => m.id !== shown.id && m.src !== shown.src,
+        ),
+      });
+      expect(others(after)).toEqual(others(before));
+    }
+    expect(await run(fix)).toEqual(after);
+  });
 });

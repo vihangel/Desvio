@@ -45,9 +45,9 @@ const samples: Sample[] = [
     model: "/art/linscker/a-neca-da-boneca.glb",
     description:
       "A artista parte de lembranças de infância para construir uma boneca travesti e refletir sobre representação, identidade e pertencimento. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Boneca de tecido rosa em tamanho de gente, no ar e de bruços. A cabeça é uma almofada oval, com olhos contornados por pérolas rosa-claro e boca de contas magenta, voltada para o chão. Um braço desce reto até a mão aberta, o outro se curva para baixo da barriga, a cintura é franzida e as pernas se esticam para trás, com os pés caídos.",
+    alt: "Boneca de tecido rosa em tamanho de gente, no ar e de bruços. A cabeça é uma almofada oval, com olhos contornados por pérolas rosa-claro e boca de contas magenta, voltada para o chão. Um braço desce reto até a mão aberta, o outro se curva para baixo da barriga, a cintura é franzida, do quadril pende a genitália de tecido, um cilindro costurado, e as pernas se esticam para trás, com os pés caídos.",
     attribution:
-      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição, sem a genitália de tecido da obra original; não é o arquivo da artista.",
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição, com a genitália de tecido simplificada; não é o arquivo da artista.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "175 × 182 cm",
