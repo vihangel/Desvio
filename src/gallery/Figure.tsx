@@ -3,11 +3,14 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 const STEP = 0.7; // metres covered by each step
 // How far the figure has walked, and how much it is walking: 0 still, 1 full.
-// `sitting` goes from 0, on their feet, to 1.
+// `sitting` goes from 0, on their feet, to 1; `waving` from 0 to 1, with the
+// hand up, which swings with `beat`.
 export interface Stride {
   travelled: number;
   effort: number;
   sitting?: number;
+  waving?: number;
+  beat?: number;
 }
 // How much lower the body is when sitting.
 export const SITTING_DROP = 0.33;
@@ -59,7 +62,13 @@ export default function Figure({
   const leftArm = useRef<THREE.Group>(null);
   const rightArm = useRef<THREE.Group>(null);
   useFrame(() => {
-    const { effort, travelled, sitting = 0 } = stride.current;
+    const {
+      effort,
+      travelled,
+      sitting = 0,
+      waving = 0,
+      beat = 0,
+    } = stride.current;
     const phase = (travelled * Math.PI) / STEP;
     const swing = Math.sin(phase) * effort;
     if (body.current)
@@ -72,7 +81,10 @@ export default function Figure({
     if (rightKnee.current) rightKnee.current.rotation.x = bend;
     const rest = sitting * 0.7;
     if (leftArm.current) leftArm.current.rotation.x = -swing * 0.45 - rest;
-    if (rightArm.current) rightArm.current.rotation.x = swing * 0.45 - rest;
+    if (!rightArm.current) return;
+    rightArm.current.rotation.x = (swing * 0.45 - rest) * (1 - waving);
+    // Out to the side and up.
+    rightArm.current.rotation.z = -(2.5 + Math.sin(beat) * 0.3) * waving;
   });
   return (
     <group ref={body}>

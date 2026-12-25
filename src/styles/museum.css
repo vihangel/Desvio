@@ -234,6 +234,48 @@
   flex-shrink: 0;
   border-radius: 50%;
 }
+.museum-people-panel .wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -6px 0 -6px auto;
+  padding: 0 14px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.museum-people-panel .wave-all {
+  margin: 0 0 12px;
+}
+/* Who waved, and at whom the visitor did. */
+.wave-notice {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 8;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: max-content;
+  max-width: min(340px, calc(100% - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wave-notice p {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--color-text);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
 .visit-alone {
   min-height: 44px;
   padding: 0 16px;
@@ -618,6 +660,9 @@
     width: auto;
     max-height: calc(100dvh - 420px);
     z-index: 7;
+  }
+  .wave-notice {
+    top: 68px;
   }
   .museum-map-panel {
     grid-template-columns: 34% 1fr;

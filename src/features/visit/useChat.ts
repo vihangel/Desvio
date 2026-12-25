@@ -125,6 +125,7 @@ export function useChat(
   return {
     speech,
     unread,
+    muted,
     chat:
       active && room?.enabled
         ? {

@@ -1,9 +1,12 @@
 import {
   CAPACITY,
   choosePerson,
+  GESTURE_PAUSE,
+  GESTURES,
   readPerson,
   readStep,
   stepInterval,
+  TICK,
   type CompanyConnection,
   type Other,
   type Person,
@@ -17,7 +20,6 @@ export interface CompanyState {
   people: Person[];
   here: Person[];
 }
-const TICK = 250;
 // Someone standing still speaks up now and then; after three misses they are
 // taken as gone.
 const HEARTBEAT = 15000;
@@ -40,6 +42,12 @@ export class CompanySession {
   #timer: ReturnType<typeof setInterval>;
   #sent?: Spot & { at: number };
   #announce = true;
+  // Waiting to go with the next step, and when the last one was asked for.
+  #gesture?: { gesture: number; to?: string };
+  #gestureAt = -Infinity;
+  // When each person's last gesture was seen, even if they came and went.
+  #gestures = new Map<string, number>();
+  #onWave: (person: Person) => void;
   #left = false;
   constructor(options: {
     connection: CompanyConnection;
@@ -48,6 +56,8 @@ export class CompanySession {
     // Where the visitor is right now.
     whereabouts: () => Spot;
     onChange: (state: CompanyState) => void;
+    // Someone waved at the visitor, or at everyone in the space.
+    onWave?: (person: Person) => void;
     // Who they were earlier in the same visit.
     self?: Person;
     now?: () => number;
@@ -57,6 +67,7 @@ export class CompanySession {
     this.#space = options.space;
     this.#whereabouts = options.whereabouts;
     this.#onChange = options.onChange;
+    this.#onWave = options.onWave ?? (() => {});
     this.#now = options.now ?? Date.now;
     const before = options.self;
     this.#museum = this.#connection.museum(this.#id, (list) =>
@@ -71,6 +82,17 @@ export class CompanySession {
     if (space === this.#space) return;
     this.#space = space;
     if (this.#channel) this.#join();
+  }
+  // Waves at one person in the same space, or at everyone there. "soon": it has
+  // not been long enough since the last time.
+  wave(to?: string): "waved" | "soon" | "nobody" {
+    if (!this.#state.self || !this.#channel) return "nobody";
+    if (to ? !this.others.has(to) : !this.others.size) return "nobody";
+    const now = this.#now();
+    if (now - this.#gestureAt < GESTURE_PAUSE) return "soon";
+    this.#gestureAt = now;
+    this.#gesture = { gesture: GESTURES.indexOf("wave"), to };
+    return "waved";
   }
   leave() {
     if (this.#left) return;
@@ -123,6 +145,7 @@ export class CompanySession {
     this.#channel?.send({ id: this.#id, gone: true });
     this.#channel?.leave();
     this.#channel = undefined;
+    this.#gesture = undefined;
     this.others.clear();
   }
   #hear(message: unknown) {
@@ -134,19 +157,36 @@ export class CompanySession {
     }
     const step = readStep(message);
     if (!step) return;
-    const known = this.others.has(step.id);
+    const { gesture, to, ...spot } = step;
+    const known = this.others.get(step.id);
     if (!known && this.others.size >= CAPACITY) return;
     const heardAt = this.#now();
     this.others.set(step.id, {
-      ...step,
+      ...spot,
       heardAt,
       // A little longer than the wait for the next step, so nobody stutters.
-      until: heardAt + stepInterval(this.others.size + 1) * 1.2,
+      until: heardAt + this.#interval() * 1.2,
+      wavedAt: known?.wavedAt,
     });
+    if (gesture !== undefined) this.#see(this.others.get(step.id)!, to);
     if (known) return;
     // Someone new does not know who is here yet.
     this.#announce = true;
     this.#refresh();
+  }
+  // Whoever insists is seen waving only as often as the museum lets them.
+  #see(other: Other, to?: string) {
+    const last = this.#gestures.get(other.id) ?? -Infinity;
+    // Some room for messages that take longer to arrive than others.
+    if (other.heardAt - last < GESTURE_PAUSE * 0.6) return;
+    this.#gestures.set(other.id, other.heardAt);
+    other.wavedAt = other.heardAt;
+    if (to !== undefined && to !== this.#id) return;
+    const { id, animal, color } = other;
+    this.#onWave({ id, animal, color });
+  }
+  #interval() {
+    return stepInterval(this.others.size + 1, this.#state.people.length + 1);
   }
   #refresh() {
     const here = [...this.others.values()]
@@ -163,7 +203,7 @@ export class CompanySession {
     if (!self || !this.#channel) return;
     const since = now - (this.#sent?.at ?? -Infinity);
     // One step per interval, however much there is to tell.
-    if (since < stepInterval(this.others.size + 1) - TICK / 2) return;
+    if (since < this.#interval() - TICK / 2) return;
     const { x, z, yaw } = this.#whereabouts();
     const moved =
       !this.#sent ||
@@ -172,6 +212,7 @@ export class CompanySession {
     // Alone in the space, there is nobody to tell about each step.
     if (
       !this.#announce &&
+      !this.#gesture &&
       since < HEARTBEAT &&
       !(moved && this.others.size > 0)
     )
@@ -179,6 +220,13 @@ export class CompanySession {
     this.#announce = false;
     this.#sent = { x, z, yaw, at: now };
     const short = (n: number) => Math.round(n * 100) / 100;
-    this.#channel.send({ ...self, x: short(x), z: short(z), yaw: short(yaw) });
+    this.#channel.send({
+      ...self,
+      x: short(x),
+      z: short(z),
+      yaw: short(yaw),
+      ...this.#gesture,
+    });
+    this.#gesture = undefined;
   }
 }

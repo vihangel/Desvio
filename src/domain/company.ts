@@ -41,6 +41,11 @@ export const PERSON_COLORS = [
   "#3f6fb5",
   "#c25a97",
 ];
+// What people may say without words: a closed list, which travels as a number.
+export const GESTURES = ["wave"] as const;
+// Between two gestures of the same person, and how long one lasts.
+export const GESTURE_PAUSE = 5000;
+export const GESTURE_TIME = 2600;
 // People seen at once in the whole museum. Every step goes to everyone in the
 // same space, so the traffic grows with the square of this; the free plan of
 // Supabase carries 100 messages a second.
@@ -55,11 +60,17 @@ export interface Spot {
   z: number;
   yaw: number;
 }
-export type Step = Person & Spot;
+// A gesture goes along with a step, so it costs no message of its own. Without
+// `to`, it is for everyone in the space.
+export interface Step extends Person, Spot {
+  gesture?: number;
+  to?: string;
+}
 // Someone else in the same space: on the way to `x`, `z` until `until`.
-export interface Other extends Step {
+export interface Other extends Person, Spot {
   heardAt: number;
   until: number;
+  wavedAt?: number;
 }
 // What carries the messages: Supabase, or the other tabs in the demo.
 export interface CompanyConnection {
@@ -81,21 +92,28 @@ const isIndex = (value: unknown, list: unknown[]): value is number =>
   Number.isInteger(value) &&
   (value as number) >= 0 &&
   (value as number) < list.length;
+const isId = (value: unknown): value is string =>
+  typeof value === "string" && value.length > 0 && value.length <= 64;
 // Messages come from other browsers: anything odd is dropped.
 export function readPerson(value: unknown): Person | null {
   if (typeof value !== "object" || !value) return null;
   const { id, animal, color } = value as Partial<Person>;
-  if (typeof id !== "string" || !id || id.length > 64) return null;
+  if (!isId(id)) return null;
   if (!isIndex(animal, ANIMALS) || !isIndex(color, PERSON_COLORS)) return null;
   return { id, animal, color };
 }
 export function readStep(value: unknown): Step | null {
   const person = readPerson(value);
   if (!person) return null;
-  const { x, z, yaw } = value as Partial<Spot>;
+  const { x, z, yaw, gesture, to } = value as Partial<Step>;
   const fits = (n: unknown): n is number =>
     typeof n === "number" && Number.isFinite(n) && Math.abs(n) < 1000;
-  return fits(x) && fits(z) && fits(yaw) ? { ...person, x, z, yaw } : null;
+  if (!fits(x) || !fits(z) || !fits(yaw)) return null;
+  const step = { ...person, x, z, yaw };
+  if (gesture === undefined && to === undefined) return step;
+  if (!isIndex(gesture, [...GESTURES])) return null;
+  if (to === undefined) return { ...step, gesture };
+  return isId(to) ? { ...step, gesture, to } : null;
 }
 // A name nobody in the museum has, and one of the least used colours.
 export function choosePerson(
@@ -117,8 +135,21 @@ export function choosePerson(
     color: pick(uses.flatMap((n, i) => (n === fewest ? [i] : []))),
   };
 }
-// Milliseconds between two steps sent by someone walking among `people`. The
-// fuller the space, the fewer: with half of them walking it stays within the
-// 100 messages a second.
-export const stepInterval = (people: number) =>
-  Math.max(500, people * people * 5);
+// How often each visit looks at what there is to send.
+export const TICK = 250;
+// Milliseconds between two steps sent by someone walking among `here` people,
+// of the `museum` there are in all spaces, themselves included. Each step
+// counts once for whoever sends it and once for each person who hears it, and
+// the limit is of the whole museum: a space gets the part of it that goes with
+// how many people it has. With half of them walking, and the others only
+// showing they are still there, it all stays within 100 messages a second.
+export const stepInterval = (here: number, museum: number) =>
+  Math.max(500, Math.ceil((here * Math.max(here, museum) * 6) / TICK) * TICK);
+// What the visitor reads when others wave at them.
+export function wavedText(people: Person[]) {
+  if (!people.length) return "";
+  const last = animalName(people[people.length - 1]);
+  const more = people.length - 1;
+  if (!more) return `${last} acenou para você`;
+  return `${last} e mais ${more} ${more === 1 ? "pessoa" : "pessoas"} acenaram para você`;
+}

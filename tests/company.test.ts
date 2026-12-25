@@ -3,8 +3,11 @@ import {
   ANIMALS,
   CAPACITY,
   choosePerson,
+  GESTURE_PAUSE,
   readStep,
   stepInterval,
+  TICK,
+  wavedText,
   type CompanyConnection,
   type Person,
   type Spot,
@@ -18,6 +21,8 @@ import { SupabaseCompany } from "../src/infrastructure/supabase/SupabaseCompany"
 class Hub implements CompanyConnection {
   people = new Map<string, Person>();
   messages: unknown[] = [];
+  // As Supabase counts them: once for the sender and once for each listener.
+  traffic = 0;
   #doors = new Set<(people: unknown[]) => void>();
   #spaces = new Map<string, Set<(message: unknown) => void>>();
   tell() {
@@ -45,6 +50,7 @@ class Hub implements CompanyConnection {
     return {
       send: (message: unknown) => {
         this.messages.push(message);
+        this.traffic += listeners.size;
         [...listeners]
           .filter((l) => l !== onMessage)
           .forEach((l) => l(message));
@@ -55,6 +61,7 @@ class Hub implements CompanyConnection {
 }
 const visit = (hub: Hub, id: string, space = "room", self?: Person) => {
   const spot: Spot = { x: 0, z: 0, yaw: 0 };
+  const waves: string[] = [];
   const session = new CompanySession({
     connection: hub,
     id,
@@ -62,8 +69,9 @@ const visit = (hub: Hub, id: string, space = "room", self?: Person) => {
     self,
     whereabouts: () => spot,
     onChange: () => {},
+    onWave: ({ id }) => waves.push(id),
   });
-  return { session, spot };
+  return { session, spot, waves };
 };
 const person = (id: string, animal = 0): Person => ({ id, animal, color: 0 });
 describe("in company", () => {
@@ -123,9 +131,104 @@ describe("in company", () => {
     expect(hub.messages.length).toBeLessThanOrEqual(2);
     a.session.leave();
     b.session.leave();
-    // With half of a full space walking.
-    for (let n = 2; n <= CAPACITY; n++)
-      expect((n * (n / 2) * 1000) / stepInterval(n)).toBeLessThanOrEqual(100);
+  });
+  it.each([
+    ["10 in each of 2 spaces", [10, 10]],
+    ["20 in one space", [20]],
+    ["15 in one and 5 in another", [15, 5]],
+    ["5 in each of 4 spaces", [5, 5, 5, 5]],
+    ["11 in one space", [11]],
+    ["9 in one space", [9]],
+    ["2 in each of 2 spaces", [2, 2]],
+  ])(
+    "stays within the limit of the whole museum: %s, half of them walking",
+    async (_, spaces) => {
+      const hub = new Hub();
+      const visits = spaces.flatMap((count, s) =>
+        Array.from({ length: count }, (_, i) => ({
+          ...visit(hub, `${s}-${i}`, `space-${s}`),
+          walks: i % 2 === 0 && i < count - (count % 2),
+        })),
+      );
+      const walk = setInterval(
+        () => visits.forEach((v) => v.walks && (v.spot.x += 0.3)),
+        100,
+      );
+      await pass(20000);
+      for (const { session } of visits) {
+        const count = spaces[Number(session.state.self!.id[0])];
+        expect(session.state.here).toHaveLength(count - 1);
+      }
+      hub.traffic = 0;
+      await pass(60000);
+      expect(hub.traffic / 60).toBeLessThanOrEqual(100);
+      clearInterval(walk);
+      visits.forEach((v) => v.session.leave());
+    },
+  );
+  it("slows down only when the museum fills up, a whole number of ticks", () => {
+    for (const [here, museum] of [
+      [2, 2],
+      [4, 8],
+      [5, 15],
+      [9, 9],
+    ])
+      expect(stepInterval(here, museum)).toBe(500);
+    expect(stepInterval(10, 20)).toBe(1250);
+    expect(stepInterval(20, 20)).toBe(2500);
+    for (let n = 1; n <= CAPACITY; n++)
+      expect(stepInterval(n, CAPACITY) % TICK).toBe(0);
+  });
+  it("carries a wave with a step, to one person or to everyone here", async () => {
+    const hub = new Hub();
+    const [a, b, c] = ["a", "b", "c"].map((id) => visit(hub, id));
+    const away = visit(hub, "d", "elsewhere");
+    await pass(3000);
+    hub.messages = [];
+    expect(a.session.wave("b")).toBe("waved");
+    await pass(1000);
+    expect(hub.messages).toHaveLength(1);
+    expect(hub.messages[0]).toMatchObject({ id: "a", gesture: 0, to: "b" });
+    expect([b.waves, c.waves, a.waves]).toEqual([["a"], [], []]);
+    // Whoever is there sees the hand go up, even if it is for someone else.
+    expect(c.session.others.get("a")!.wavedAt).toBeDefined();
+    expect(a.session.wave()).toBe("soon");
+    await pass(GESTURE_PAUSE);
+    expect(a.session.wave()).toBe("waved");
+    await pass(1000);
+    expect([b.waves, c.waves, away.waves]).toEqual([["a", "a"], ["a"], []]);
+    expect(a.session.wave("d")).toBe("nobody");
+    expect(away.session.wave()).toBe("nobody");
+    // Walking on does not repeat it.
+    const { wavedAt } = b.session.others.get("a")!;
+    a.spot.x = 3;
+    await pass(1000);
+    expect(b.session.others.get("a")).toMatchObject({ x: 3, wavedAt });
+    [a, b, c, away].forEach((v) => v.session.leave());
+  });
+  it("does not let anyone insist, not even by leaving and coming back", async () => {
+    const hub = new Hub();
+    const a = visit(hub, "a");
+    await pass(500);
+    const pest = hub.space("room", () => {});
+    const wave = { ...person("pest"), x: 1, z: 1, yaw: 0, gesture: 0 };
+    for (let i = 0; i < 20; i++) {
+      pest.send(wave);
+      pest.send({ id: "pest", gone: true });
+      await pass(100);
+    }
+    expect(a.waves).toEqual(["pest"]);
+    await pass(GESTURE_PAUSE);
+    pest.send(wave);
+    expect(a.waves).toEqual(["pest", "pest"]);
+    a.session.leave();
+  });
+  it("says who waved", () => {
+    const [x, y, z] = [0, 1, 2].map((n) => person(`p${n}`, n));
+    expect(wavedText([])).toBe("");
+    expect(wavedText([x])).toBe("Capivara acenou para você");
+    expect(wavedText([x, y])).toBe("Tuiuiú e mais 1 pessoa acenaram para você");
+    expect(wavedText([x, y, z])).toContain("e mais 2 pessoas");
   });
   it("forgets whoever goes silent", async () => {
     const hub = new Hub();
@@ -171,6 +274,8 @@ describe("in company", () => {
     expect(ANIMALS.length).toBeGreaterThan(CAPACITY);
     const step = { ...person("a"), x: 1, z: 2, yaw: 3 };
     expect(readStep({ ...step, name: "texto" })).toEqual(step);
+    const wave = { ...step, gesture: 0, to: "b" };
+    expect(readStep(wave)).toEqual(wave);
     for (const bad of [
       null,
       "x",
@@ -180,6 +285,12 @@ describe("in company", () => {
       { ...step, x: NaN },
       { ...step, z: 1e9 },
       { ...step, id: "x".repeat(65) },
+      { ...step, gesture: 1 },
+      { ...step, gesture: "texto" },
+      { ...step, to: "b" },
+      { ...wave, to: "" },
+      { ...wave, to: "x".repeat(65) },
+      { ...wave, to: { texto: true } },
     ])
       expect(readStep(bad)).toBeNull();
   });

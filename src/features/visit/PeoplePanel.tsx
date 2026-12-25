@@ -1,9 +1,17 @@
-import { Users } from "lucide-react";
+import { Hand, Users } from "lucide-react";
 import { animalName, personColor, type Person } from "../../domain/company";
 import type { CompanyState } from "../../domain/companySession";
 import Conversation from "./Conversation";
 import type { Chat } from "./useChat";
-const Name = ({ person, note }: { person: Person; note: string }) => (
+const Name = ({
+  person,
+  note,
+  onWave,
+}: {
+  person: Person;
+  note: string;
+  onWave?: (to: Person) => void;
+}) => (
   <li>
     <span
       className="person-color"
@@ -11,6 +19,16 @@ const Name = ({ person, note }: { person: Person; note: string }) => (
       aria-hidden="true"
     />
     <b>{animalName(person)}</b> <small>{note}</small>
+    {onWave && (
+      <button
+        type="button"
+        className="wave"
+        aria-label={`Acenar para ${animalName(person)}`}
+        onClick={() => onWave(person)}
+      >
+        <Hand size={16} aria-hidden="true" /> Acenar
+      </button>
+    )}
   </li>
 );
 // Who else is in the museum, and the choice of not being seen.
@@ -22,6 +40,7 @@ export default function PeoplePanel({
   open,
   onToggle,
   onAlone,
+  onWave,
 }: {
   state: CompanyState | null;
   alone: boolean;
@@ -31,6 +50,8 @@ export default function PeoplePanel({
   open: boolean;
   onToggle: () => void;
   onAlone: (alone: boolean) => void;
+  // At everyone in the same space, without `to`.
+  onWave: (to?: Person) => void;
 }) {
   const { status, self, people = [], here = [] } = state ?? {};
   // Not connected, or not yet: nothing to show or choose.
@@ -74,18 +95,28 @@ export default function PeoplePanel({
               {chat && self && <Conversation chat={chat} self={self.id} />}
               <ul>
                 {self && <Name person={self} note="você" />}
-                {people.map((person) => (
-                  <Name
-                    key={person.id}
-                    person={person}
-                    note={
-                      here.some((p) => p.id === person.id)
-                        ? "neste espaço"
-                        : "em outro espaço"
-                    }
-                  />
-                ))}
+                {people.map((person) => {
+                  const near = here.some((p) => p.id === person.id);
+                  return (
+                    <Name
+                      key={person.id}
+                      person={person}
+                      note={near ? "neste espaço" : "em outro espaço"}
+                      onWave={near ? onWave : undefined}
+                    />
+                  );
+                })}
               </ul>
+              {here.length > 1 && (
+                <button
+                  type="button"
+                  className="wave wave-all"
+                  onClick={() => onWave()}
+                >
+                  <Hand size={16} aria-hidden="true" /> Acenar para todas as
+                  pessoas aqui
+                </button>
+              )}
               <p>
                 {!people.length && "Por enquanto, só você está aqui. "}
                 Os nomes são sorteados, e o museu não guarda por onde você

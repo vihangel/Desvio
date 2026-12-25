@@ -13,7 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { ChatService } from "../../domain/chat";
-import type { CompanyConnection } from "../../domain/company";
+import { wavedText, type CompanyConnection } from "../../domain/company";
 import type {
   Artist,
   Artwork,
@@ -122,12 +122,13 @@ export default function VisitPage({
   });
   const [here, setHere] = useState(initialWorkId ? jumpTo.space : RECEPTION);
   const company = useCompany(connection, alone, here, visitor);
-  const { chat, speech, unread } = useChat(
+  const { chat, speech, unread, muted } = useChat(
     chatService,
     company.state?.self,
     here,
     open === "people",
   );
+  const greetings = wavedText(company.waves.filter((p) => !muted.has(p.id)));
   const [seat, setSeat] = useState<Seat | null>(null);
   const { others } = company;
   // On that seat, unless someone took it, or on the closest one.
@@ -223,7 +224,12 @@ export default function VisitPage({
             shared={!!connection && !alone}
             company={
               company.state
-                ? { here: company.state.here, others: company.others, speech }
+                ? {
+                    here: company.state.here,
+                    others: company.others,
+                    speech,
+                    muted,
+                  }
                 : undefined
             }
           />
@@ -272,6 +278,11 @@ export default function VisitPage({
           </select>
         </label>
       </div>
+      {/* Always there, so screen readers notice when it changes. */}
+      <div className="wave-notice" role="status">
+        {greetings && <p>{greetings}</p>}
+        {company.waved && <p>{company.waved}</p>}
+      </div>
       <MobileJoystick disabled={disabled} />
       {focusedVideo && !disabled && (
         <div className="video-watch-action">
@@ -311,6 +322,7 @@ export default function VisitPage({
             open={open === "people"}
             onToggle={() => toggle("people")}
             onAlone={(alone) => preferences.set({ alone })}
+            onWave={company.wave}
           />
         )}
         <MapPanel
