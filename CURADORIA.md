@@ -42,7 +42,7 @@ A rota de desenvolvimento `/previa/linscker` contém uma montagem temporária co
 
 - [Além das Amarras](https://www.transgressoesdegenero.com/obras/3/), 2024, técnica mista, 59 × 111 cm. PNG fornecido pelo usuário.
 - [A Neca da Boneca](https://www.transgressoesdegenero.com/obras/1/), 2023, técnica mista, 175 × 182 cm. PNG obtido do catálogo; na prévia, a obra aparece como reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição.
-- [Retificada](https://www.transgressoesdegenero.com/obras/2/), 2023, técnica mista, 33 × 24 cm. PNG obtido do catálogo.
+- [Retificada](https://www.transgressoesdegenero.com/obras/2/), 2023, técnica mista, 33 × 24 cm. PNG obtido do catálogo; na prévia, a obra aparece em 3D, a partir de um modelo fornecido pela equipe do museu.
 
 As imagens são representações das obras disponíveis no catálogo, não os painéis editoriais SVG do Desvio. Os textos são sínteses editoriais; ano, técnica, dimensões e materiais foram conferidos nas páginas de origem. Crédito fotográfico individual não identificado nessas páginas.
 

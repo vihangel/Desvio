@@ -87,6 +87,7 @@ const ENTRE_FIOS: Scenography = {
       width: 0.24,
       height: 0.33,
       enlarged: 2,
+      depth: 0.014,
       frameScale: 0.42,
       label: {
         question:
@@ -294,7 +295,9 @@ export function mountAt(place: ScenePlace, model: boolean) {
     : place.frameScale;
   const [x, y, z] = place.position;
   // A model's position is its middle. The thread along the walls passes behind.
-  const out = place.depth ? (place.depth * place.enlarged) / 2 - 0.03 : 0.08;
+  const out = place.depth
+    ? Math.max(0, (place.depth * place.enlarged) / 2 - 0.03)
+    : 0.08;
   const hanging: Vector3 = [
     x - Math.sign(x) * out,
     y - (place.height * place.enlarged) / 2,

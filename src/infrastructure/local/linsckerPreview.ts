@@ -1,5 +1,4 @@
 import alemDasAmarras from "../../assets/linscker/alem-das-amarras.png";
-import retificada from "../../assets/linscker/retificada.png";
 import type {
   CollectionSnapshot,
   TechnicalDetails,
@@ -60,10 +59,10 @@ const samples: Sample[] = [
     number: 2,
     title: "Retificada",
     year: 2023,
-    image: retificada,
+    model: "/art/linscker/retificada.glb",
     description:
       "A peça aborda o reconhecimento da identidade trans por meio da retificação de documentos e questiona o papel da validação social. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Imagem rosa de uma certidão de nascimento bordada e cercada por apliques, com o título Retificada na lateral.",
+    alt: "Certidão de nascimento bordada em tecido rosa, contornada por pérolas claras presas com linha. No alto, “República Federativa do Brasil” em arco sobre uma flor lilás; no meio, “Certidão de Nascimento” em roxo. Nas linhas em vermelho e rosa, o nome Linscker Marim aparece bordado mais forte que o resto.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "33 × 24 cm",

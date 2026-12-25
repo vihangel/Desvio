@@ -28,6 +28,7 @@ WORKS = {
     "olhar-de-retorno": (0.37, False),
     "anatomicamente-estigmatizada": (0.52, False),
     "todafeitaelaeperfeita": (0.4, True),
+    "retificada": (0.33, False),
 }
 # The mask's tulle is pale pink; the model has it off-white, which looks grey
 # on the room's pink wall.

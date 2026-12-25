@@ -88,6 +88,7 @@ describe("the room that recreates Entre Fios & Tramas", () => {
   it("hangs reliefs with their back on the wall, clear of each other", () => {
     const reliefs = scenography.places.filter((p) => p.depth);
     expect(reliefs.map((p) => p.work)).toEqual([
+      "Retificada",
       "TODAFEITAELAÉPERFEITA",
       "Olhar de Retorno",
       "Anatomicamente Estigmatizada",
@@ -630,127 +631,134 @@ describe("in the database", () => {
     await save("Brincando de Boneca", "wall-left-4");
     await refuses("Já existe uma obra");
   });
-  it("changes the doll's picture for its 3D model once, and back if asked", async () => {
-    const script = readFileSync(
-      "supabase/scripts/boneca_em_3d_linscker.sql",
-      "utf8",
-    );
-    const back = script.replace(
-      "voltar constant boolean:=false",
-      "voltar constant boolean:=true",
-    );
-    expect(back).not.toBe(script);
-    const run = async (sql: string) => {
-      await db.exec("reset role");
-      await db.exec(sql);
-      await asCurator();
-      return load();
-    };
-    const refused = async (sql: string, message: string) => {
-      await asCurator();
-      const was = await load();
-      await db.exec("reset role");
-      await expect(db.exec(sql)).rejects.toThrow(message);
-      await asCurator();
-      expect(await load()).toEqual(was);
-    };
-    await asCurator();
-    const state = await load();
-    const doll = state.draft.records.find(
-      (r) => r.title === "A Neca da Boneca",
-    )!;
-    const room = state.draft.rooms.find((r) => r.id === ROOM)!;
-    expect(room.order).toBeGreaterThan(0);
-    const mine = (edition: CollectionSnapshot) => ({
-      media: edition.media.find((m) => m.recordId === doll.id)!,
-      placement: edition.placements.find((p) => p.recordId === doll.id)!,
-    });
-    const save = (change: Partial<CollectionSnapshot["placements"][0]>) => {
-      const { media, placement } = mine(state.draft);
-      return edit("save_record", {
-        record: { ...doll, status: "published" },
-        media,
-        placement: { ...placement, ...change },
-      });
-    };
-    // Anywhere else, it was moved by someone: the script leaves it alone.
-    const place = placeOf(scenography, doll.title)!;
-    const mountedAs = (model: boolean) => {
-      const mount = mountAt(place, model);
-      const [x, y, z] = mount.position;
-      return {
-        ...mount,
-        slotId: model ? place.object! : place.frame,
-        position: [x, y, z - room.order * 12] as [number, number, number],
+  it.each([
+    [
+      "A Neca da Boneca",
+      "boneca_em_3d_linscker.sql",
+      "Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição",
+    ],
+    [
+      "Retificada",
+      "retificada_em_3d_linscker.sql",
+      "Modelo 3D fornecido pela equipe do museu; autoria do modelo não informada",
+    ],
+  ])(
+    "changes the picture of %s for its 3D model once, and back if asked",
+    async (title, file, credit) => {
+      const script = readFileSync(`supabase/scripts/${file}`, "utf8");
+      const back = script.replace(
+        "voltar constant boolean:=false",
+        "voltar constant boolean:=true",
+      );
+      expect(back).not.toBe(script);
+      const run = async (sql: string) => {
+        await db.exec("reset role");
+        await db.exec(sql);
+        await asCurator();
+        return load();
       };
-    };
-    await save({ ...mountedAs(false), slotId: "wall-right-2" });
-    await refused(script, "não está como esperado");
-    await save(mountedAs(false));
-    // Nor does it push another work out of the middle of the room.
-    const id = seedId(9200);
-    await edit("save_record", {
-      record: { ...doll, id, title: "Outra peça", status: "draft" },
-      media: {
-        id: seedId(9201),
-        recordId: id,
-        type: "model",
-        alt: "",
-        attribution: "",
-        rights: "demo",
-      },
-      placement: {
-        ...mine(state.draft).placement,
-        id: seedId(9202),
-        recordId: id,
-        mediaId: seedId(9201),
-        slotId: "pedestal-front",
-        presentation: "floor",
-      },
-    });
-    await refused(script, "ocupada");
-    await edit("delete_record", { id });
-    const before = await load();
-    // There is nothing to undo yet.
-    expect(await run(back)).toEqual(before);
-
-    const after = await run(script);
-    expect(after.revision).toBe(before.revision + 1);
-    const preview = createLinsckerPreview(createSeed().published);
-    for (const edition of [after.draft, after.published]) {
-      const { media, placement } = mine(edition);
-      const shown = mine(preview).media;
-      expect(media).toMatchObject({
-        type: "model",
-        modelFormat: "glb",
-        src: shown.src,
-        alt: shown.alt,
-        rights: "preview",
+      const refused = async (sql: string, message: string) => {
+        await asCurator();
+        const was = await load();
+        await db.exec("reset role");
+        await expect(db.exec(sql)).rejects.toThrow(message);
+        await asCurator();
+        expect(await load()).toEqual(was);
+      };
+      await asCurator();
+      const state = await load();
+      const work = state.draft.records.find((r) => r.title === title)!;
+      const room = state.draft.rooms.find((r) => r.id === ROOM)!;
+      expect(room.order).toBeGreaterThan(0);
+      const mine = (edition: CollectionSnapshot) => ({
+        media: edition.media.find((m) => m.recordId === work.id)!,
+        placement: edition.placements.find((p) => p.recordId === work.id)!,
       });
-      expect(media.attribution).toContain(
-        "Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da exposição",
-      );
-      const { position, scale, ...mount } = mountedAs(true);
-      expect(placement).toMatchObject(mount);
-      position.forEach((n, i) =>
-        expect(placement.position[i]).toBeCloseTo(n, 9),
-      );
-      scale.forEach((n, i) => expect(placement.scale[i]).toBeCloseTo(n, 9));
-    }
-    expect(existsSync(`public${mine(after.draft).media.src}`)).toBe(true);
-    const others = (edition: CollectionSnapshot) => ({
-      ...edition,
-      media: edition.media.filter((m) => m.recordId !== doll.id),
-      placements: edition.placements.filter((p) => p.recordId !== doll.id),
-    });
-    expect(others(after.draft)).toEqual(others(before.draft));
-    expect(others(after.published)).toEqual(others(before.published));
-    expect(await run(script)).toEqual(after);
+      const save = (change: Partial<CollectionSnapshot["placements"][0]>) => {
+        const { media, placement } = mine(state.draft);
+        return edit("save_record", {
+          record: { ...work, status: "published" },
+          media,
+          placement: { ...placement, ...change },
+        });
+      };
+      // Anywhere else, it was moved by someone: the script leaves it alone.
+      const place = placeOf(scenography, work.title)!;
+      const mountedAs = (model: boolean) => {
+        const mount = mountAt(place, model);
+        const [x, y, z] = mount.position;
+        return {
+          ...mount,
+          slotId: model ? place.object! : place.frame,
+          position: [x, y, z - room.order * 12] as [number, number, number],
+        };
+      };
+      await save({ ...mountedAs(false), slotId: "wall-right-2" });
+      await refused(script, "não está como esperado");
+      await save(mountedAs(false));
+      // Nor does it push another work out of its new place.
+      const id = seedId(9200);
+      await edit("save_record", {
+        record: { ...work, id, title: "Outra peça", status: "draft" },
+        media: {
+          id: seedId(9201),
+          recordId: id,
+          type: "model",
+          alt: "",
+          attribution: "",
+          rights: "demo",
+        },
+        placement: {
+          ...mine(state.draft).placement,
+          id: seedId(9202),
+          recordId: id,
+          mediaId: seedId(9201),
+          slotId: place.object!,
+          presentation: "floor",
+        },
+      });
+      await refused(script, "ocupada");
+      await edit("delete_record", { id });
+      const before = await load();
+      // There is nothing to undo yet.
+      expect(await run(back)).toEqual(before);
 
-    // Back to the picture, just as it was.
-    const returned = await run(back);
-    expect(returned.draft).toEqual(before.draft);
-    expect(returned.published).toEqual(before.published);
-    expect(await run(back)).toEqual(returned);
-  });
+      const after = await run(script);
+      expect(after.revision).toBe(before.revision + 1);
+      const preview = createLinsckerPreview(createSeed().published);
+      for (const edition of [after.draft, after.published]) {
+        const { media, placement } = mine(edition);
+        const shown = mine(preview).media;
+        expect(media).toMatchObject({
+          type: "model",
+          modelFormat: "glb",
+          src: shown.src,
+          alt: shown.alt,
+          rights: "preview",
+        });
+        expect(media.attribution).toContain(credit);
+        const { position, scale, ...mount } = mountedAs(true);
+        expect(placement).toMatchObject(mount);
+        position.forEach((n, i) =>
+          expect(placement.position[i]).toBeCloseTo(n, 9),
+        );
+        scale.forEach((n, i) => expect(placement.scale[i]).toBeCloseTo(n, 9));
+      }
+      expect(existsSync(`public${mine(after.draft).media.src}`)).toBe(true);
+      const others = (edition: CollectionSnapshot) => ({
+        ...edition,
+        media: edition.media.filter((m) => m.recordId !== work.id),
+        placements: edition.placements.filter((p) => p.recordId !== work.id),
+      });
+      expect(others(after.draft)).toEqual(others(before.draft));
+      expect(others(after.published)).toEqual(others(before.published));
+      expect(await run(script)).toEqual(after);
+
+      // Back to the picture, just as it was.
+      const returned = await run(back);
+      expect(returned.draft).toEqual(before.draft);
+      expect(returned.published).toEqual(before.published);
+      expect(await run(back)).toEqual(returned);
+    },
+  );
 });
