@@ -16,6 +16,7 @@ import {
   curtainTie,
   gable,
   hangingThreads,
+  hungCloth,
   ROOF,
   roofAt,
   roofPitch,
@@ -181,25 +182,48 @@ function Roof({ wallColor }: { wallColor: string }) {
     </>
   );
 }
-// The orange thread that ties the works together, around the whole room.
+// The orange thread that ties the works together, looping around the room.
+// Stops are where it passes behind a work: metres along the wall, and height.
+type Stop = [along: number, y: number];
+const LOOP: Stop[] = [
+  [0.16, 1.4],
+  [0.24, 1],
+  [0.38, 0.98],
+  [0.42, 1.4],
+  [0.42, 1.95],
+  [0.54, 2.2],
+  [0.66, 1.95],
+  [0.68, 1.4],
+  [0.82, 1.22],
+];
+const looping = (stops: Stop[], at: (along: number, y: number) => Vector3) =>
+  stops.flatMap(([from, y], i) => {
+    const to = stops[i + 1]?.[0];
+    return [
+      at(from, y),
+      ...(to === undefined
+        ? []
+        : LOOP.map(([t, height]) => at(from + (to - from) * t, height))),
+    ];
+  });
 const THREAD: Vector3[] = [
-  [-4.845, 2.6, 5.7],
-  [-4.845, 1.75, 4.5],
-  [-4.845, 1.1, 3.7],
-  [-4.845, 1.7, 2.9],
-  [-4.845, 2.5, 1.9],
-  [-4.845, 1.7, 0.8],
-  [-4.845, 1.05, -0.2],
-  [-4.845, 1.7, -1.1],
-  [-4.845, 2.45, -2],
-  [-4.845, 1.6, -2.9],
-  [-4.845, 1.15, -3.8],
-  [-4.845, 1.8, -4.6],
-  [-4.82, 1.5, -5.6],
-  [-4.4, 1.15, -5.86],
-  [-3.1, 0.9, -5.86],
-  [-2.05, 1.6, -5.86],
-  [-1.95, 3.2, -5.86],
+  ...looping(
+    [
+      [5.7, 2.5],
+      [4.5, 1.7],
+      [2.9, 1.7],
+      [0.8, 1.7],
+      [-1.1, 1.7],
+      [-2.9, 1.7],
+      [-4.6, 1.8],
+    ],
+    (z, y) => [-4.845, y, z],
+  ),
+  [-4.82, 1.3, -5.6],
+  [-4.4, 0.95, -5.86],
+  [-3.1, 0.8, -5.86],
+  [-2.05, 1.3, -5.86],
+  [-1.92, 3.2, -5.86],
   [-1.3, 3.72, -5.86],
   [0, 3.6, -5.86],
   [1.3, 3.72, -5.86],
@@ -207,15 +231,17 @@ const THREAD: Vector3[] = [
   [3.2, 2.65, -5.86],
   [4.4, 2.95, -5.86],
   [4.82, 2.6, -5.6],
-  [4.88, 1.8, -4],
-  [4.88, 1.05, -2.8],
-  [4.88, 1.7, -1.7],
-  [4.88, 2.45, -0.6],
-  [4.88, 1.7, 0.4],
-  [4.88, 1.1, 1.5],
-  [4.88, 1.8, 3],
-  [4.88, 2.7, 4.6],
-  [4.88, 2.3, 5.7],
+  ...looping(
+    [
+      [-3.9, 1.8],
+      [-1.5, 1.7],
+      [0.8, 1.7],
+      [2.8, 1.7],
+      [4.6, 1.7],
+    ],
+    (z, y) => [4.88, y, z],
+  ),
+  [4.88, 2.6, 5.7],
 ];
 function WallThread() {
   return (
@@ -224,38 +250,75 @@ function WallThread() {
     </mesh>
   );
 }
-// Painted on the wall, facing whoever comes in.
+// Lettered by hand on the wall, facing whoever comes in.
 function Title() {
-  const line = {
-    anchorX: "left",
-    anchorY: "top",
-    lineHeight: 1.05,
-  } as const;
+  const line = { anchorY: "top", fontSize: 0.33 } as const;
+  const seam = -0.2;
   return (
-    <group position={[-4.3, 2.95, -5.89]}>
-      <Text {...line} fontSize={0.4} color={RED}>
-        {"ENTRE FIOS\n& TRAMAS"}
+    <group position={[-3.36, 3.02, -5.89]}>
+      <Text {...line} position={[0.62, 0, 0]} color={RED}>
+        ENTRE
       </Text>
-      <Text {...line} position={[0, -0.98, 0]} fontSize={0.27} color={INK}>
+      <Text {...line} position={[0, -0.37, 0]} color={RED}>
+        {"FIOS & TRAMAS"}
+      </Text>
+      <Text
+        {...line}
+        position={[seam, -0.76, 0]}
+        fontSize={0.29}
+        anchorX="right"
+        color={INK}
+      >
         TRANS
       </Text>
-      <Text {...line} position={[0.875, -0.98, 0]} fontSize={0.27} color={RED}>
+      <Text
+        {...line}
+        position={[seam, -0.76, 0]}
+        fontSize={0.29}
+        anchorX="left"
+        color={RED}
+      >
         GRESSÕES
       </Text>
-      <Text {...line} position={[0, -1.29, 0]} fontSize={0.27} color={RED}>
-        DE GÊNERO
+      <Text {...line} position={[0.2, -1.11, 0]} color={INK}>
+        DE
+      </Text>
+      <Text {...line} position={[0.2, -1.48, 0]} color={INK}>
+        GÊNERO
       </Text>
     </group>
   );
 }
+// In capitals, but for the word the artist spells her own way.
+const lettered = (title: string) =>
+  title.toUpperCase().replace("BONECA", "boNECA");
+// As many paragraphs as a board holds; the rest is read in full on tapping.
+const excerpt = (paragraphs: string[]) => {
+  let room = 1450;
+  return paragraphs
+    .filter((p, i) => (room -= p.length) >= 0 || i === 0)
+    .join("\n\n");
+};
+const PAPER = "#fbe4e4";
 const BOARD = { width: 0.86, height: 1.36 };
+// One for each text, in the same order: three facing the way in, the
+// installation's by the entrance and the video's beside the projection.
+const BOARDS: { position: Vector3; yaw: number; scale: number }[] = [
+  { position: [2.36, 1.62, -5.88], yaw: 0, scale: 1 },
+  { position: [3.35, 1.62, -5.88], yaw: 0, scale: 1 },
+  { position: [4.34, 1.62, -5.88], yaw: 0, scale: 1 },
+  { position: [-2.5, 1.62, 5.86], yaw: Math.PI, scale: 0.8 },
+  { position: [4.84, 1.62, 4.6], yaw: -Math.PI / 2, scale: 0.8 },
+];
 function WallTexts({ onOpen }: { onOpen?: () => void }) {
   return (
     <>
       {ENTRE_FIOS_TEXTS.map(({ title, paragraphs }, i) => (
         <group
           key={title}
-          position={[2.36 + i * 0.99, 1.62, -5.88]}
+          position={BOARDS[i].position}
+          rotation={[0, BOARDS[i].yaw, 0]}
+          scale={BOARDS[i].scale}
           onClick={(e) => {
             if (!onOpen || e.delta > 4) return;
             e.stopPropagation();
@@ -265,8 +328,8 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
           <mesh>
             <boxGeometry args={[BOARD.width, BOARD.height, 0.02]} />
             <meshStandardMaterial
-              color="#fdf6f5"
-              emissive="#fdf6f5"
+              color={PAPER}
+              emissive={PAPER}
               emissiveIntensity={0.18}
               roughness={0.7}
             />
@@ -275,10 +338,10 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
             position={[-BOARD.width / 2 + 0.06, BOARD.height / 2 - 0.07, 0.012]}
             anchorX="left"
             anchorY="top"
-            fontSize={0.052}
+            fontSize={title.length > 24 ? 0.036 : 0.052}
             color={RED}
           >
-            {title.toUpperCase()}
+            {lettered(title)}
           </Text>
           <Text
             position={[-BOARD.width / 2 + 0.06, BOARD.height / 2 - 0.17, 0.012]}
@@ -289,7 +352,7 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
             maxWidth={BOARD.width - 0.12}
             color={INK}
           >
-            {paragraphs[0]}
+            {excerpt(paragraphs)}
           </Text>
           <Text
             position={[
@@ -309,9 +372,18 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
     </>
   );
 }
-const LABEL = { width: 0.34, height: 0.48 };
-// The A4 label beside a work, with what its record says.
-function Label({ art, question }: { art: Artwork; question?: string }) {
+const LABEL = { width: 0.44, height: 0.31 };
+// The A4 label of a work, with what its record says: the title up the side, as
+// in the exhibition. The photographs' had only the title.
+function Label({
+  art,
+  question,
+  titleOnly,
+}: {
+  art: Artwork;
+  question?: string;
+  titleOnly: boolean;
+}) {
   const { technique, dimensions, materials } = art.technicalDetails ?? {};
   const details = [
     technique && `Técnica ${technique.toLowerCase()}`,
@@ -321,10 +393,10 @@ function Label({ art, question }: { art: Artwork; question?: string }) {
   ]
     .filter(Boolean)
     .join("\n");
-  const left = -LABEL.width / 2 + 0.025;
+  const left = -LABEL.width / 2 + 0.1;
   const text = {
     anchorX: "left",
-    maxWidth: LABEL.width - 0.05,
+    maxWidth: LABEL.width - 0.13,
     color: INK,
   } as const;
   return (
@@ -332,36 +404,39 @@ function Label({ art, question }: { art: Artwork; question?: string }) {
       <mesh>
         <boxGeometry args={[LABEL.width, LABEL.height, 0.012]} />
         <meshStandardMaterial
-          color="#fdf6f5"
-          emissive="#fdf6f5"
+          color={PAPER}
+          emissive={PAPER}
           emissiveIntensity={0.18}
           roughness={0.7}
         />
       </mesh>
       <Text
-        {...text}
-        position={[left, LABEL.height / 2 - 0.03, 0.008]}
-        anchorY="top"
-        fontSize={0.024}
+        position={titleOnly ? [0, 0, 0.008] : [left - 0.05, 0, 0.008]}
+        rotation={[0, 0, titleOnly ? 0 : Math.PI / 2]}
+        maxWidth={titleOnly ? LABEL.width - 0.06 : LABEL.height - 0.03}
+        fontSize={titleOnly ? 0.05 : 0.023}
+        textAlign="center"
         color={RED}
       >
-        {`${art.title.toUpperCase()}\n`}
+        {lettered(art.title)}
       </Text>
-      <Text
-        {...text}
-        position={[left, LABEL.height / 2 - 0.13, 0.008]}
-        anchorY="top"
-        fontSize={0.017}
-        lineHeight={1.35}
-      >
-        {details}
-      </Text>
-      {question && (
+      {!titleOnly && (
         <Text
           {...text}
-          position={[left, -LABEL.height / 2 + 0.03, 0.008]}
+          position={[left, LABEL.height / 2 - 0.03, 0.008]}
+          anchorY="top"
+          fontSize={0.016}
+          lineHeight={1.35}
+        >
+          {details}
+        </Text>
+      )}
+      {!titleOnly && question && (
+        <Text
+          {...text}
+          position={[left, -LABEL.height / 2 + 0.025, 0.008]}
           anchorY="bottom"
-          fontSize={0.018}
+          fontSize={0.017}
           lineHeight={1.3}
         >
           {question}
@@ -370,23 +445,40 @@ function Label({ art, question }: { art: Artwork; question?: string }) {
     </>
   );
 }
+// Where a label sits, from the middle of the wall behind the work.
+function labelPosition(place: ScenePlace, model: boolean): [number, number] {
+  const width = place.width * place.enlarged;
+  const height = place.height * place.enlarged;
+  const y = place.position[1];
+  if (place.label?.at === "above" && (model || !place.rest))
+    return [0, place.rest ? 1.68 : y + place.height / 2 + 0.24];
+  // Pictures come in any proportion; beside them there is always room.
+  if (!model) return [1.02 * place.frameScale + 0.3, y - 0.25];
+  if (place.label?.at === "beside") return [width / 2 + 0.34, y];
+  return [0.06, y - height / 2 - 0.24];
+}
 function Stool({
   position,
+  height = 0.445,
   children,
 }: {
   position: Vector3;
+  height?: number;
   children?: React.ReactNode;
 }) {
   return (
     <group position={position}>
-      <mesh position={[0, 0.42, 0]}>
+      <mesh position={[0, height - 0.025, 0]}>
         <boxGeometry args={[0.36, 0.05, 0.36]} />
         <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
       </mesh>
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((z) => (
-          <mesh key={`${x}${z}`} position={[x * 0.14, 0.2, z * 0.14]}>
-            <boxGeometry args={[0.04, 0.4, 0.04]} />
+          <mesh
+            key={`${x}${z}`}
+            position={[x * 0.14, height / 2 - 0.02, z * 0.14]}
+          >
+            <boxGeometry args={[0.04, height - 0.04, 0.04]} />
             <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
           </mesh>
         )),
@@ -400,7 +492,7 @@ function ClothedStool({ position: [x, , z] }: { position: Vector3 }) {
     <Stool position={[x, 0, z]}>
       <mesh geometry={useBuilt(() => thrownCloth(0.27, 0.45))}>
         <meshStandardMaterial
-          color="#e07fa8"
+          color="#efb3a4"
           side={THREE.DoubleSide}
           roughness={0.9}
         />
@@ -411,18 +503,82 @@ function ClothedStool({ position: [x, , z] }: { position: Vector3 }) {
 // The projector on its stool, facing the video.
 function Projector({ place }: { place: ScenePlace }) {
   const [x, , z] = place.position;
-  const from = x - Math.sign(x) * 2.3;
   return (
-    <Stool position={[from, 0, z]}>
-      <mesh position={[0, 0.51, 0]}>
-        <boxGeometry args={[0.24, 0.1, 0.28]} />
-        <meshStandardMaterial color="#e9e6e6" roughness={0.5} />
+    <group position={[x, 0, z]} rotation={[0, place.yaw, 0]}>
+      <Stool position={[0, 0, 2.3]} height={0.75}>
+        <mesh position={[0, 0.8, 0]}>
+          <boxGeometry args={[0.28, 0.1, 0.24]} />
+          <meshStandardMaterial color="#2b2a2e" roughness={0.5} />
+        </mesh>
+        <mesh position={[0.07, 0.8, -0.125]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.03, 16]} />
+          <meshBasicMaterial color="#dff1ff" />
+        </mesh>
+      </Stool>
+    </group>
+  );
+}
+// The cloth with a face and the little table, by the far corner.
+function DressingTable() {
+  const cloth = useBuilt(() => hungCloth(0.68, 1.26));
+  const shoe = "#b3182f";
+  return (
+    <group position={[-4.86, 0, -4.6]} rotation={[0, Math.PI / 2, 0]}>
+      <mesh geometry={cloth} position={[0, 1.95, 0.04]}>
+        <meshStandardMaterial
+          color="#f09a86"
+          side={THREE.DoubleSide}
+          roughness={0.9}
+        />
       </mesh>
-      <mesh position={[0.125, 0.51, 0.05]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.03, 0.03, 0.03, 16]} />
-        <meshBasicMaterial color="#dff1ff" />
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          position={[side * 0.13, 2.3, 0.075]}
+          rotation={[0, 0, side * -0.08]}
+          scale={[0.05, 0.02, 0.008]}
+        >
+          <sphereGeometry args={[1, 16, 10]} />
+          <meshStandardMaterial color="#fff4f0" roughness={0.8} />
+        </mesh>
+      ))}
+      {[0.8, 0.46, 0.14].map((y, i) => (
+        <mesh key={y} position={[0, y, 0.24]}>
+          <boxGeometry args={[i ? 0.6 : 0.78, 0.03, i ? 0.24 : 0.34]} />
+          <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        </mesh>
+      ))}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.31, 0.4, 0.24]}>
+          <boxGeometry args={[0.04, 0.8, 0.12]} />
+          <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        </mesh>
+      ))}
+      <mesh position={[-0.12, 0.845, 0.24]}>
+        <boxGeometry args={[0.34, 0.06, 0.2]} />
+        <meshStandardMaterial color="#f3b6ab" roughness={0.9} />
       </mesh>
-    </Stool>
+      <mesh position={[-0.18, 0.875, 0.24]} scale={[0.06, 0.045, 0.05]}>
+        <sphereGeometry args={[1, 16, 10]} />
+        <meshStandardMaterial color="#e8318f" roughness={0.6} />
+      </mesh>
+      {[0.16, 0.29].map((x) => (
+        <group key={x} position={[x, 0.815, 0.25]}>
+          <mesh position={[0, 0.03, 0.02]} scale={[0.045, 0.035, 0.075]}>
+            <sphereGeometry args={[1, 14, 10]} />
+            <meshStandardMaterial color={shoe} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.07, -0.02]}>
+            <cylinderGeometry args={[0.04, 0.035, 0.08, 14, 1, true]} />
+            <meshStandardMaterial
+              color={shoe}
+              side={THREE.DoubleSide}
+              roughness={0.6}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
   );
 }
 // Threads that hold the doll in the air and the square of rope under it.
@@ -523,19 +679,25 @@ function Place({
   art: Artwork;
   inMuseum: boolean;
 }) {
+  const model = art.type === "model";
   const label = place.label && (
-    <Label art={art} question={place.label.question} />
+    <Label
+      art={art}
+      question={place.label.question}
+      titleOnly={place.label.at === "above" && !place.rest}
+    />
   );
   if (place.support === "suspended")
     return (
-      <Suspended place={place} model={art.type === "model"} inMuseum={inMuseum}>
+      <Suspended place={place} model={model} inMuseum={inMuseum}>
         {label}
       </Suspended>
     );
   const [x, , z] = place.position;
+  const [along, height] = labelPosition(place, model);
   return (
     <>
-      {place.support === "stool" && art.type === "model" && place.rest && (
+      {place.support === "stool" && model && place.rest && (
         <ClothedStool position={place.rest} />
       )}
       {place.support === "projector" && art.type === "video" && (
@@ -543,10 +705,10 @@ function Place({
       )}
       {label && (
         <group
-          position={[x + Math.sign(x) * 0.06, 1.5, z]}
+          position={[x + Math.sign(x) * 0.02, height, z]}
           rotation={[0, place.yaw, 0]}
         >
-          <group position={[place.label!.along, 0, 0]}>{label}</group>
+          <group position={[along, 0, 0]}>{label}</group>
         </group>
       )}
     </>
@@ -590,7 +752,7 @@ export default function EntreFios({
       );
     });
   const expected = (place: ScenePlace) =>
-    !works.some((w) => placeOf(scenography, w.title) === place);
+    !place.spare && !works.some((w) => placeOf(scenography, w.title) === place);
   return (
     <>
       <mesh
@@ -610,6 +772,7 @@ export default function EntreFios({
       <WallThread />
       <Title />
       <WallTexts onOpen={onReadTexts} />
+      <DressingTable />
       {inMuseum && (
         <>
           <Entrance />

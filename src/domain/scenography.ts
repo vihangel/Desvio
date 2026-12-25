@@ -29,7 +29,10 @@ export interface ScenePlace {
   support?: "stool" | "suspended" | "projector";
   // Where a 3D model rests; without it, the model hangs at `position`.
   rest?: Vector3;
-  label?: { along: number; question?: string };
+  // Where its label goes, as photographed; under or beside the work if not said.
+  label?: { at?: "beside" | "above"; question?: string };
+  // Not a work of the exhibition: room for one more.
+  spare?: boolean;
 }
 export interface Scenography {
   name: string;
@@ -77,12 +80,11 @@ const ENTRE_FIOS: Scenography = {
       object: "pedestal-3",
       position: [-WALL, 1.7, 4.5],
       yaw: LEFT,
-      width: 0.33,
-      height: 0.24,
+      width: 0.24,
+      height: 0.33,
       enlarged: 2,
       frameScale: 0.42,
       label: {
-        along: 0.68,
         question:
           "A sua existência é validada pela sociedade ao qual você está inserida?",
       },
@@ -93,12 +95,11 @@ const ENTRE_FIOS: Scenography = {
       object: "pedestal-4",
       position: [-WALL, 1.7, 2.9],
       yaw: LEFT,
-      width: 0.4,
-      height: 0.2,
+      width: 0.2,
+      height: 0.4,
       enlarged: 2,
       frameScale: 0.42,
       label: {
-        along: 0.68,
         question:
           "O desejo de mudança sobre o meu corpo parte de mim, ou de uma imposição do outro?",
       },
@@ -109,12 +110,11 @@ const ENTRE_FIOS: Scenography = {
       object: "pedestal-5",
       position: [-WALL, 1.7, 0.8],
       yaw: LEFT,
-      width: 0.37,
-      height: 0.33,
+      width: 0.33,
+      height: 0.37,
       enlarged: 2,
       frameScale: 0.42,
       label: {
-        along: 0.68,
         question: "O que você vê, quando retorna o olhar para si?",
       },
     },
@@ -127,7 +127,7 @@ const ENTRE_FIOS: Scenography = {
       height: 0.6,
       enlarged: 1,
       frameScale: 0.5,
-      label: { along: 0.76 },
+      label: { at: "above" },
     },
     {
       work: "Aquendada",
@@ -141,32 +141,20 @@ const ENTRE_FIOS: Scenography = {
       frameScale: 0.42,
       support: "stool",
       rest: [-4.3, 0.46, -2.9],
-      label: { along: 0.68, question: "Quem esconde, esconde de quem?" },
-    },
-    {
-      work: "Casa das boNECAS",
-      frame: "wall-right-5",
-      object: "pedestal-8",
-      position: [-WALL, 1.7, -4.6],
-      yaw: LEFT,
-      width: 0.65,
-      height: 1.25,
-      enlarged: 1,
-      frameScale: 0.42,
-      label: { along: 0.68 },
+      label: { at: "above", question: "Quem esconde, esconde de quem?" },
     },
     {
       work: "Além das Amarras",
       frame: "wall-right-1",
       object: "pedestal-2",
-      position: [WALL, 1.8, -4],
+      position: [WALL, 1.8, -3.9],
       yaw: RIGHT,
       width: 0.59,
       height: 1.11,
       enlarged: 1.2,
       frameScale: 0.55,
       label: {
-        along: 0.85,
+        at: "beside",
         question:
           "Você é aquilo que você veste, ou o que você veste é aquilo que você é?",
       },
@@ -175,14 +163,13 @@ const ENTRE_FIOS: Scenography = {
       work: "Anatomicamente Estigmatizada",
       frame: "wall-right-2",
       object: "pedestal-6",
-      position: [WALL, 1.7, -1.7],
+      position: [WALL, 1.7, -1.5],
       yaw: RIGHT,
       width: 0.52,
       height: 0.56,
       enlarged: 1.5,
       frameScale: 0.45,
       label: {
-        along: 0.72,
         question: "Quais estigmas recaem sobre o seu corpo?",
       },
     },
@@ -190,25 +177,38 @@ const ENTRE_FIOS: Scenography = {
       work: "Balaio de Bubu",
       frame: "wall-right-3",
       object: "pedestal-7",
-      position: [WALL, 1.7, 0.4],
+      position: [WALL, 1.7, 0.8],
       yaw: RIGHT,
       width: 0.3,
       height: 0.3,
       enlarged: 2,
       frameScale: 0.42,
-      label: { along: 0.68, question: "A quem se deve a redesignação?" },
+      label: { question: "A quem se deve a redesignação?" },
     },
     {
+      work: "Lugar livre",
+      frame: "wall-right-5",
+      object: "pedestal-8",
+      position: [WALL, 1.7, 2.8],
+      yaw: RIGHT,
+      width: 0.5,
+      height: 0.5,
+      enlarged: 1,
+      frameScale: 0.42,
+      label: {},
+      spare: true,
+    },
+    {
+      // Projected beside the way in, over people's heads.
       work: "Emaranhados Psíquicos",
       frame: "wall-right-0",
-      position: [WALL, 1.8, 3],
-      yaw: RIGHT,
-      width: 2.1,
-      height: 1.5,
+      position: [3.35, 1.85, 5.7],
+      yaw: Math.PI,
+      width: 1.9,
+      height: 1.36,
       enlarged: 1,
-      frameScale: 0.72,
+      frameScale: 0.9,
       support: "projector",
-      label: { along: 1 },
     },
     {
       work: "A Neca da Boneca",
@@ -224,16 +224,15 @@ const ENTRE_FIOS: Scenography = {
       // The doll lies in the air, two metres up.
       rest: [0, 1.7, 0.2],
       label: {
-        along: 0,
         question:
           "Ao reviver suas memórias, na sua infância, quais foram suas válvulas de escape para ser quem você realmente é?",
       },
     },
     {
-      // The museum's own panel about the exhibition, by the way out.
+      // The museum's own panel about the exhibition, by the way in.
       work: "Entre Fios & Tramas",
       frame: "wall-left-2",
-      position: [3.35, 1.75, 5.7],
+      position: [-3.6, 1.75, 5.7],
       yaw: Math.PI,
       width: 1.02,
       height: 1.26,

@@ -97,6 +97,8 @@ export default function VideoArtwork({
         <Text
           position={[0, 0, 0.04]}
           fontSize={0.16}
+          maxWidth={1.8}
+          textAlign="center"
           color="#fff"
           onClick={() => onSelect(art)}
         >

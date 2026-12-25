@@ -160,3 +160,16 @@ export const cord = (points: Vector3[], radius: number, closed = false) =>
     6,
     closed,
   );
+// A length of fabric hanging by its top corners.
+export function hungCloth(width: number, height: number) {
+  const cloth = new THREE.PlaneGeometry(width, height, 24, 16);
+  const at = cloth.attributes.position;
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i) / width;
+    const drop = 0.5 - at.getY(i) / height;
+    at.setZ(i, Math.sin(x * 14) * 0.012 * (0.4 + drop));
+    at.setY(i, at.getY(i) - (0.25 - x * x) * 0.06);
+  }
+  cloth.computeVertexNormals();
+  return cloth;
+}

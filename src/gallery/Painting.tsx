@@ -9,7 +9,8 @@ export default function Painting({
   titled = true,
 }: {
   densityScale?: number;
-  // Its title underneath; some rooms have labels of their own.
+  // Framed, with its title underneath; rooms with a set hang works bare and
+  // have labels of their own.
   titled?: boolean;
   art: Artwork;
   onSelect: (a: Artwork) => void;
@@ -28,8 +29,14 @@ export default function Painting({
       }}
     >
       <mesh position={[0, 0, -0.075]} castShadow>
-        <boxGeometry args={[2.03, 2.52, 0.13]} />
-        <meshStandardMaterial color="#8c715a" />
+        <boxGeometry
+          args={
+            titled
+              ? [2.03, 2.52, 0.13]
+              : [Math.abs(width) + 0.04, Math.abs(height) + 0.04, 0.13]
+          }
+        />
+        <meshStandardMaterial color={titled ? "#8c715a" : "#f6e4e4"} />
       </mesh>
       <mesh position={[0, 0, 0.025]}>
         <planeGeometry args={[width, height]} />

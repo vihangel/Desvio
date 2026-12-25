@@ -11,6 +11,7 @@ import { placeOf, scenographyFor } from "../src/domain/scenography";
 import { roomSlots, slotSupports } from "../src/domain/slots";
 import { validateRoomScene } from "../src/domain/validation";
 import { createSeed, seedId } from "../src/infrastructure/local/seed";
+import { ENTRE_FIOS_TEXTS } from "../src/shared/entreFiosTexts";
 import { standsInTheWay, viewingSpot } from "../src/gallery/walkPath";
 const ROOM = seedId(10);
 const room = createSeed().draft.rooms.find((r) => r.id === ROOM)!;
@@ -48,6 +49,30 @@ describe("the room that recreates Entre Fios & Tramas", () => {
           slots.find((s) => s.id === id),
           `${place.work} ${id}`,
         ).toBeDefined();
+  });
+  it("has a place for each of the exhibition's works, and the video by the way in", () => {
+    const works = scenography.places.filter((p) => !p.spare);
+    expect(works.map((p) => p.work).sort()).toEqual(
+      [
+        "A Neca da Boneca",
+        "Além das Amarras",
+        "Anatomicamente Estigmatizada",
+        "Aquendada",
+        "Balaio de Bubu",
+        "Brincando de boNECA",
+        "Emaranhados Psíquicos",
+        "Entre Fios & Tramas",
+        "Olhar de Retorno",
+        "Retificada",
+        "TODAFEITAELAÉPERFEITA",
+      ].sort(),
+    );
+    // The installation as a whole is not one of its works.
+    expect(placeOf(scenography, "Casa das boNECAS")).toBeUndefined();
+    const video = placeOf(scenography, "Emaranhados Psíquicos")!;
+    expect(video.position[2]).toBeGreaterThan(5);
+    expect(video.yaw).toBeCloseTo(Math.PI);
+    expect(ENTRE_FIOS_TEXTS).toHaveLength(5);
   });
   it("recognises works by title, with or without accents", () => {
     const at = (title: string) => placeOf(scenography, title)?.work;

@@ -104,4 +104,6 @@ A sala da Linscker recria a montagem de 2024 de "Entre Fios & Tramas". O que é 
 - `src/gallery/scenery/`: tijolo, piso, telhado, tule, fios, título, placas e o que acompanha cada obra. O apoio e a placa só aparecem quando a obra está no lugar; os lugares vazios só aparecem no editor.
 - `src/shared/entreFiosTexts.ts`: os textos de parede, também lidos em "Textos da sala".
 
+As posições seguem as fotos da montagem: o vídeo é projetado na parede da entrada. "Casa das boNECAS" é o nome da instalação inteira, não de uma obra; o tecido com rosto e a mesinha rosa fazem parte do cenário.
+
 Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para serem vistas de onde a pessoa para.
