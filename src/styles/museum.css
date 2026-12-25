@@ -239,7 +239,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin: -6px 0 -6px auto;
+  margin: 0 0 0 auto;
   padding: 0 14px;
   flex-shrink: 0;
   border: 1px solid var(--color-border);
