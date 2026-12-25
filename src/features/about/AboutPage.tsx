@@ -9,13 +9,13 @@ import {
 } from "lucide-react";
 import AppLink from "../../shared/AppLink";
 import type { Page } from "../../app/routes";
+import {
+  ABOUT_FACTS,
+  ABOUT_INTRO,
+  ABOUT_QUOTE,
+} from "../../shared/aboutMuseum";
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
-const facts = [
-  ["Onde", "Museu virtual, a partir de Mato Grosso"],
-  ["O quê", "Obras em 2D, 3D e vídeo, com narrativas"],
-  ["Fase", "Em construção, com trabalho voluntário"],
-];
 const residency = [
   ["Sala própria", "Cada pessoa residente tem uma sala no museu."],
   ["Autoria da expografia", "A pessoa artista decide como montar a sala."],
@@ -39,14 +39,10 @@ export default function AboutPage({
           <h1>
             Sobre o <em>Desvio</em>
           </h1>
-          <p>
-            O Museu do Desvio é uma iniciativa virtual dedicada à valorização,
-            preservação e circulação de produções artísticas dissidentes em Mato
-            Grosso.
-          </p>
+          <p>{ABOUT_INTRO}</p>
         </div>
         <dl className="about-facts">
-          {facts.map(([label, value]) => (
+          {ABOUT_FACTS.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>
@@ -65,10 +61,7 @@ export default function AboutPage({
           <span>01</span> O que é o Desvio?
         </h2>
         <div>
-          <p className="about-quote">
-            Um espaço de memória, encontro e experimentação, em diálogo com as
-            pessoas artistas e suas próprias propostas expográficas.
-          </p>
+          <p className="about-quote">{ABOUT_QUOTE}</p>
           <p>
             O acervo combina obras em duas e três dimensões, exposições
             temporárias e novas linguagens imersivas, respeitando autoria,

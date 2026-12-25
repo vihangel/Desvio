@@ -252,8 +252,13 @@ export default function FoundationsPage({ go }: { go: (page: Page) => void }) {
             <Choice>
               <ul>
                 <li>
-                  As salas ficam em sequência, ligadas por portas, e têm nome. A
-                  sala atual aparece na tela e é anunciada a leitores de tela.
+                  A visita começa numa recepção com um mapa do museu, que mostra
+                  onde a pessoa está. O mapa acompanha a visita em todas as
+                  salas, também como lista.
+                </li>
+                <li>
+                  Cada porta diz para onde leva. O nome do lugar atual aparece
+                  na tela e é anunciado a leitores de tela.
                 </li>
                 <li>
                   Na visita guiada, um guia caminha até a próxima obra e a

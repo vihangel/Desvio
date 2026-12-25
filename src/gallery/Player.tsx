@@ -1,17 +1,28 @@
-import type { GalleryNavigation, GuideState } from "./types";
+import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import { useRef, useEffect } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mobileInput } from "./mobileControls";
 import Walk, { eachStep, facingError, turnTowards } from "./Walk";
-import { planPath, viewingSpot, type FloorPoint } from "./walkPath";
+import { planPath, viewingSpot } from "./walkPath";
+import {
+  arrivalSpot,
+  RECEPTION,
+  spaceAt,
+  spaceById,
+  standingSpot,
+  stepTo,
+  type FloorPlan,
+  type FloorPoint,
+} from "../domain/floorPlan";
 const EYE_HEIGHT = 1.7;
 const STEP = 0.7; // metres covered by each step of the guided walk
 export default function Player({
   enabled,
-  onRoom,
+  onSpace,
   jumpTo,
-  roomCount,
+  plan,
+  visitor,
   guided,
   obstacles,
   guide,
@@ -21,9 +32,10 @@ export default function Player({
   guided: boolean;
   obstacles: FloorPoint[];
   onArrive: () => void;
-  roomCount: number;
+  plan: FloorPlan;
+  visitor: React.RefObject<VisitorState>;
   enabled: boolean;
-  onRoom: (room: number) => void;
+  onSpace: (id: string) => void;
   jumpTo: GalleryNavigation;
 }) {
   const { camera, gl } = useThree();
@@ -31,7 +43,7 @@ export default function Player({
   const yaw = useRef(0),
     pitch = useRef(0);
   const look = useRef(false);
-  const lastRoom = useRef(-1);
+  const lastSpace = useRef("");
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const activePointer = useRef<number | null>(null);
@@ -42,10 +54,14 @@ export default function Player({
   } | null>(null);
   const obstaclesRef = useRef(obstacles);
   obstaclesRef.current = obstacles;
+  const planRef = useRef(plan);
+  planRef.current = plan;
   let previousX = 0,
     previousY = 0;
   useEffect(() => {
-    camera.position.set(0, EYE_HEIGHT, 3.3);
+    // Everyone comes in through the reception.
+    const start = arrivalSpot(spaceById(planRef.current, RECEPTION));
+    camera.position.set(start.x, EYE_HEIGHT, start.z);
     camera.rotation.order = "YXZ";
     const kd = (e: KeyboardEvent) => {
       if (!enabledRef.current) return;
@@ -129,29 +145,37 @@ export default function Player({
   useEffect(() => {
     walk.current = null;
     if (!jumpTo.focus) {
-      camera.position.set(0, EYE_HEIGHT, 3.3 - 12 * jumpTo.room);
+      const { x, z } = arrivalSpot(spaceById(planRef.current, jumpTo.space));
+      camera.position.set(x, EYE_HEIGHT, z);
+      yaw.current = 0;
+      pitch.current = 0;
       return;
     }
-    const spot = viewingSpot(jumpTo.focus, obstaclesRef.current);
+    const { lookAt, ...ideal } = viewingSpot(
+      jumpTo.focus,
+      obstaclesRef.current,
+    );
+    const spot = standingSpot(planRef.current, ideal);
     if (jumpTo.walk) {
       look.current = false;
       walk.current = {
         path: new Walk(
           planPath(
+            planRef.current,
             { x: camera.position.x, z: camera.position.z },
             spot,
             obstaclesRef.current,
           ),
         ),
-        lookAt: spot.lookAt,
+        lookAt,
       };
       return;
     }
     camera.position.set(spot.x, EYE_HEIGHT, spot.z);
-    camera.lookAt(new THREE.Vector3(...spot.lookAt));
+    camera.lookAt(new THREE.Vector3(...lookAt));
     yaw.current = camera.rotation.y;
     pitch.current = camera.rotation.x;
-  }, [camera, jumpTo.room, jumpTo.version, jumpTo.focus, jumpTo.walk]);
+  }, [camera, jumpTo.space, jumpTo.version, jumpTo.focus, jumpTo.walk]);
   // Leaving the guided visit halfway hands the controls back on the spot.
   useEffect(() => {
     if (!guided) walk.current = null;
@@ -231,30 +255,21 @@ export default function Player({
       d.addScaledVector(s, mobileInput.strafe);
       if (d.lengthSq()) {
         d.normalize().multiplyScalar(Math.min(delta, 0.05) * 3.2);
-        const p = camera.position.clone().add(d);
-        p.x = THREE.MathUtils.clamp(p.x, -4.65, 4.65);
-        p.z = THREE.MathUtils.clamp(p.z, 6 - roomCount * 12 + 0.25, 5.7);
-        if (
-          Array.from({ length: roomCount - 1 }, (_, i) => -6 - i * 12).some(
-            (z) =>
-              (camera.position.z > z && p.z <= z) ||
-              (camera.position.z < z && p.z >= z),
-          )
-        ) {
-          if (Math.abs(p.x) > 1.55) p.z = camera.position.z;
-        }
-        camera.position.copy(p);
+        const { x, z } = stepTo(
+          plan,
+          camera.position,
+          camera.position.clone().add(d),
+        );
+        camera.position.set(x, EYE_HEIGHT, z);
       }
       camera.position.y = EYE_HEIGHT;
     }
-    const room = THREE.MathUtils.clamp(
-      Math.floor((6 - camera.position.z) / 12),
-      0,
-      roomCount - 1,
-    );
-    if (lastRoom.current !== room) {
-      lastRoom.current = room;
-      onRoom(room);
+    const { x, z } = camera.position;
+    visitor.current = { x, z, yaw: yaw.current };
+    const { id } = spaceAt(plan, { x, z });
+    if (lastSpace.current !== id) {
+      lastSpace.current = id;
+      onSpace(id);
     }
   });
   return null;

@@ -178,6 +178,8 @@ header {
     .tour,
     .video-watch-action,
     .sound-toggle,
+    .about-museum,
+    .museum-map,
     .room-works
   ) {
   zoom: 1.15;
@@ -192,6 +194,8 @@ header {
     .tour,
     .video-watch-action,
     .sound-toggle,
+    .about-museum,
+    .museum-map,
     .room-works
   ) {
   zoom: 1.3;
@@ -236,6 +240,8 @@ header {
     .help,
     .video-watch-action,
     .sound-toggle,
+    .about-museum,
+    .museum-map,
     .room-works,
     .callout,
     .chip,

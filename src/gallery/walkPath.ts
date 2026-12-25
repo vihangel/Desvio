@@ -1,11 +1,12 @@
 import type { Placement } from "../domain/entities";
-import { ROOM_DEPTH } from "../domain/constants";
+import {
+  doorsBetween,
+  spaceAt,
+  type FloorPlan,
+  type FloorPoint,
+} from "../domain/floorPlan";
 // Floor geometry of the guided walk: where to stand and how to get there.
-export interface FloorPoint {
-  x: number;
-  z: number;
-}
-const SIDE = 4.3; // furthest anyone stands from the corridor's centre line
+const SIDE = 4.3; // furthest anyone stands from a room's centre line
 const DOOR_SIDE = 0.7; // the doorway is 3.4 m wide; keep well inside it
 const DOOR_MARGIN = 0.7;
 const PEDESTAL_RADIUS = 1.35; // how far around a pedestal people walk
@@ -46,13 +47,12 @@ export function viewingSpot(
 }
 // The guide waits beside the work, on the side that leads further in, so the
 // work stays in full view.
-export function guideSpot(placement: Placement, room: number): FloorPoint {
+export function guideSpot(placement: Placement, room: FloorPoint): FloorPoint {
   const [x, , z] = placement.position;
   const normal = facing(placement);
   const object = isObject(placement);
   const forward = object ? 0.4 : 0.8;
   const aside = object ? 1.5 : 1.35;
-  const depth = -room * ROOM_DEPTH;
   const spots = [1, -1]
     .map((side) => ({
       x: x + normal.x * forward + normal.z * aside * side,
@@ -60,34 +60,47 @@ export function guideSpot(placement: Placement, room: number): FloorPoint {
     }))
     .sort((a, b) => a.z - b.z || b.x - a.x);
   const spot =
-    spots.find((p) => Math.abs(p.x) <= SIDE && Math.abs(p.z - depth) <= 5.2) ??
-    spots[0];
+    spots.find(
+      (p) => Math.abs(p.x - room.x) <= SIDE && Math.abs(p.z - room.z) <= 5.2,
+    ) ?? spots[0];
   return {
-    x: clamp(spot.x, -SIDE, SIDE),
-    z: clamp(spot.z, depth - 5.2, depth + 5.2),
+    x: clamp(spot.x, room.x - SIDE, room.x + SIDE),
+    z: clamp(spot.z, room.z - 5.2, room.z + 5.2),
   };
 }
-// Doorways crossed on the way, as one point on each side of the wall.
-function throughDoors(from: FloorPoint, to: FloorPoint): FloorPoint[] {
-  const roomAt = (z: number) => Math.floor((ROOM_DEPTH / 2 - z) / ROOM_DEPTH);
-  const first = roomAt(from.z);
-  const last = roomAt(to.z);
-  const step = Math.sign(last - first);
+// Doorways crossed on the way, as one point on each side of the wall, and the
+// middle of the open spaces walked across.
+function throughDoors(
+  plan: FloorPlan,
+  from: FloorPoint,
+  to: FloorPoint,
+): FloorPoint[] {
   const points = [from];
-  for (let room = first; room !== last; room += step) {
-    const door = -ROOM_DEPTH / 2 - Math.min(room, room + step) * ROOM_DEPTH;
+  let here = spaceAt(plan, from);
+  const doors = doorsBetween(plan, from, to);
+  doors.forEach((door, i) => {
     const previous = points[points.length - 1];
-    const t = (door - previous.z) / (to.z - previous.z);
+    const side = Math.sign(here.z - door.z);
+    const t = clamp((door.z - previous.z) / (to.z - previous.z || 1), 0, 1);
     const x = clamp(
       previous.x + (to.x - previous.x) * t,
-      -DOOR_SIDE,
-      DOOR_SIDE,
+      door.x - DOOR_SIDE,
+      door.x + DOOR_SIDE,
     );
+    // Out of the reception clear of the benches by the glass wall.
+    if (here.kind === "reception" && previous.z > door.z + 3)
+      points.push({ x: door.x * 0.6, z: door.z + 3 });
     points.push(
-      { x, z: door + step * DOOR_MARGIN },
-      { x, z: door - step * DOOR_MARGIN },
+      { x, z: door.z + side * DOOR_MARGIN },
+      { x, z: door.z - side * DOOR_MARGIN },
     );
-  }
+    const next = door.between.find((id) => id !== here.id);
+    here = plan.spaces.find((s) => s.id === next) ?? here;
+    if (i < doors.length - 1 && here.kind === "passage")
+      points.push({ x: 0, z: here.z });
+    if (i < doors.length - 1 && here.kind === "reception")
+      points.push({ x: 0, z: door.z + 2.6 });
+  });
   return [...points, to];
 }
 // A point beside the obstacle when the straight line would run into it.
@@ -95,6 +108,7 @@ function detour(
   from: FloorPoint,
   to: FloorPoint,
   obstacle: FloorPoint,
+  centre: number,
 ): FloorPoint | null {
   const dx = to.x - from.x;
   const dz = to.z - from.z;
@@ -113,21 +127,26 @@ function detour(
       ? { x: offX / gap, z: offZ / gap }
       : { x: -dz / length, z: dx / length };
   return {
-    x: clamp(obstacle.x + away.x * PEDESTAL_RADIUS, -SIDE, SIDE),
+    x: clamp(
+      obstacle.x + away.x * PEDESTAL_RADIUS,
+      centre - SIDE,
+      centre + SIDE,
+    ),
     z: obstacle.z + away.z * PEDESTAL_RADIUS,
   };
 }
 export function planPath(
+  plan: FloorPlan,
   from: FloorPoint,
   to: FloorPoint,
   obstacles: FloorPoint[] = [],
 ): FloorPoint[] {
-  const route = throughDoors(from, to);
+  const route = throughDoors(plan, from, to);
   const path = [route[0]];
   for (const next of route.slice(1)) {
     const previous = path[path.length - 1];
     const around = obstacles
-      .map((o) => detour(previous, next, o))
+      .map((o) => detour(previous, next, o, spaceAt(plan, o).x))
       .filter((p) => p !== null)
       .sort(
         (a, b) =>

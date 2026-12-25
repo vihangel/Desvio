@@ -154,7 +154,7 @@ export default function StageCanvas({
         maxDistance={30}
       />
       <group position={[0, 0, centre]}>
-        <RoomShell room={shown} ceiling={false} />
+        <RoomShell room={shown} inMuseum={false} />
         <RoomLights room={shown} />
         {layout.lights.map((l) => (
           <LightMarker

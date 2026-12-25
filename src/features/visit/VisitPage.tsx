@@ -1,20 +1,44 @@
-import type { GalleryNavigation } from "../../gallery/types";
-import { lazy, Suspense, useState, useCallback, useMemo } from "react";
-import { Compass, Info, List, Volume2, VolumeX } from "lucide-react";
+import type { GalleryNavigation, VisitorState } from "../../gallery/types";
+import { lazy, Suspense, useState, useCallback, useMemo, useRef } from "react";
+import {
+  BookOpen,
+  Compass,
+  Info,
+  List,
+  Map,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import type { Artwork, ExhibitionRoom } from "../../domain/entities";
+import {
+  arrivalSpot,
+  floorPlan,
+  placeInPlan,
+  RECEPTION,
+  spaceById,
+} from "../../domain/floorPlan";
 import { tourStops } from "../../domain/tour";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
+import MapPanel from "./MapPanel";
 import MobileJoystick from "./MobileJoystick";
 import TourPanel from "./TourPanel";
+// What to do in the spaces that are not rooms.
+const HINTS = {
+  reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
+  lounge: "Uma pausa entre as salas.",
+  passage: "Liga as salas dos dois lados do museu.",
+  room: "",
+};
 const Gallery = lazy(() => import("../../gallery/Gallery"));
 export default function VisitPage({
-  works,
+  works: storedWorks,
   rooms,
   onSelect,
   disabled,
   initialGuided,
   initialWorkId,
+  onAbout,
 }: {
   works: Artwork[];
   rooms: ExhibitionRoom[];
@@ -22,6 +46,7 @@ export default function VisitPage({
   disabled: boolean;
   initialGuided: boolean;
   initialWorkId?: string;
+  onAbout?: () => void;
 }) {
   const { sound, brightRooms } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
@@ -32,38 +57,60 @@ export default function VisitPage({
       ),
     [],
   );
-  const [room, setRoom] = useState(0);
-  const [listOpen, setListOpen] = useState(false);
-  const tour = useMemo(() => tourStops(works), [works]);
+  const plan = useMemo(() => floorPlan(rooms), [rooms]);
+  const works = useMemo(
+    () => placeInPlan(plan, storedWorks),
+    [plan, storedWorks],
+  );
+  const visitor = useRef<VisitorState>({
+    ...arrivalSpot(spaceById(plan, RECEPTION)),
+    yaw: 0,
+  });
+  const [open, setOpen] = useState<"works" | "map" | null>(null);
+  const toggle = (panel: "works" | "map") =>
+    setOpen(open === panel ? null : panel);
+  const tour = useMemo(() => tourStops(works, plan), [works, plan]);
   const [jumpTo, setJumpTo] = useState<GalleryNavigation>(() => {
     const first = initialGuided ? tour[0] : undefined;
     if (first)
       return {
-        room: first.room,
+        space: first.roomId,
         version: 0,
         focus: first.placement,
         walk: !prefersReducedMotion(),
       };
     const work = works.find((w) => w.id === initialWorkId);
-    return { room: work?.room ?? 0, version: 0, focus: work?.placement };
+    return {
+      space: work?.roomId ?? RECEPTION,
+      version: 0,
+      focus: work?.placement,
+    };
   });
+  const [here, setHere] = useState(initialWorkId ? jumpTo.space : RECEPTION);
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
   // On the way to the current stop of the guided visit.
   const [walking, setWalking] = useState(!!jumpTo.walk);
   const index = tour.length ? stop % tour.length : 0;
   const current = tour[index];
-  const activeRoom = rooms.find((r) => r.order === room) ?? rooms[0];
+  const space = spaceById(plan, here);
+  const activeRoom = space.room;
+  const destinations = [
+    { id: RECEPTION, label: "Recepção" },
+    ...[...rooms]
+      .sort((a, b) => a.order - b.order)
+      .map((r) => ({ id: r.id, label: `${r.order + 1} · ${r.name}` })),
+  ];
   const roomWorks = works.filter((w) => w.roomId === activeRoom?.id);
-  const jump = (order: number) => {
+  const jump = useCallback((id: string) => {
     setWalking(false);
-    setJumpTo((j) => ({ room: order, version: j.version + 1 }));
-  };
+    setJumpTo((j) => ({ space: id, version: j.version + 1 }));
+  }, []);
   // Takes the visitor to a work, without opening it: at once, or on foot.
   const goTo = (work: Artwork, walk = false) => {
     setWalking(walk);
     setJumpTo((j) => ({
-      room: work.room,
+      space: work.roomId,
       version: j.version + 1,
       focus: work.placement,
       walk,
@@ -90,10 +137,13 @@ export default function VisitPage({
         <Suspense fallback={<p>Carregando museu…</p>}>
           <Gallery
             works={works}
-            rooms={rooms}
+            plan={plan}
+            visitor={visitor}
             jumpTo={jumpTo}
             onSelect={onSelect}
-            onRoom={setRoom}
+            onSpace={setHere}
+            onGoTo={jump}
+            onAbout={onAbout}
             onVideoFocus={videoFocus}
             enabled={!disabled}
             brightRooms={brightRooms}
@@ -103,41 +153,43 @@ export default function VisitPage({
         </Suspense>
       </div>
       <p className="sr-only" aria-live="polite">
-        {activeRoom &&
-          `Sala ${activeRoom.order + 1} de ${rooms.length}: ${activeRoom.name}. ${roomWorks.length} obra(s).`}
+        {activeRoom
+          ? `Sala ${activeRoom.order + 1} de ${rooms.length}: ${activeRoom.name}. ${roomWorks.length} obra(s).`
+          : `${space.name}.`}
       </p>
       <div className="viewer-top">
-        {activeRoom && (
-          <div className="scene-title">
-            <small>
-              SALA {activeRoom.order + 1} DE {rooms.length}
-            </small>
-            <h2>{activeRoom.name}</h2>
-            <p>{activeRoom.subtitle}</p>
-          </div>
-        )}
+        <div className="scene-title">
+          <small>
+            {activeRoom
+              ? `SALA ${activeRoom.order + 1} DE ${rooms.length}`
+              : "MUSEU VIRTUAL"}
+          </small>
+          <h2>{space.name}</h2>
+          <p>{activeRoom?.subtitle ?? HINTS[space.kind]}</p>
+        </div>
         <nav className="room-picker" aria-label="Salas">
-          {rooms.map((r) => (
+          {destinations.map(({ id, label }) => (
             <button
-              key={r.id}
-              className={room === r.order ? "active" : ""}
-              aria-current={room === r.order ? "location" : undefined}
-              onClick={() => jump(r.order)}
+              key={id}
+              className={here === id ? "active" : ""}
+              aria-current={here === id ? "location" : undefined}
+              onClick={() => jump(id)}
             >
-              {r.order + 1} · {r.name}
+              {label}
             </button>
           ))}
         </nav>
         {/* Phones: one compact control instead of a stack of buttons. */}
         <label className="room-select">
           <span className="sr-only">Ir para a sala</span>
-          <select
-            value={activeRoom?.order ?? 0}
-            onChange={(e) => jump(Number(e.target.value))}
-          >
-            {rooms.map((r) => (
-              <option key={r.id} value={r.order}>
-                Sala {r.order + 1} · {r.name}
+          <select value={here} onChange={(e) => jump(e.target.value)}>
+            {/* The lounge and the passage are only listed while there. */}
+            {!destinations.some((d) => d.id === here) && (
+              <option value={here}>{space.name}</option>
+            )}
+            {destinations.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
               </option>
             ))}
           </select>
@@ -167,42 +219,64 @@ export default function VisitPage({
             {sound ? "Som ligado" : "Som desligado"}
           </span>
         </button>
-        <div className="room-works">
-          <button
-            aria-expanded={listOpen}
-            aria-controls="room-works-list"
-            onClick={() => setListOpen(!listOpen)}
-          >
-            <List size={18} aria-hidden="true" />
-            <span className="tool-label">Obras desta sala</span>
-            <span className="tool-count">{roomWorks.length}</span>
+        {onAbout && here === RECEPTION && (
+          <button className="about-museum" onClick={onAbout}>
+            <BookOpen size={18} aria-hidden="true" />
+            <span className="tool-label">Sobre o museu</span>
           </button>
-          {listOpen && (
-            <ul id="room-works-list">
-              {roomWorks.map((w) => (
-                <li key={w.id}>
-                  <button onClick={() => onSelect(w)}>
-                    <b>{w.title}</b>
-                    <small>
-                      {[w.author, w.kind].filter(Boolean).join(" · ")}
-                    </small>
-                  </button>
-                  <button
-                    className="go-to-work"
-                    aria-label={`Ir até ${w.title}`}
-                    onClick={() => {
-                      goTo(w);
-                      setListOpen(false);
-                    }}
-                  >
-                    Ir até
-                  </button>
-                </li>
-              ))}
-              {!roomWorks.length && <li>Esta sala ainda não tem obras.</li>}
-            </ul>
-          )}
-        </div>
+        )}
+        <MapPanel
+          plan={plan}
+          here={here}
+          visitor={visitor}
+          open={open === "map"}
+          onToggle={() => toggle("map")}
+          onGoTo={(id) => {
+            jump(id);
+            setOpen(null);
+          }}
+        >
+          <Map size={18} aria-hidden="true" />
+          <span className="tool-label">Mapa</span>
+        </MapPanel>
+        {activeRoom && (
+          <div className="room-works">
+            <button
+              aria-expanded={open === "works"}
+              aria-controls="room-works-list"
+              onClick={() => toggle("works")}
+            >
+              <List size={18} aria-hidden="true" />
+              <span className="tool-label">Obras desta sala</span>
+              <span className="tool-count">{roomWorks.length}</span>
+            </button>
+            {open === "works" && (
+              <ul id="room-works-list">
+                {roomWorks.map((w) => (
+                  <li key={w.id}>
+                    <button onClick={() => onSelect(w)}>
+                      <b>{w.title}</b>
+                      <small>
+                        {[w.author, w.kind].filter(Boolean).join(" · ")}
+                      </small>
+                    </button>
+                    <button
+                      className="go-to-work"
+                      aria-label={`Ir até ${w.title}`}
+                      onClick={() => {
+                        goTo(w);
+                        setOpen(null);
+                      }}
+                    >
+                      Ir até
+                    </button>
+                  </li>
+                ))}
+                {!roomWorks.length && <li>Esta sala ainda não tem obras.</li>}
+              </ul>
+            )}
+          </div>
+        )}
         <button
           className="guide-toggle"
           aria-pressed={guided}

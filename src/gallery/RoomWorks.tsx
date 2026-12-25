@@ -5,7 +5,8 @@ import AssetBoundary from "./AssetBoundary";
 import Painting from "./Painting";
 import Sculpture from "./Sculpture";
 import VideoArtwork from "./VideoArtwork";
-// The works of one room, in corridor coordinates (as they are stored).
+// The works of one room, where their placements say: the editor passes them as
+// stored, the museum already moved to its floor plan.
 export default function RoomWorks({
   room,
   works,

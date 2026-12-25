@@ -1,8 +1,6 @@
-import type { GalleryNavigation } from "./types";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect } from "react";
-import type { Artwork, ExhibitionRoom } from "../domain/entities";
-import Scene from "./Scene";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import Scene, { type SceneProps } from "./Scene";
 function ResponsiveCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
@@ -21,30 +19,30 @@ function ResponsiveCamera() {
   return null;
 }
 
-export default function Gallery(props: {
-  onSelect: (a: Artwork) => void;
-  onVideoFocus: (art: Artwork, focused: boolean) => void;
-  onRoom: (r: number) => void;
-  enabled: boolean;
-  works: Artwork[];
-  rooms: ExhibitionRoom[];
-  jumpTo: GalleryNavigation;
-  brightRooms?: boolean;
-  guided?: boolean;
-  // The guided walk reached the work.
-  onArrive?: () => void;
-}) {
+// Mounted with the scene, once everything it waits for has loaded.
+function Ready({ onReady }: { onReady: () => void }) {
+  useEffect(onReady, [onReady]);
+  return null;
+}
+
+export default function Gallery(props: SceneProps) {
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      style={{ touchAction: "none" }}
-      shadows
-      camera={{ fov: 50, near: 0.1, far: 65, position: [0, 1.7, 3.3] }}
-    >
-      <ResponsiveCamera />
-      <Suspense fallback={null}>
-        <Scene {...props} />
-      </Suspense>
-    </Canvas>
+    <>
+      <Canvas
+        dpr={[1, 1.5]}
+        style={{ touchAction: "none" }}
+        shadows
+        camera={{ fov: 50, near: 0.1, far: 65 }}
+      >
+        <ResponsiveCamera />
+        <Suspense fallback={null}>
+          <Scene {...props} />
+          <Ready onReady={onReady} />
+        </Suspense>
+      </Canvas>
+      {!ready && <p className="scene-loading">Carregando museu…</p>}
+    </>
   );
 }

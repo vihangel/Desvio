@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-// General light shared by the whole corridor. It follows the general level of
+// General light shared by the whole museum. It casts no shadows (every room has
+// a ceiling); shadows come from the rooms' own spots. It follows the general level of
 // the room being visited (1 = the original gallery), easing between rooms.
 export default function SceneLighting({
   level,
@@ -31,7 +32,6 @@ export default function SceneLighting({
         ref={sun}
         position={[3, 7, 2]}
         intensity={1.8 * target}
-        castShadow
       />
     </>
   );

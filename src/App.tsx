@@ -164,6 +164,7 @@ export default function App() {
                 onSelect={setSelected}
                 disabled={!!selected}
                 initialGuided={guided}
+                onAbout={() => navigate("about")}
               />
             )}
             {page === "preview" && LocalPreviewPage && (

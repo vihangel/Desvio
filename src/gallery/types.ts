@@ -5,8 +5,15 @@ export interface GuideState {
   z: number;
   walking: boolean;
 }
+// Where the visitor is, updated every frame for the maps.
+export interface VisitorState {
+  x: number;
+  z: number;
+  yaw: number;
+}
 export interface GalleryNavigation {
-  room: number;
+  // Id of a space of the floor plan.
+  space: string;
   version: number;
   focus?: Placement;
   // Walk to `focus` instead of appearing there.

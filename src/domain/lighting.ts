@@ -15,9 +15,16 @@ const ORIGINAL_LIGHT = {
   distance: 7,
 };
 export const DEFAULT_WALL = "#ebe7df";
-export function defaultAmbience(room: Pick<ExhibitionRoom, "order">) {
+// How a room looks until someone picks its colours in the editor. Linscker's is
+// pink, like the exhibition "Entre Fios & Tramas".
+const STARTING_WALLS: Record<string, string> = {
+  "00000000-0000-4000-8000-000000000010": "#dba39b",
+};
+export function defaultAmbience(
+  room: Pick<ExhibitionRoom, "order"> & { id?: string },
+) {
   return {
-    wallColor: DEFAULT_WALL,
+    wallColor: STARTING_WALLS[room.id ?? ""] ?? DEFAULT_WALL,
     floorColor: room.order === 1 ? "#beb3a2" : "#d2c7b5",
     ambient: 1,
   } satisfies RoomAmbience;

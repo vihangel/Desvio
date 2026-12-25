@@ -1,40 +1,53 @@
 import { useMemo, useRef, useState } from "react";
-import type { GalleryNavigation, GuideState } from "./types";
-import type { Artwork, ExhibitionRoom } from "../domain/entities";
+import type { GalleryNavigation, GuideState, VisitorState } from "./types";
+import type { Artwork } from "../domain/entities";
+import { connected, spaceById, type FloorPlan } from "../domain/floorPlan";
 import { roomAmbience } from "../domain/lighting";
-import { ROOM_DEPTH } from "../domain/constants";
-import Corridor from "./Corridor";
+import DoorSigns from "./DoorSigns";
 import Guide from "./Guide";
 import Player from "./Player";
+import Reception from "./Reception";
 import RoomLights from "./RoomLights";
 import RoomShell from "./RoomShell";
 import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
+import { Lounge, Passage } from "./SharedSpaces";
 import { isObject } from "./walkPath";
-export default function Scene({
-  onSelect,
-  onVideoFocus,
-  onRoom,
-  enabled,
-  works,
-  jumpTo,
-  rooms,
-  brightRooms = false,
-  guided = false,
-  onArrive,
-}: {
+export interface SceneProps {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
-  onRoom: (r: number) => void;
+  // The visitor walked into another space of the plan.
+  onSpace: (id: string) => void;
+  // Asked on the reception's map to go somewhere.
+  onGoTo: (space: string) => void;
+  onAbout?: () => void;
   enabled: boolean;
+  // Works already placed in the plan (see placeInPlan).
   works: Artwork[];
-  rooms: ExhibitionRoom[];
+  plan: FloorPlan;
+  visitor: React.RefObject<VisitorState>;
   jumpTo: GalleryNavigation;
   brightRooms?: boolean;
   guided?: boolean;
+  // The guided walk reached the work.
   onArrive?: () => void;
-}) {
-  const [current, setCurrent] = useState(jumpTo.room);
+}
+export default function Scene({
+  onSelect,
+  onVideoFocus,
+  onSpace,
+  onGoTo,
+  onAbout,
+  enabled,
+  works,
+  jumpTo,
+  plan,
+  visitor,
+  brightRooms = false,
+  guided = false,
+  onArrive,
+}: SceneProps) {
+  const [current, setCurrent] = useState(jumpTo.space);
   const guide = useRef<GuideState>({ x: 0, z: 0, walking: false });
   // Pedestals the guided walk goes around.
   const obstacles = useMemo(
@@ -47,7 +60,7 @@ export default function Scene({
         })),
     [works],
   );
-  const here = rooms.find((r) => r.order === current) ?? rooms[0];
+  const here = spaceById(plan, current).room;
   return (
     <>
       <color attach="background" args={["#dfdad0"]} />
@@ -56,11 +69,12 @@ export default function Scene({
         minimum={brightRooms ? 0.8 : 0}
       />
       <Player
-        roomCount={rooms.length}
+        plan={plan}
+        visitor={visitor}
         enabled={enabled}
-        onRoom={(room) => {
-          setCurrent(room);
-          onRoom(room);
+        onSpace={(space) => {
+          setCurrent(space);
+          onSpace(space);
         }}
         jumpTo={jumpTo}
         guided={guided}
@@ -70,24 +84,37 @@ export default function Scene({
       />
       {guided && (
         <Guide
+          plan={plan}
           state={guide}
           jumpTo={jumpTo}
           obstacles={obstacles}
           enabled={enabled}
         />
       )}
-      {rooms.map((room) => {
-        // Only the room in view and its neighbours keep their lights on;
-        // only the room in view casts shadows.
-        const distance = Math.abs(room.order - current);
+      <Reception
+        plan={plan}
+        visitor={visitor}
+        onGoTo={onGoTo}
+        onAbout={onAbout}
+      />
+      <DoorSigns plan={plan} />
+      {plan.spaces.map((space) => {
+        const { room } = space;
+        if (space.kind === "lounge")
+          return <Lounge key={space.id} space={space} />;
+        if (space.kind === "passage")
+          return <Passage key={space.id} space={space} />;
+        if (!room) return null;
         return (
-          <group key={room.id}>
-            <group position={[0, 0, -room.order * ROOM_DEPTH]}>
+          <group key={space.id}>
+            <group position={[space.x, 0, space.z]}>
               <RoomShell room={room} />
+              {/* Only the room in view and those next to it keep their lights
+                  on; only the room in view casts shadows. */}
               <RoomLights
                 room={room}
-                lit={distance <= 1}
-                shadows={distance === 0}
+                lit={connected(plan, space.id, current)}
+                shadows={space.id === current}
               />
             </group>
             <RoomWorks
@@ -100,7 +127,6 @@ export default function Scene({
           </group>
         );
       })}
-      <Corridor roomCount={rooms.length} />
     </>
   );
 }

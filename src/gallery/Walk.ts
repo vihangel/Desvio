@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { FloorPoint } from "./walkPath";
+import type { FloorPoint } from "../domain/floorPlan";
 const PACE = 1.9; // metres per second, a calm walk
 const LONGEST = 8; // seconds; long ways are walked faster
 const angleBetween = (from: number, to: number) =>

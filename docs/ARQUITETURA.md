@@ -17,7 +17,23 @@
 
 `MediaAsset` separa imagem/modelo, texto alternativo, créditos e autorização. `src` é resolução de leitura/local; o adaptador remoto armazena `bucket` e `path` e resolve URLs em runtime.
 
-`Placement` relaciona registro, mídia e sala. Salas têm UUID e ordem explícita; slots têm capacidade e tipo. O corredor suporta 1–24 salas. Paredes, limites de navegação e capacidade são derivados das salas; reordenação ajusta a posição das obras junto com suas salas.
+`Placement` relaciona registro, mídia e sala. Salas têm UUID e ordem explícita; slots têm capacidade e tipo. O museu suporta 1–24 salas. Paredes, limites de navegação e capacidade são derivados das salas; reordenação ajusta a posição das obras junto com suas salas.
+
+### Planta do museu
+
+`domain/floorPlan.ts` transforma a lista de salas na planta: recepção na entrada, salas que vão pela ala esquerda e voltam pela direita, passagem no fundo e, com número ímpar de salas, um espaço de convívio no lugar vago. A cena, os limites de caminhada, a visita guiada e os dois mapas (o da parede da recepção e o do botão "Mapa") leem essa planta; criar, renomear ou reordenar uma sala no admin muda todos de uma vez.
+
+As posições das obras continuam **gravadas** em coordenadas de corredor (`z = −ordem × 12`), as mesmas do editor. `placeInPlan` as leva para a planta só na hora de exibir, por isso a planta mudou sem migração.
+
+### Recepção
+
+A recepção é fixa: não aparece no admin. A arquitetura, os móveis e as plantas vêm de `public/models/recepcao.glb`, gerado no Blender por `tools/reception/build.py` com a luz já calculada nas texturas (não custa luz nem sombra no celular). Os textos, o mapa e os letreiros das portas são desenhados pelo site. As medidas do script e de `RECEPTION_SPACE` precisam ser iguais. Se o modelo não carregar, aparecem paredes simples e a visita continua. O texto do painel e o da página Sobre vêm de `shared/aboutMuseum.ts`.
+
+Para refazer o modelo depois de mudar o script:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/reception/build.py
+```
 
 O formulário atual edita uma mídia e uma posição por registro. Os contratos não exigem que URLs ou índices de sala sejam identidade. Múltiplas mídias por registro, participações em outras exposições e versões independentes devem ser implementadas no adaptador remoto e nos respectivos formulários.
 
@@ -59,9 +75,9 @@ O admin (`features/admin`) é dividido assim:
 - `stage/`: o editor 3D da sala (`/admin/salas/<id>/montar`). `useStageLayout` guarda a montagem com desfazer e refazer; `StageCanvas` mostra a sala vista de cima, com o manipulador do drei; `StagePanel` repete tudo como botões e campos, para teclado, leitor de tela e celular. O modo simples só oferece as posições sugeridas e os movimentos que fazem sentido (quadro na parede, objeto no chão); o avançado libera os três eixos, giro, tamanho e todas as propriedades das luzes.
 - `screens/StartScreen`: o início do admin, com as pendências da curadoria ou o passo a passo da artista. `screens/ProfileScreen`: o perfil editado pela própria artista.
 
-As luzes e as cores ficam na sala (`ExhibitionRoom.lights` e `ambience`), em metros a partir do centro da sala; sem elas, a sala usa a luz original (`domain/lighting.ts`). As posições das obras continuam nas coordenadas do corredor. A cena (`gallery/`) foi dividida em `RoomShell` (piso, paredes e teto), `RoomLights`, `RoomWorks`, `Corridor` e `SceneLighting`, a luz geral que acompanha a sala visitada. Só a sala em vista e as vizinhas ficam com as luzes acesas, e só a sala em vista faz sombra.
+As luzes e as cores ficam na sala (`ExhibitionRoom.lights` e `ambience`), em metros a partir do centro da sala; sem elas, a sala usa a luz original (`domain/lighting.ts`). As posições das obras continuam nas coordenadas do corredor. A cena (`gallery/`) foi dividida em `Reception`, `RoomShell` (piso, paredes e teto), `RoomLights`, `RoomWorks`, `SharedSpaces` (convívio e passagem), `DoorSigns` e `SceneLighting`, a luz geral que acompanha a sala visitada. Só a sala em vista e as ligadas a ela por porta ficam com as luzes acesas, e só a sala em vista faz sombra.
 
-Na visita guiada, `domain/tour.ts` ordena as paradas pelo percurso (sala, profundidade e parede). `gallery/walkPath.ts` calcula onde parar e o caminho pelas portas e em volta dos pedestais; `Walk` avança por tempo, não por quadro; `Guide` é o boneco que vai na frente e `Player` leva a câmera atrás dele.
+Na visita guiada, `domain/tour.ts` ordena as paradas pelo percurso (sala, profundidade e parede; na ala da volta, a sala é percorrida do fundo para a frente). `gallery/walkPath.ts` calcula onde parar e o caminho pelas portas e em volta dos pedestais; `Walk` avança por tempo, não por quadro; `Guide` é o boneco que vai na frente e `Player` leva a câmera atrás dele.
 
 `FormPage` é um `<form>` de verdade: Enter salva, e por isso todo outro botão dentro dele precisa de `type="button"` (`tests/forms.test.tsx` confere).
 
