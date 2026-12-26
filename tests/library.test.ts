@@ -7,7 +7,7 @@ import {
   floorPlan,
   LIBRARY,
   MEMORY,
-  planRoute,
+  planRoutes,
   seatAt,
   seatsIn,
   spaceAt,
@@ -68,12 +68,13 @@ describe("library", () => {
   });
   it("leaves the way suggested on the map clear in the memory space", () => {
     const plan = floorPlan(seed.rooms);
-    const route = planRoute(plan);
-    const spots = route.slice(1).flatMap((to, i) =>
-      Array.from({ length: 101 }, (_, n) => ({
-        x: route[i].x + ((to.x - route[i].x) * n) / 100,
-        z: route[i].z + ((to.z - route[i].z) * n) / 100,
-      })),
+    const spots = planRoutes(plan).flatMap((route) =>
+      route.slice(1).flatMap((to, i) =>
+        Array.from({ length: 101 }, (_, n) => ({
+          x: route[i].x + ((to.x - route[i].x) * n) / 100,
+          z: route[i].z + ((to.z - route[i].z) * n) / 100,
+        })),
+      ),
     );
     // Away from the doors, whose walls are not furniture.
     const { z, depth } = spaceById(plan, MEMORY);

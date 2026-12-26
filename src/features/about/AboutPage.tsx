@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   Compass,
   Footprints,
   Library,
@@ -16,6 +17,33 @@ import {
   RESIDENCY,
 } from "../../shared/aboutMuseum";
 import { references, type ReferenceId } from "../../shared/references";
+interface Member {
+  name: string;
+  role: string;
+  // In public/equipe.
+  photo: string;
+  alt: string;
+  links: { label: string; url: string }[];
+}
+const team: Member[] = [
+  {
+    name: "Linscker Marim",
+    role: "Direção",
+    photo: "linscker-marim",
+    alt: "Retrato de Linscker Marim sob um tule rosa, com contas e linhas sobre o rosto e a boca coberta de brilho.",
+    links: [],
+  },
+  {
+    name: "Vih Angel",
+    role: "Codireção e desenvolvimento",
+    photo: "vih-angel",
+    alt: "Retrato de Vih Angel, de camisa escura, sorrindo e olhando para o lado.",
+    links: [
+      { label: "Instagram", url: "https://www.instagram.com/vih.angel" },
+      { label: "Site", url: "https://www.vihangel.com.br" },
+    ],
+  },
+];
 // Institutional page outlined in docs/ROADMAP.md (M5). The wording follows
 // the roadmap's base text and still awaits editorial approval.
 // What the readings brought, in one sentence each. The full text, with what
@@ -147,16 +175,36 @@ export default function AboutPage({
         </h2>
         <div>
           <ul className="about-people">
-            <li>
-              <span aria-hidden="true">LM</span>
-              <b>Linscker Marim</b>
-              <small>Direção</small>
-            </li>
-            <li>
-              <span aria-hidden="true">VA</span>
-              <b>Vih Angel</b>
-              <small>Codireção e desenvolvimento</small>
-            </li>
+            {team.map(({ name, role, photo, alt, links }) => (
+              <li key={name}>
+                <img
+                  src={`/equipe/${photo}.webp`}
+                  alt={alt}
+                  width={480}
+                  height={480}
+                  loading="lazy"
+                />
+                <div>
+                  <b>{name}</b>
+                  <small>{role}</small>
+                  {links.map(({ label, url }) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                      <span className="sr-only">
+                        {" "}
+                        de {name} (abre em nova aba)
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

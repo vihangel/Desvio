@@ -3,6 +3,7 @@ import { Text } from "@react-three/drei";
 import type { ExhibitionRoom } from "../domain/entities";
 import { roomAmbience, roomFloor } from "../domain/lighting";
 import { scenographyFor } from "../domain/scenography";
+import ClosedDoor from "./ClosedDoor";
 import DoorWall from "./DoorWall";
 import Carpet from "./scenery/Carpet";
 import { herringbone } from "./scenery/textures";
@@ -18,7 +19,14 @@ export default function RoomShell({
   inMuseum?: boolean;
 }) {
   const { wallColor, floorColor } = roomAmbience(room);
-  const staged = !!scenographyFor(room);
+  const set = scenographyFor(room);
+  const staged = !!set;
+  // Works hang on it, a little further in than a wall with a doorway.
+  const end = set?.closedEnd ? (
+    <Wall x={0} y={2} z={-5.87} w={10} h={4} d={0.14} color={wallColor} />
+  ) : (
+    <DoorWall z={-5.94} color={wallColor} />
+  );
   const floor = roomFloor(room);
   const bricks = useMemo(
     () => (floor === "bricks" ? herringbone(10, 12) : null),
@@ -50,12 +58,13 @@ export default function RoomShell({
               color={wallColor}
             />
           )}
-          <DoorWall z={-5.94} color={wallColor} />
+          {end}
+          {set?.closedEnd && <ClosedDoor name={room.name} />}
           <DoorWall z={5.94} color={wallColor} />
         </>
       ) : staged ? (
         // Its texts are on this wall.
-        <DoorWall z={-5.94} color={wallColor} />
+        end
       ) : (
         <Text position={[0, 3, -5.75]} fontSize={0.3} color="#585047">
           {room.name.toUpperCase()}

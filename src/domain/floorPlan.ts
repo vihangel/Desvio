@@ -9,6 +9,7 @@ import {
   MEMORY_SEATS,
   MEMORY_WAY,
 } from "./memoryLayout";
+import { scenographyFor, type Nook, type Scenography } from "./scenography";
 // The museum's floor plan, derived from the list of rooms. The 3D scene, the
 // walking limits, the guided route and the map all read it, so a room added in
 // the admin shows up in every one of them.
@@ -65,6 +66,11 @@ export interface FloorPlan {
   taken: Area[];
   // Where people can sit.
   seats: Seat[];
+  // Furniture in the middle of a room, which works stand on.
+  stands: Area[];
+  // The walls built inside the rooms, and the corners behind them.
+  partitions: Area[];
+  nooks: Nook[];
 }
 export const RECEPTION = "reception";
 export const LIBRARY = "library";
@@ -154,6 +160,9 @@ export const cages = (spaces: Space[]): Area[] =>
       round: true,
     };
   });
+// Whether the way further in is walled up.
+const endsHere = ({ room }: Space) =>
+  !!room && !!scenographyFor(room)?.closedEnd;
 export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
   const ordered = [...rooms].sort((a, b) => a.order - b.order);
   const rows = Math.ceil(ordered.length / 2);
@@ -206,13 +215,28 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     outline: rectangle(0, end - MEMORY_DEPTH / 2, WING * 4, MEMORY_DEPTH),
   };
   const entrance = reception();
+  const within = <T extends FloorPoint>(
+    parts: (set: Scenography) => T[],
+  ): T[] =>
+    [...left, ...right].flatMap((space) => {
+      const set = space.room && scenographyFor(space.room);
+      return set ? parts(set).map((part) => moved(part, space)) : [];
+    });
+  const partitions = within((set) => set.partitions);
+  const stands = within((set) => set.stands);
   const doors = [left, right].flatMap((wing, side) => {
     const chain = [entrance, ...wing, library, memory];
-    return chain.slice(1).map((space, i): Door => ({
-      x: side ? WING : -WING,
-      z: HALF_ROOM - i * ROOM_DEPTH,
-      between: [chain[i].id, space.id],
-    }));
+    return chain.slice(1).flatMap((space, i): Door[] =>
+      endsHere(chain[i])
+        ? []
+        : [
+            {
+              x: side ? WING : -WING,
+              z: HALF_ROOM - i * ROOM_DEPTH,
+              between: [chain[i].id, space.id],
+            },
+          ],
+    );
   });
   const furniture = [
     { x: 0, z: 0 },
@@ -241,6 +265,9 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       ...furniture,
       ...FRONT_FURNITURE,
       ...cages([...left, ...right]),
+      ...partitions,
+      // Round, so that people take its corners in a curve.
+      ...stands.map((stand) => ({ ...stand, round: true })),
       ...LIBRARY_FURNITURE.map((f) => moved(f, library)),
       ...MEMORY_FURNITURE.map((f) => moved(f, memory)),
     ],
@@ -251,6 +278,15 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       ...seats(LIBRARY_SEATS, library),
       ...seats(MEMORY_SEATS, memory),
     ],
+    stands,
+    partitions,
+    nooks: [...left, ...right].flatMap((space) => {
+      const set = space.room && scenographyFor(space.room);
+      return (set?.nooks ?? []).map((nook) => ({
+        ...moved(nook, space),
+        way: nook.way.map((point) => moved(point, space)),
+      }));
+    }),
   };
 }
 // How deep inside the space a point is: distance to the closest wall, negative
@@ -303,9 +339,13 @@ export function stepTo(plan: FloorPlan, from: FloorPoint, to: FloorPoint) {
     ) ?? from
   );
 }
+const faceAWall = (room?: ExhibitionRoom) =>
+  !!room && !!scenographyFor(room)?.partitions.length;
 // Where people arrive in a space: a few steps in, looking further ahead.
-export function arrivalSpot({ kind, x, z }: Space): FloorPoint {
+export function arrivalSpot({ kind, x, z, room }: Space): FloorPoint {
   if (kind === "reception") return { x: 0, z: RECEPTION_SPACE.front - 1.1 };
+  // As far as possible from the wall in front of the way in.
+  if (faceAWall(room)) return { x, z: z + 5.5 };
   return { x, z: z + (kind === "memory" ? 4.5 : 5.2) };
 }
 // Which way to look on arriving: at the cage, which a phone would leave out of
@@ -355,7 +395,11 @@ export function scatteredArrival(
 ): FloorPoint {
   const spot = arrivalSpot(space);
   // Closer together where there is a phrase to read, which a phone would crop.
-  const [aside, ahead] = space.kind === "memory" ? [0.8, 0.5] : [3.6, 1.6];
+  const [aside, ahead] = faceAWall(space.room)
+    ? [0.4, 0.4]
+    : space.kind === "memory"
+      ? [0.8, 0.5]
+      : [3.6, 1.6];
   const { x, z } = stepTo(plan, spot, {
     x: spot.x + (random() - 0.5) * aside,
     z: spot.z - random() * ahead,
@@ -461,10 +505,22 @@ export const SHOP_OUTLINE = rectangle(
   SHOP_ROOM.right - SHOP_ROOM.left,
   SHOP_ROOM.end - RECEPTION_SPACE.front,
 );
-export const SHOP_COLOR = "#e8a396";
+export const SHOP_COLOR = "#ddd3c2";
 // Wall segments with the doorways left open, for drawing the plan.
 export function planWalls(plan: FloorPlan): [FloorPoint, FloorPoint][] {
-  return plan.spaces.flatMap(({ id, outline }) => {
+  const inside = plan.partitions.map(
+    ({ x, z, width, depth }): [FloorPoint, FloorPoint] =>
+      width > depth
+        ? [
+            { x: x - width / 2, z },
+            { x: x + width / 2, z },
+          ]
+        : [
+            { x, z: z - depth / 2 },
+            { x, z: z + depth / 2 },
+          ],
+  );
+  const outer = plan.spaces.flatMap(({ id, outline }) => {
     const sides = outline.map((a, i): [FloorPoint, FloorPoint] => [
       a,
       outline[(i + 1) % outline.length],
@@ -500,20 +556,48 @@ export function planWalls(plan: FloorPlan): [FloorPoint, FloorPoint][] {
       );
     });
   });
+  return [...outer, ...inside];
 }
-// The suggested way through the rooms, from the reception and back to it.
-export function planRoute(plan: FloorPlan): FloorPoint[] {
-  const wing = (side: -1 | 1) =>
-    plan.doors.filter((d) => Math.sign(d.x) === side);
-  const left = wing(-1);
-  const right = wing(1);
+// The suggested way through the rooms, from the reception. It comes back to it,
+// unless a room is walled up at its far end: then that one is a visit apart,
+// and the way goes on through the other side of the building.
+export function planRoutes(plan: FloorPlan): FloorPoint[][] {
+  const start = { x: 0, z: 9 };
+  const front = HALF_ROOM + 1.5;
   const way = spaceById(plan, MEMORY).z + MEMORY_WAY;
+  const dead = plan.spaces.find(endsHere);
+  if (!dead)
+    return [
+      [
+        start,
+        { x: -WING, z: front },
+        { x: -WING, z: way },
+        { x: WING, z: way },
+        { x: WING, z: front },
+      ],
+    ];
+  const { x, z } = dead;
+  const passage = plan.nooks.find((n) => spaceAt(plan, n) === dead)?.way[0];
   return [
-    { x: 0, z: 9 },
-    { x: left[0].x, z: left[0].z + 1.5 },
-    { x: left[0].x, z: way },
-    { x: right[0].x, z: way },
-    { x: right[0].x, z: right[0].z + 1.5 },
+    [
+      start,
+      { x, z: front },
+      // Round the wall in front of its entrance.
+      ...(passage
+        ? [
+            { x, z: passage.z + 0.4 },
+            { ...passage, z: passage.z + 0.4 },
+          ]
+        : []),
+      { x: passage?.x ?? x, z: z - 3 },
+    ],
+    [
+      start,
+      { x: -x, z: front },
+      { x: -x, z: way },
+      { x, z: way },
+      { x, z: z - HALF_ROOM - 3 },
+    ],
   ];
 }
 export function planBounds(plan: FloorPlan) {

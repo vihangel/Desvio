@@ -20,7 +20,7 @@ import { roomSlots } from "../src/domain/slots";
 import { validateRoomScene } from "../src/domain/validation";
 import { loopFirst, standFigure } from "../src/gallery/scenery/AnimatedFigure";
 import { cageGeometry } from "../src/gallery/scenery/cageGeometry";
-import { cageObstacles, planPath } from "../src/gallery/walkPath";
+import { fixedObstacles, planPath } from "../src/gallery/walkPath";
 import { createSeed, seedId } from "../src/infrastructure/local/seed";
 import { createTestDatabase } from "./helpers/postgres";
 const ROOM = seedId(12);
@@ -96,7 +96,7 @@ describe("the cage", () => {
       plan,
       { x: middle.x, z: middle.z + 3 },
       { x: middle.x, z: middle.z - 3 },
-      cageObstacles(plan),
+      fixedObstacles(plan),
     );
     expect(path).toHaveLength(3);
     for (let i = 1; i < path.length; i++)

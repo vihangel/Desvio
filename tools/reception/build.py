@@ -153,11 +153,11 @@ bench(LEFT + 1.95, 11.9, 2.3)
 
 
 # --- shop --------------------------------------------------------------------
-# A pink room of its own, open to the reception. Below, x runs to the right of
+# A room of its own, open to the reception and framed in the red of the logo. Below, x runs to the right of
 # who faces its back wall and z comes out of it: the same measures as in
 # src/domain/shop.ts, where the site finds what can be clicked.
 FRAME = Matrix.Translation(((SHOP0 + SHOP1) / 2, 0, SHOP_END)) @ Matrix.Rotation(math.pi, 4, "Y")
-ROSE = material("rose", (0.66, 0.3, 0.25), noise=0.04)
+RED_FRAME = material("red-frame", (0.72, 0.055, 0.025), 0.75)
 RED = material("red", (0.6, 0.05, 0.03), 0.6)
 CREAM = material("cream", (0.86, 0.8, 0.68), 0.8)
 BLACK = material("black", (0.03, 0.03, 0.034), 0.85)
@@ -232,12 +232,12 @@ for points in (
     [(SHOP0, 0, SHOP_END), (SHOP0, 0, FRONT), (SHOP0, SHOP_H, FRONT), (SHOP0, SHOP_H, SHOP_END)],
     [(SHOP0, SHOP_H, FRONT), (SHOP1, SHOP_H, FRONT), (SHOP1, SHOP_H, SHOP_END), (SHOP0, SHOP_H, SHOP_END)],
 ):
-    quad("shop-wall", points, ROSE, "shop-walls")
+    quad("shop-wall", points, PLASTER, "shop-walls")
 # The colour comes out a little, around the way in.
 for x0, x1, y0, y1 in (
-    (SHOP0 - 0.09, SHOP0, 0, SHOP_H + 0.09), (SHOP1, SHOP1 + 0.09, 0, SHOP_H + 0.09), (SHOP0, SHOP1, SHOP_H, SHOP_H + 0.09),
+    (SHOP0 - 0.12, SHOP0, 0, SHOP_H + 0.12), (SHOP1, SHOP1 + 0.12, 0, SHOP_H + 0.12), (SHOP0, SHOP1, SHOP_H, SHOP_H + 0.12),
 ):
-    box("shop-trim", x0, x1, y0, y1, FRONT - 0.03, FRONT + 0.02, ROSE, "shop-walls")
+    box("shop-trim", x0, x1, y0, y1, FRONT - 0.03, FRONT + 0.02, RED_FRAME, "shop-walls")
 WALL = Matrix.Translation(((SHOP0 + SHOP1) / 2, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
 lettering("lojinha", -3.3, 3.48, 0.002, 0.44, INK, bold=True, matrix=WALL)
 # A line of light along the ceiling, and a round rug under it.
@@ -354,14 +354,14 @@ shop("frame-inside", 1.85, 2.59, 1.5, 2.52, 0.002, 0.012, BOARD, "shop-goods")
 # At the other side of the glass doors. The names go straight on the wall, on a
 # field of colour: no board, no frame.
 FRAME = Matrix.Translation((-4.9, 0, FRONT)) @ Matrix.Rotation(math.pi, 4, "Y")
-BLUSH = material("blush", (0.8, 0.5, 0.42), noise=0.03)
+SAND = material("sand", (0.74, 0.64, 0.5), noise=0.03)
 x0, x1, y0, y1, r = -2.05, 1.15, 0.72, 3.02, 0.28
 outline = [
     (cx + r * math.cos(a), cy + r * math.sin(a), 0.003)
     for cx, cy, start in ((x1 - r, y0 + r, -math.pi / 2), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, math.pi / 2), (x0 + r, y0 + r, math.pi))
     for a in np.linspace(start, start + math.pi / 2, 9)
 ]
-quad("mural", [tuple(FRAME @ Vector(p)) for p in outline], BLUSH, "mural")
+quad("mural", [tuple(FRAME @ Vector(p)) for p in outline], SAND, "mural")
 lettering("quem passou por aqui", -1.8, 2.6, 0.003, 0.25, INK, bold=True, matrix=FRAME)
 shop("pen-ledge", -0.75, -0.15, 0.92, 0.93, 0.003, 0.09, STEEL)
 for i, mat in enumerate((RED, TEAL, BLACK)):

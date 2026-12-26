@@ -6,12 +6,14 @@ import {
   mapMark,
   markedSpaces,
   planBounds,
-  planRoute,
+  planRoutes,
+  spaceAt,
   planWalls,
   SHOP_COLOR,
   SHOP_OUTLINE,
   spaceColor,
   type FloorPlan,
+  type Space,
   type FloorPoint,
 } from "../domain/floorPlan";
 import type { VisitorState } from "./types";
@@ -67,7 +69,7 @@ export default function MuseumMap({
       ...at(p),
       layer,
     ];
-    const route = planRoute(plan);
+    const routes = planRoutes(plan);
     return {
       at,
       scale,
@@ -85,18 +87,24 @@ export default function MuseumMap({
         point(a, 0.008),
         point(b, 0.008),
       ]),
-      route: route.map((p) => point(p, 0.006)),
-      arrows: route.slice(1).map((p, i) => {
-        const [ax, ay] = at(route[i]);
-        const [bx, by] = at(p);
-        return {
-          position: [(ax + bx) / 2, (ay + by) / 2, 0.007] as const,
-          angle: Math.atan2(by - ay, bx - ax),
-        };
-      }),
+      routes: routes.map((route) => route.map((p) => point(p, 0.006))),
+      arrows: routes.flatMap((route) =>
+        route.slice(1).flatMap((p, i) => {
+          const [ax, ay] = at(route[i]);
+          const [bx, by] = at(p);
+          // Not on the short turns, where they would run into each other.
+          if (Math.hypot(bx - ax, by - ay) < 0.1) return [];
+          return {
+            position: [(ax + bx) / 2, (ay + by) / 2, 0.007] as const,
+            angle: Math.atan2(by - ay, bx - ax),
+          };
+        }),
+      ),
     };
   }, [plan]);
   const { at } = drawing;
+  const walled = (space: Space) =>
+    plan.partitions.some((wall) => spaceAt(plan, wall) === space);
   useFrame(() => {
     const [x, y] = at(visitor.current);
     marker.current?.position.set(x, y, 0.012);
@@ -144,13 +152,16 @@ export default function MuseumMap({
             <shapeGeometry args={[shape]} />
             {flat(spaceColor(space))}
           </mesh>
-          {/* Beside the route, which runs through the middle of the rooms. */}
+          {/* Beside the route, which runs through the middle of the rooms, or
+              along the left of one with a wall in front of its entrance. */}
           {mapMark(space) && (
             <Text
               position={[
                 ...at({
-                  x: space.x - (space.kind === "library" ? 0 : 2.9),
-                  z: space.z,
+                  x:
+                    space.x +
+                    (space.kind === "library" ? 0 : walled(space) ? 1 : -2.9),
+                  z: space.z - (walled(space) ? 1.6 : 0),
                 }),
                 0.01,
               ]}
@@ -167,17 +178,20 @@ export default function MuseumMap({
         <shapeGeometry args={[drawing.shop]} />
         {flat(SHOP_COLOR)}
       </mesh>
-      <Line
-        points={drawing.route}
-        color={RED}
-        worldUnits
-        lineWidth={0.012}
-        dashed
-        dashSize={0.035}
-        gapSize={0.025}
-        toneMapped={false}
-        raycast={ignorePointer}
-      />
+      {drawing.routes.map((points, i) => (
+        <Line
+          key={i}
+          points={points}
+          color={RED}
+          worldUnits
+          lineWidth={0.012}
+          dashed
+          dashSize={0.035}
+          gapSize={0.025}
+          toneMapped={false}
+          raycast={ignorePointer}
+        />
+      ))}
       {drawing.arrows.map(({ position, angle }, i) => (
         <mesh
           key={i}

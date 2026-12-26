@@ -1,4 +1,3 @@
-import alemDasAmarras from "../../assets/linscker/alem-das-amarras.png";
 import type {
   CollectionSnapshot,
   TechnicalDetails,
@@ -27,10 +26,12 @@ const samples: Sample[] = [
     number: 3,
     title: "Além das Amarras",
     year: 2024,
-    image: alemDasAmarras,
+    model: "/art/linscker/alem-das-amarras.glb",
     description:
       "A obra tensiona normas de gênero na moda ao transformar o espartilho em uma composição que rompe com a ideia de um corpo ideal. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Imagem rosa de um corpo vestido com peça têxtil e máscara, atravessado por fios vermelhos; título Além das Amarras na lateral.",
+    alt: "Figura em pé, em tamanho de gente, coberta por malha rosa da cabeça aos pés, com olhos contornados por pérolas rosa-claro e boca de contas magenta. Veste um espartilho de cetim rosa com abas largas na cintura, sobre as quais apoia as mãos, e babados rígidos nos braços. Cordões vermelhos, roxos e rosa se cruzam sobre o espartilho e pendem até os joelhos.",
+    attribution:
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra vestida, sem a genitália de tecido que aparece nelas; não é o arquivo da artista.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "59 × 111 cm",

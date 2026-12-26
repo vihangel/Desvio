@@ -24,7 +24,7 @@ import Walk, {
   visitorEase,
 } from "../src/gallery/Walk";
 import {
-  cageObstacles,
+  fixedObstacles,
   guidedPaths,
   guideSpot,
   planPath,
@@ -72,7 +72,8 @@ describe("guided visit", () => {
     for (let i = 1; i < stops.length; i++) {
       const [before, after] = [stops[i - 1], stops[i]];
       expect(after.room).toBeGreaterThanOrEqual(before.room);
-      if (after.room !== before.room) continue;
+      // Linscker's room has an order of its own, tested below.
+      if (after.room !== before.room || after.room === rooms[0].order) continue;
       // The way back, on the right wing, enters rooms from behind.
       const inward = roomSpace(plan, after.roomId)!.x < 0 ? 1 : -1;
       expect(after.placement.position[2] * inward).toBeLessThanOrEqual(
@@ -84,9 +85,9 @@ describe("guided visit", () => {
     const [room] = rooms;
     const space = roomSpace(plan, room.id)!;
     for (const placement of placementsOf(room)) {
-      const spot = viewingSpot(placement);
+      const spot = standingSpot(plan, viewingSpot(placement, [], plan));
       expect(canStand(plan, spot)).toBe(true);
-      const guide = guideSpot(placement, space);
+      const guide = guideSpot(placement, space, plan);
       expect(Math.abs(guide.x - space.x)).toBeLessThanOrEqual(4.3);
       expect(Math.abs(guide.z - space.z)).toBeLessThanOrEqual(5.2);
       // Beside the work, not between it and the visitor.
@@ -104,10 +105,10 @@ describe("guided visit", () => {
       const pedestals = all
         .filter((p) => p.slotId.startsWith("pedestal"))
         .map((p) => ({ x: p.position[0], z: p.position[2] }));
-      const obstacles = [...cageObstacles(plan), ...pedestals];
+      const obstacles = [...fixedObstacles(plan), ...pedestals];
       // The closest to the usual spot where someone fits, as in the scene.
       const spotFor = (p: Placement) =>
-        standingSpot(plan, viewingSpot(p, obstacles));
+        standingSpot(plan, viewingSpot(p, obstacles, plan));
       const starts = [
         { label: RECEPTION, start: { x: 0, z: 19.4 } },
         ...all.map((from) => ({
@@ -219,8 +220,8 @@ function expectTogether(
   expect(Math.max(...gaps), label).toBeLessThan(Math.max(6.5, gaps[0] + 1));
   expect(seconds, label).toBeLessThan(20);
   const last = trail[trail.length - 1];
-  const spot = standingSpot(plan, viewingSpot(work));
-  const beside = guideSpot(work, roomSpace(plan, work.roomId)!);
+  const spot = standingSpot(plan, viewingSpot(work, [], plan));
+  const beside = guideSpot(work, roomSpace(plan, work.roomId)!, plan);
   expect(between(last.visitor, spot), label).toBeLessThan(0.05);
   expect(between(last.guide, beside), label).toBeLessThan(0.05);
 }
@@ -233,8 +234,9 @@ describe.each([1, 2, 3, 4])("changing rooms with the guide, %i rooms", (n) => {
   const plan = floorPlan(some);
   const stops = some.flatMap((room) => placementsOf(room, plan));
   const named = (p: Placement) => `${p.roomId}/${p.slotId}`;
-  const beside = (p: Placement) => guideSpot(p, roomSpace(plan, p.roomId)!);
-  const before = (p: Placement) => standingSpot(plan, viewingSpot(p));
+  const beside = (p: Placement) =>
+    guideSpot(p, roomSpace(plan, p.roomId)!, plan);
+  const before = (p: Placement) => standingSpot(plan, viewingSpot(p, [], plan));
   it("goes from any work to any other one", () => {
     for (const from of stops)
       for (const to of stops)

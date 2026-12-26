@@ -50,6 +50,16 @@ export const swag = (from: Vector3, to: Vector3, sag: number, height: number) =>
         Math.sin(v * Math.PI * 5 + u * 3) * 0.05 * (0.4 + arc),
     ];
   });
+// A length of cloth hanging free from the roof, wider and looser at the end.
+export const fall = (width: number, top: number, end: number) =>
+  sheet(40, 24, (u, v) => {
+    const open = width * (0.55 + 0.45 * v);
+    return [
+      (u - 0.5) * open,
+      top + (end - top) * v + Math.sin(u * 9) * 0.05 * v,
+      Math.sin(u * Math.PI * 9 + v * 1.5) * (0.04 + 0.05 * v),
+    ];
+  });
 // A cloth thrown over a stool: flat on top, falling in folds around it.
 export const thrownCloth = (radius: number, height: number) =>
   sheet(96, 14, (u, v) => {
@@ -118,7 +128,9 @@ export const gable = () =>
       new THREE.Vector2(0, ROOF.ridge),
     ]),
   );
-// White threads falling from the roof: short over the paths, long by the walls.
+// Threads falling from the roof, each as two narrow ribbons that cross: short
+// over the paths, long by the walls.
+const THREAD_WIDTH = 0.004; // to each side
 export function hangingThreads() {
   const next = random(23);
   const points: number[] = [];
@@ -126,13 +138,23 @@ export function hangingThreads() {
     const top = roofAt(x) - 0.05;
     const sway = (next() - 0.5) * 0.12;
     const steps = 5;
-    for (let i = 0; i < steps; i++)
-      for (const t of [i / steps, (i + 1) / steps])
+    const at = (t: number): Vector3 => [
+      x + Math.sin(t * Math.PI) * sway,
+      top + (end - top) * t,
+      z + Math.sin(t * Math.PI * 1.6) * sway,
+    ];
+    for (let i = 0; i < steps; i++) {
+      const [ax, ay, az] = at(i / steps);
+      const [bx, by, bz] = at((i + 1) / steps);
+      for (const [dx, dz] of [
+        [THREAD_WIDTH, 0],
+        [0, THREAD_WIDTH],
+      ])
         points.push(
-          x + Math.sin(t * Math.PI) * sway,
-          top + (end - top) * t,
-          z + Math.sin(t * Math.PI * 1.6) * sway,
+          ...[ax - dx, ay, az - dz, bx - dx, by, bz - dz, bx + dx, by, bz + dz],
+          ...[ax - dx, ay, az - dz, bx + dx, by, bz + dz, ax + dx, ay, az + dz],
         );
+    }
   };
   for (let i = 0; i < 230; i++) {
     const x = (next() - 0.5) * 9;

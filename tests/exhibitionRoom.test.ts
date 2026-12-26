@@ -5,9 +5,17 @@ import { createTestDatabase } from "./helpers/postgres";
 import { arrangeAsExhibited } from "../src/domain/arrangement";
 import { ROOM_BOUNDS, ROOM_CAPACITY } from "../src/domain/constants";
 import type { CollectionSnapshot, MediaType } from "../src/domain/entities";
-import { floorPlan } from "../src/domain/floorPlan";
+import { arrivalSpot, canStand, floorPlan } from "../src/domain/floorPlan";
 import { roomAmbience, roomLights } from "../src/domain/lighting";
-import { mountAt, placeOf, scenographyFor } from "../src/domain/scenography";
+import {
+  mountAt,
+  placeOf,
+  PLINTH,
+  SCREEN,
+  scenographyFor,
+} from "../src/domain/scenography";
+import { selectArtworks } from "../src/domain/selectors";
+import { tourStops } from "../src/domain/tour";
 import { roomSlots, slotSupports } from "../src/domain/slots";
 import { createLinsckerPreview } from "../src/infrastructure/local/linsckerPreview";
 import { validateRoomScene } from "../src/domain/validation";
@@ -29,6 +37,26 @@ const work = (title: string, type: MediaType, slotId: string) => ({
   type,
   slotId,
 });
+// Where the first scripts took the works, as in 2024. The artist has since drawn
+// another route, and the last script, which knows both, takes them there.
+const route = readFileSync(
+  "supabase/scripts/percurso_sala_linscker.sql",
+  "utf8",
+);
+interface Mount {
+  slotId: string;
+  presentation: "floor" | "frame";
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: [number, number, number];
+}
+const steps: { obra: string; titulo: string; antes: Mount; depois: Mount }[] =
+  JSON.parse(route.split("$obras$")[1]);
+const in2024 = (title: string) =>
+  steps.find((s) => s.titulo.startsWith(title))!.antes;
+// The two pictures that became models: where each script says they were.
+const mountIn = (script: string, name: "imagem" | "modelo"): Mount =>
+  JSON.parse(script.split(`$${name}$`)[1]).montagem;
 describe("the room that recreates Entre Fios & Tramas", () => {
   it("keeps every place, light and colour within what the room accepts", () => {
     expect(() =>
@@ -88,24 +116,30 @@ describe("the room that recreates Entre Fios & Tramas", () => {
   it("hangs reliefs with their back on the wall, clear of each other", () => {
     const reliefs = scenography.places.filter((p) => p.depth);
     expect(reliefs.map((p) => p.work)).toEqual([
+      "Olhar de Retorno",
       "Retificada",
       "TODAFEITAELAÉPERFEITA",
-      "Olhar de Retorno",
       "Anatomicamente Estigmatizada",
       "Balaio de Bubu",
     ]);
     for (const place of reliefs) {
       const { position, presentation } = mountAt(place, true);
-      const back = Math.abs(position[0]) + (place.depth! * place.enlarged) / 2;
-      // The wall is at 4.9, and its bricks at 4.86.
-      expect(back, place.work).toBeGreaterThan(4.8);
-      expect(back, place.work).toBeLessThan(4.86);
+      // On the far wall, or on one of the sides.
+      const across = place.yaw === 0 ? 2 : 0;
+      const wall = across ? 5.8 : 4.9;
+      const back =
+        Math.abs(position[across]) + (place.depth! * place.enlarged) / 2;
+      expect(back, place.work).toBeGreaterThan(wall - 0.1);
+      expect(back, place.work).toBeLessThan(wall - 0.04);
       expect(presentation).toBe("floor");
       const half = (p: typeof place) => (p.width * p.enlarged) / 2;
       for (const other of scenography.places)
-        if (other !== place && other.position[0] === place.position[0])
+        if (
+          other !== place &&
+          other.position[across] === place.position[across]
+        )
           expect(
-            Math.abs(other.position[2] - place.position[2]),
+            Math.abs(other.position[2 - across] - place.position[2 - across]),
             `${place.work} / ${other.work}`,
           ).toBeGreaterThan(half(place) + half(other));
     }
@@ -152,6 +186,49 @@ describe("the room that recreates Entre Fios & Tramas", () => {
       expect(y).toBeLessThanOrEqual(height);
     }
   });
+  it("hides the works from whoever is outside, and leads round to them", () => {
+    const plan = floorPlan([room]);
+    const space = plan.spaces.find((s) => s.id === ROOM)!;
+    const at = (x: number, z: number) => ({ x: space.x + x, z: space.z + z });
+    const enter = arrivalSpot(space);
+    expect(canStand(plan, enter)).toBe(true);
+    // The wall with the title, wider than the doorway, is right in front.
+    expect(SCREEN.left).toBeLessThan(-1.7);
+    expect(SCREEN.right).toBeGreaterThan(1.7);
+    for (const x of [-1.5, 0, 1.5])
+      expect(canStand(plan, at(x, SCREEN.z))).toBe(false);
+    // The passage is on the left; the far end is walled up.
+    expect(canStand(plan, at(-3.7, SCREEN.z))).toBe(true);
+    expect(canStand(plan, at(0, -5.9))).toBe(false);
+    for (const place of scenography.places) {
+      const [x, , z] = place.position;
+      if (place.work === "Entre Fios & Tramas") continue;
+      // Everything else is past it.
+      expect(z < SCREEN.z || x > SCREEN.right, place.work).toBe(true);
+    }
+  });
+  it("stands the corset on the pink furniture, as tall as a person", () => {
+    const place = placeOf(scenography, "Além das Amarras")!;
+    const { position, scale } = mountAt(place, true);
+    expect(position).toEqual([PLINTH.x, PLINTH.height, PLINTH.z]);
+    expect(scale[0] * 1.5).toBeCloseTo(1.74);
+    expect(place.object).toBe("pedestal-2");
+  });
+  it("visits the works in the artist's order", () => {
+    const preview = createLinsckerPreview(createSeed().published);
+    const plan = floorPlan(preview.rooms);
+    const titles = tourStops(
+      selectArtworks(preview).filter((w) => w.roomId === ROOM),
+      plan,
+    ).map((w) => w.title);
+    const order = scenography.places
+      .filter((p) => !p.spare)
+      .map((p) => titles.findIndex((t) => placeOf(scenography, t) === p))
+      .filter((i) => i >= 0);
+    expect(order).toEqual([...order.keys()]);
+    expect(titles[1]).toBe("A Neca da Boneca");
+    expect(titles.at(-1)).toBe("Emaranhados Psíquicos");
+  });
   it("takes each work to its place even when the room has few slots", () => {
     const works = [
       work("Balaio de Bubu", "model", "pedestal-front"),
@@ -173,7 +250,7 @@ describe("the room that recreates Entre Fios & Tramas", () => {
     expect(result.get("Retificada")!.slotId).toBe("wall-left-0");
     expect(result.get("A Neca da Boneca")).toMatchObject({
       slotId: "pedestal-front",
-      position: [0, 1.7, 0.2],
+      position: [0, 1.7, -0.35],
       presentation: "floor",
     });
     // Rooms without a set are left alone.
@@ -193,7 +270,7 @@ describe("the room that recreates Entre Fios & Tramas", () => {
         scale: slot.scale!,
       };
     };
-    const onWall = placed("pedestal-3");
+    const onWall = placed("pedestal-5");
     const spot = viewingSpot(onWall);
     expect(spot.x - onWall.position[0]).toBeCloseTo(3);
     expect(spot.z).toBeCloseTo(onWall.position[2]);
@@ -384,14 +461,27 @@ describe("in the database", () => {
     await asCurator();
     const after = await load();
     expect(after.revision).toBe(before.revision + 1);
-    const mountings = arrangeAsExhibited(
-      target,
-      inRoom.map((p) => ({
-        id: p.id,
-        slotId: p.slotId,
-        title: start.records.find((r) => r.id === p.recordId)!.title,
-        type: start.media.find((m) => m.id === p.mediaId)!.type,
-      })),
+    // Two of them were still pictures.
+    const pictures = {
+      "A Neca da Boneca": "boneca_em_3d_linscker",
+      Retificada: "retificada_em_3d_linscker",
+    };
+    const mountings = new Map(
+      inRoom.map((p) => {
+        const { title } = start.records.find((r) => r.id === p.recordId)!;
+        const file = pictures[title as keyof typeof pictures];
+        const mount = file
+          ? mountIn(
+              readFileSync(`supabase/scripts/${file}.sql`, "utf8"),
+              "imagem",
+            )
+          : in2024(title);
+        const [x, y, z] = mount.position;
+        return [
+          p.id,
+          { ...mount, position: [x, y, z - target.order * 12] as const },
+        ];
+      }),
     );
     expect(mountings.size).toBe(5);
     for (const edition of [after.draft, after.published])
@@ -400,7 +490,7 @@ describe("in the database", () => {
         // The slot is only a name for the place: any free one will do.
         expect(found.presentation).toBe(mount.presentation);
         for (const key of ["position", "rotation", "scale"] as const)
-          mount[key]!.forEach((n, i) =>
+          mount[key].forEach((n, i) =>
             expect(found[key]![i], `${id} ${key}`).toBeCloseTo(n, 6),
           );
       }
@@ -461,12 +551,11 @@ describe("in the database", () => {
             rights: media.rights,
           });
           expect(existsSync(`public${media.src}`), media.src).toBe(true);
-          const place = placeOf(scenography, record.title)!;
-          const mount = mountAt(place, true);
+          const mount = in2024(record.title);
           const [x, y, z] = mount.position;
           expect(placement).toMatchObject({
             roomId: ROOM,
-            slotId: place.object,
+            slotId: mount.slotId,
             presentation: "floor",
           });
           for (const [found, expected] of [
@@ -557,8 +646,7 @@ describe("in the database", () => {
     const id = seedId(1009);
     const roomNow = after.draft.rooms.find((r) => r.id === ROOM)!;
     expect(roomNow.wallSlots).toBe(6);
-    const place = placeOf(scenography, "Brincando de boNECA")!;
-    const mount = mountAt(place, false);
+    const mount = in2024("Brincando de boNECA");
     const [x, y, z] = mount.position;
     for (const edition of [after.draft, after.published]) {
       const record = edition.records.find((r) => r.id === id)!;
@@ -575,7 +663,7 @@ describe("in the database", () => {
       expect(existsSync(`public${media.src}`), media.src).toBe(true);
       expect(placement).toMatchObject({
         roomId: ROOM,
-        slotId: place.frame,
+        slotId: mount.slotId,
         presentation: "frame",
       });
       for (const [found, expected] of [
@@ -689,13 +777,11 @@ describe("in the database", () => {
         });
       };
       // Anywhere else, it was moved by someone: the script leaves it alone.
-      const place = placeOf(scenography, work.title)!;
       const mountedAs = (model: boolean) => {
-        const mount = mountAt(place, model);
+        const mount = mountIn(script, model ? "modelo" : "imagem");
         const [x, y, z] = mount.position;
         return {
           ...mount,
-          slotId: model ? place.object! : place.frame,
           position: [x, y, z - room.order * 12] as [number, number, number],
         };
       };
@@ -719,7 +805,7 @@ describe("in the database", () => {
           id: seedId(9202),
           recordId: id,
           mediaId: seedId(9201),
-          slotId: place.object!,
+          slotId: mountedAs(true).slotId,
           presentation: "floor",
         },
       });
@@ -811,5 +897,110 @@ describe("in the database", () => {
       expect(others(after)).toEqual(others(before));
     }
     expect(await run(fix)).toEqual(after);
+  });
+  it("takes the works along the artist's route once, and back if asked", async () => {
+    const back = route.replace(
+      "voltar constant boolean:=false",
+      "voltar constant boolean:=true",
+    );
+    expect(back).not.toBe(route);
+    const run = async (sql: string) => {
+      await db.exec("reset role");
+      await db.exec(sql);
+      await asCurator();
+      return load();
+    };
+    await asCurator();
+    // Everything where it was in the museum, in a room that is not the first.
+    const start = (await load()).draft;
+    const target = start.rooms.find((r) => r.id === ROOM)!;
+    expect(target.order).toBeGreaterThan(0);
+    await edit("save_room", { ...target, pedestalSlots: 8, wallSlots: 6 });
+    const preview = createLinsckerPreview(createSeed().published);
+    for (const p of start.placements.filter((p) => p.roomId === ROOM))
+      await edit("delete_record", { id: p.recordId });
+    for (const { obra, antes } of steps) {
+      const placement = preview.placements.find((p) => p.recordId === obra)!;
+      const [x, y, z] = antes.position;
+      await edit("save_record", {
+        record: {
+          ...preview.records.find((r) => r.id === obra)!,
+          status: "published",
+        },
+        media:
+          obra === seedId(1003)
+            ? {
+                id: placement.mediaId,
+                recordId: obra,
+                ...JSON.parse(route.split("$imagem$")[1]),
+              }
+            : preview.media.find((m) => m.recordId === obra)!,
+        placement: {
+          ...placement,
+          ...antes,
+          position: [x, y, z - target.order * 12],
+        },
+      });
+    }
+    const before = await load();
+    const after = await run(route);
+    expect(after.revision).toBe(before.revision + 1);
+    for (const edition of [after.draft, after.published]) {
+      const placed = edition.placements.filter((p) => p.roomId === ROOM);
+      const mountings = arrangeAsExhibited(
+        target,
+        placed.map((p) => ({
+          id: p.id,
+          slotId: p.slotId,
+          title: edition.records.find((r) => r.id === p.recordId)!.title,
+          type: edition.media.find((m) => m.id === p.mediaId)!.type,
+        })),
+      );
+      expect(placed).toHaveLength(steps.length);
+      for (const p of placed) {
+        const mount = mountings.get(p.id)!;
+        expect(p).toMatchObject({
+          slotId: mount.slotId,
+          presentation: mount.presentation,
+        });
+        for (const key of ["position", "rotation", "scale"] as const)
+          mount[key]!.forEach((n, i) =>
+            expect(p[key]![i], `${p.recordId} ${key}`).toBeCloseTo(n, 6),
+          );
+      }
+      const figure = edition.media.find((m) => m.recordId === seedId(1003))!;
+      const shown = createLinsckerPreview(createSeed().published).media.find(
+        (m) => m.recordId === seedId(1003),
+      )!;
+      expect(figure).toMatchObject({
+        type: "model",
+        modelFormat: "glb",
+        src: shown.src,
+        alt: shown.alt,
+      });
+      expect(figure.attribution).toContain("não é o arquivo da artista");
+      expect(existsSync(`public${figure.src}`)).toBe(true);
+    }
+    expect(await run(route)).toEqual(after);
+    // Moved by someone since: the script leaves everything alone.
+    const moved = after.draft.placements.find(
+      (p) => p.recordId === steps[0].obra,
+    )!;
+    const returned = await run(back);
+    expect(returned.draft).toEqual(before.draft);
+    expect(returned.published).toEqual(before.published);
+    await edit("save_record", {
+      record: returned.draft.records.find((r) => r.id === steps[0].obra)!,
+      media: returned.draft.media.find((m) => m.recordId === steps[0].obra)!,
+      placement: {
+        ...returned.draft.placements.find((p) => p.id === moved.id)!,
+        position: [-4.8, 1.5, 1 - target.order * 12],
+      },
+    });
+    const was = await load();
+    await db.exec("reset role");
+    await expect(db.exec(route)).rejects.toThrow("não está como esperado");
+    await asCurator();
+    expect(await load()).toEqual(was);
   });
 });

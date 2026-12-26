@@ -28,7 +28,7 @@ export interface ScenePlace {
   // Size of a picture there, compared with the museum's standard frame.
   frameScale: number;
   // What stands with the work.
-  support?: "stool" | "suspended" | "projector";
+  support?: "stool" | "suspended" | "projector" | "plinth";
   // Where a 3D model rests; without it, the model hangs at `position`.
   rest?: Vector3;
   // Where threads hold a suspended model, from where it rests.
@@ -38,15 +38,35 @@ export interface ScenePlace {
   // Not a work of the exhibition: room for one more.
   spare?: boolean;
 }
+// A rectangle of floor, by its middle.
+export interface FloorArea {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+// A part of the room behind a partition, and the points that lead out of it.
+export interface Nook extends FloorArea {
+  way: { x: number; z: number }[];
+}
 export interface Scenography {
   name: string;
+  // In the order they are meant to be seen, which the guided visit follows.
   places: ScenePlace[];
+  // The doorway at the far end is walled up: people leave where they came in.
+  closedEnd?: boolean;
+  // Walls built inside the room, and the corners they make.
+  partitions: FloorArea[];
+  nooks: Nook[];
+  // Furniture people walk around.
+  stands: FloorArea[];
   lights: RoomLight[];
   ambience: RoomAmbience;
 }
 const LEFT = Math.PI / 2;
 const RIGHT = -Math.PI / 2;
 const WALL = 4.8;
+const BACK = -5.7;
 const deg = (d: number) => (d * Math.PI) / 180;
 const spot = (
   id: string,
@@ -73,158 +93,72 @@ const glow = (id: string, z: number, intensity: number): RoomLight => ({
   intensity,
   distance: 8,
 });
+// The wall in front of the way in, with the title of the exhibition: whoever is
+// outside does not see the works. It leaves a passage on the left and, behind
+// its other end, a dark corner for the video.
+export const SCREEN = { left: -2.46, right: 1.96, z: 3.1, thick: 0.12 };
+const RETURN = SCREEN.right - SCREEN.thick / 2;
+// Low pink furniture where the figure with the corset stands.
+export const PLINTH = { x: 1.4, z: -2.3, size: 1, height: 0.26 };
 // "Entre Fios & Tramas: TRANSgressões de Gênero", by Linscker Marim, after the
-// photographs of the 2024 exhibition.
+// photographs of the 2024 exhibition. The artist drew this route for the
+// museum: the title, a turn to the left and the works clockwise to the video.
 const ENTRE_FIOS: Scenography = {
   name: "Entre Fios & Tramas",
+  closedEnd: true,
+  partitions: [
+    {
+      x: (SCREEN.left + SCREEN.right) / 2,
+      z: SCREEN.z,
+      width: SCREEN.right - SCREEN.left,
+      depth: SCREEN.thick,
+    },
+    {
+      x: RETURN,
+      z: (SCREEN.z + 5.9) / 2,
+      width: SCREEN.thick,
+      depth: 5.9 - SCREEN.z,
+    },
+  ],
+  nooks: [
+    {
+      x: (RETURN - 5) / 2,
+      z: (SCREEN.z + 6) / 2,
+      width: RETURN + 5,
+      depth: 6 - SCREEN.z,
+      way: [
+        { x: -3.68, z: 4.2 },
+        { x: -3.68, z: 2 },
+      ],
+    },
+    {
+      x: (RETURN + 5) / 2,
+      z: (SCREEN.z + 6) / 2,
+      width: 5 - RETURN,
+      depth: 6 - SCREEN.z,
+      way: [{ x: 3.4, z: 2.3 }],
+    },
+  ],
+  stands: [
+    { x: PLINTH.x, z: PLINTH.z, width: PLINTH.size, depth: PLINTH.size },
+  ],
   places: [
     {
-      work: "Retificada",
-      frame: "wall-left-0",
-      object: "pedestal-3",
-      position: [-WALL, 1.7, 4.5],
+      // The museum's own panel about the exhibition, by the way in.
+      work: "Entre Fios & Tramas",
+      frame: "wall-left-2",
+      position: [-WALL, 1.75, 4.6],
       yaw: LEFT,
-      width: 0.24,
-      height: 0.33,
-      enlarged: 2,
-      depth: 0.014,
-      frameScale: 0.42,
-      label: {
-        question:
-          "A sua existência é validada pela sociedade ao qual você está inserida?",
-      },
-    },
-    {
-      work: "TODAFEITAELAÉPERFEITA",
-      frame: "wall-left-3",
-      object: "pedestal-4",
-      position: [-WALL, 1.7, 2.9],
-      yaw: LEFT,
-      width: 0.2,
-      height: 0.4,
-      enlarged: 2,
-      depth: 0.047,
-      frameScale: 0.42,
-      label: {
-        question:
-          "O desejo de mudança sobre o meu corpo parte de mim, ou de uma imposição do outro?",
-      },
-    },
-    {
-      work: "Olhar de Retorno",
-      frame: "wall-left-4",
-      object: "pedestal-5",
-      position: [-WALL, 1.7, 0.8],
-      yaw: LEFT,
-      width: 0.33,
-      height: 0.37,
-      enlarged: 2,
-      depth: 0.08,
-      frameScale: 0.42,
-      label: {
-        question: "O que você vê, quando retorna o olhar para si?",
-      },
-    },
-    {
-      work: "Brincando de boNECA",
-      frame: "wall-left-5",
-      position: [-WALL, 1.7, -1.1],
-      yaw: LEFT,
-      width: 1,
-      height: 0.6,
+      width: 1.02,
+      height: 1.26,
       enlarged: 1,
-      // The standard frame shows a picture lying down 1.88 m wide.
-      frameScale: 0.532,
-      label: { at: "above" },
-    },
-    {
-      work: "Aquendada",
-      frame: "wall-right-4",
-      object: "pedestal-back",
-      position: [-WALL, 1.7, -2.9],
-      yaw: LEFT,
-      width: 0.22,
-      height: 0.6,
-      enlarged: 1.5,
-      frameScale: 0.42,
-      support: "stool",
-      rest: [-4.3, 0.46, -2.9],
-      label: { at: "above", question: "Quem esconde, esconde de quem?" },
-    },
-    {
-      work: "Além das Amarras",
-      frame: "wall-right-1",
-      object: "pedestal-2",
-      position: [WALL, 1.8, -3.9],
-      yaw: RIGHT,
-      width: 0.59,
-      height: 1.11,
-      enlarged: 1.2,
-      frameScale: 0.55,
-      label: {
-        at: "beside",
-        question:
-          "Você é aquilo que você veste, ou o que você veste é aquilo que você é?",
-      },
-    },
-    {
-      work: "Anatomicamente Estigmatizada",
-      frame: "wall-right-2",
-      object: "pedestal-6",
-      position: [WALL, 1.7, -1.5],
-      yaw: RIGHT,
-      width: 0.56,
-      height: 0.52,
-      enlarged: 1.5,
-      depth: 0.128,
-      frameScale: 0.45,
-      label: {
-        question: "Quais estigmas recaem sobre o seu corpo?",
-      },
-    },
-    {
-      work: "Balaio de Bubu",
-      frame: "wall-right-3",
-      object: "pedestal-7",
-      position: [WALL, 1.7, 0.8],
-      yaw: RIGHT,
-      width: 0.3,
-      height: 0.3,
-      enlarged: 2,
-      depth: 0.031,
-      frameScale: 0.42,
-      label: { question: "A quem se deve a redesignação?" },
-    },
-    {
-      work: "Lugar livre",
-      frame: "wall-right-5",
-      object: "pedestal-8",
-      position: [WALL, 1.7, 2.8],
-      yaw: RIGHT,
-      width: 0.5,
-      height: 0.5,
-      enlarged: 1,
-      frameScale: 0.42,
-      label: {},
-      spare: true,
-    },
-    {
-      // Projected beside the way in, over people's heads.
-      work: "Emaranhados Psíquicos",
-      frame: "wall-right-0",
-      position: [3.35, 1.85, 5.7],
-      yaw: Math.PI,
-      width: 1.9,
-      height: 1.36,
-      enlarged: 1,
-      frameScale: 0.9,
-      support: "projector",
+      frameScale: 0.5,
     },
     {
       work: "A Neca da Boneca",
       frame: "wall-left-1",
       object: "pedestal-front",
-      position: [0, 2.35, 0.2],
+      position: [0, 2.35, -0.35],
       yaw: 0,
       width: 1.82,
       height: 1.75,
@@ -234,7 +168,7 @@ const ENTRE_FIOS: Scenography = {
       // The doll lies in the air, two metres up, with its head on the left and
       // one hand reaching down. The threads hold its back: head, shoulders,
       // hips and knees, as tools/doll/build.py lists them.
-      rest: [0, 1.7, 0.2],
+      rest: [0, 1.7, -0.35],
       ties: [
         [-0.75, 1.07, 0.04],
         [-0.475, 1.04, 0.18],
@@ -250,24 +184,158 @@ const ENTRE_FIOS: Scenography = {
       },
     },
     {
-      // The museum's own panel about the exhibition, by the way in.
-      work: "Entre Fios & Tramas",
-      frame: "wall-left-2",
-      position: [-3.6, 1.75, 5.7],
-      yaw: Math.PI,
-      width: 1.02,
-      height: 1.26,
+      work: "Brincando de boNECA",
+      frame: "wall-left-5",
+      position: [-WALL, 1.7, 0.9],
+      yaw: LEFT,
+      width: 1,
+      height: 0.6,
       enlarged: 1,
-      frameScale: 0.5,
+      // The standard frame shows a picture lying down 1.88 m wide.
+      frameScale: 0.532,
+      label: { at: "above" },
+    },
+    {
+      work: "Olhar de Retorno",
+      frame: "wall-left-4",
+      object: "pedestal-5",
+      position: [-WALL, 1.7, -2.1],
+      yaw: LEFT,
+      width: 0.33,
+      height: 0.37,
+      enlarged: 2,
+      depth: 0.08,
+      frameScale: 0.42,
+      label: {
+        question: "O que você vê, quando retorna o olhar para si?",
+      },
+    },
+    {
+      work: "Aquendada",
+      frame: "wall-right-4",
+      object: "pedestal-back",
+      position: [-WALL, 1.7, -4.5],
+      yaw: LEFT,
+      width: 0.22,
+      height: 0.6,
+      enlarged: 1.5,
+      frameScale: 0.42,
+      support: "stool",
+      rest: [-4.3, 0.46, -4.5],
+      label: { at: "above", question: "Quem esconde, esconde de quem?" },
+    },
+    {
+      work: "Retificada",
+      frame: "wall-left-0",
+      object: "pedestal-3",
+      position: [-3, 1.7, BACK],
+      yaw: 0,
+      width: 0.24,
+      height: 0.33,
+      enlarged: 2,
+      depth: 0.014,
+      frameScale: 0.42,
+      label: {
+        question:
+          "A sua existência é validada pela sociedade ao qual você está inserida?",
+      },
+    },
+    {
+      work: "TODAFEITAELAÉPERFEITA",
+      frame: "wall-left-3",
+      object: "pedestal-4",
+      position: [-0.5, 1.7, BACK],
+      yaw: 0,
+      width: 0.2,
+      height: 0.4,
+      enlarged: 2,
+      depth: 0.047,
+      frameScale: 0.42,
+      label: {
+        question:
+          "O desejo de mudança sobre o meu corpo parte de mim, ou de uma imposição do outro?",
+      },
+    },
+    {
+      // The artist, in the corset, standing on the pink furniture.
+      work: "Além das Amarras",
+      frame: "wall-right-1",
+      object: "pedestal-2",
+      position: [PLINTH.x, 1.35, PLINTH.z],
+      yaw: 0,
+      width: 0.96,
+      height: 1.74,
+      enlarged: 1,
+      frameScale: 0.55,
+      support: "plinth",
+      rest: [PLINTH.x, PLINTH.height, PLINTH.z],
+      label: {
+        question:
+          "Você é aquilo que você veste, ou o que você veste é aquilo que você é?",
+      },
+    },
+    {
+      work: "Anatomicamente Estigmatizada",
+      frame: "wall-right-2",
+      object: "pedestal-6",
+      position: [WALL, 1.7, -2.6],
+      yaw: RIGHT,
+      width: 0.56,
+      height: 0.52,
+      enlarged: 1.5,
+      depth: 0.128,
+      frameScale: 0.45,
+      label: {
+        question: "Quais estigmas recaem sobre o seu corpo?",
+      },
+    },
+    {
+      work: "Balaio de Bubu",
+      frame: "wall-right-3",
+      object: "pedestal-7",
+      position: [WALL, 1.7, -0.3],
+      yaw: RIGHT,
+      width: 0.3,
+      height: 0.3,
+      enlarged: 2,
+      depth: 0.031,
+      frameScale: 0.42,
+      label: { question: "A quem se deve a redesignação?" },
+    },
+    {
+      work: "Lugar livre",
+      frame: "wall-right-5",
+      object: "pedestal-8",
+      position: [WALL, 1.7, -4.7],
+      yaw: RIGHT,
+      width: 0.5,
+      height: 0.5,
+      enlarged: 1,
+      frameScale: 0.42,
+      label: {},
+      spare: true,
+    },
+    {
+      // Projected behind the wall of the entrance, where the visit ends.
+      work: "Emaranhados Psíquicos",
+      frame: "wall-right-0",
+      position: [3.4, 1.85, 5.7],
+      yaw: Math.PI,
+      width: 1.9,
+      height: 1.36,
+      enlarged: 1,
+      frameScale: 0.9,
+      support: "projector",
     },
   ],
   lights: [
-    glow("entrada", 3.4, 12),
-    glow("fundo", -3.6, 14),
-    spot("tijolo", [-1.6, 3.5, 3.2], [-4.9, 1.6, 3.6], 34, 34),
-    spot("esquerda", [-1.4, 3.5, -2], [-4.9, 1.4, -2.2], 34, 38),
-    spot("direita", [1.4, 3.5, -1.8], [4.9, 1.5, -2.2], 34, 38),
-    spot("neca", [0, 3.7, 3.4], [0, 1.9, 0.2], 26, 24),
+    glow("fundo", -3.2, 14),
+    spot("titulo", [-0.25, 3.7, 5.4], [-0.25, 1.9, 3.1], 24, 40),
+    spot("esquerda", [-1.5, 3.6, -0.6], [-4.9, 1.5, -0.6], 34, 40),
+    spot("parede-do-fundo", [-1.6, 3.6, -2.6], [-1.6, 1.6, -5.8], 32, 38),
+    spot("direita", [1.7, 3.6, -1.2], [4.9, 1.5, -1.2], 32, 38),
+    spot("neca", [0, 3.7, 2.6], [0, 1.9, -0.35], 24, 24),
+    spot("espartilho", [1.4, 3.8, 0.6], [1.4, 1.1, -2.3], 26, 20),
   ],
   // The real floor was herringbone brick. The carpet is what the artist wanted
   // for it, to be walked barefoot, and could not be made at the time.
@@ -306,10 +374,11 @@ export function mountAt(place: ScenePlace, model: boolean) {
   const out = place.depth
     ? Math.max(0, (place.depth * place.enlarged) / 2 - 0.03)
     : 0.08;
+  // Off the wall, towards where it faces.
   const hanging: Vector3 = [
-    x - Math.sign(x) * out,
+    x + Math.sin(place.yaw) * out,
     y - (place.height * place.enlarged) / 2,
-    z,
+    z + (Math.abs(place.yaw) === LEFT ? 0 : Math.cos(place.yaw) * out),
   ];
   return {
     position: model ? (place.rest ?? hanging) : place.position,

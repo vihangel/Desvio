@@ -1,6 +1,7 @@
 import type { Placement } from "../domain/entities";
 import {
   cages,
+  canStand,
   DOOR_WIDTH,
   doorsBetween,
   spaceAt,
@@ -20,12 +21,14 @@ const PEDESTAL_CLEARANCE = 1.1; // and how close to one they may stand
 // What the guided walk goes around, as wide as a pedestal if it does not say.
 export type Obstacle = FloorPoint & { radius?: number };
 // Wide enough for the straight lines between points not to touch the bars.
-export const cageObstacles = (plan: FloorPlan): Obstacle[] =>
-  cages(plan.spaces).map(({ x, z, width }) => ({
+export const fixedObstacles = (plan: FloorPlan): Obstacle[] => [
+  ...cages(plan.spaces).map(({ x, z, width }) => ({
     x,
     z,
     radius: width / 2 + 0.75,
-  }));
+  })),
+  ...plan.stands.map(({ x, z }) => ({ x, z })),
+];
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 // A 3D object standing on the floor or on a pedestal. One that hangs, or rests
@@ -42,12 +45,23 @@ const facing = (placement: Placement): FloorPoint => {
   const yaw = isObject(placement) ? 0 : placement.rotation[1];
   return { x: Math.sin(yaw), z: Math.cos(yaw) };
 };
-export function viewingSpot(placement: Placement, obstacles: Obstacle[] = []) {
+export function viewingSpot(
+  placement: Placement,
+  obstacles: Obstacle[] = [],
+  // With it, people stay on this side of a wall built in the room.
+  plan?: FloorPlan,
+) {
   const [x, y, z] = placement.position;
   const normal = facing(placement);
   let distance = isObject(placement) ? 3.6 : 3;
-  // Steps closer when the usual distance falls on another pedestal.
+  const walls = plan?.partitions ?? [];
+  // Steps closer when the usual distance falls on another pedestal or in a wall.
   const blocked = () =>
+    walls.some(
+      (w) =>
+        Math.abs(x + normal.x * distance - w.x) < w.width / 2 + 0.35 &&
+        Math.abs(z + normal.z * distance - w.z) < w.depth / 2 + 0.35,
+    ) ||
     obstacles.some(
       (o) =>
         Math.hypot(o.x - x, o.z - z) > 0.01 &&
@@ -74,21 +88,32 @@ export function viewingSpot(placement: Placement, obstacles: Obstacle[] = []) {
 }
 // The guide waits beside the work, on the side that leads further in, so the
 // work stays in full view.
-export function guideSpot(placement: Placement, room: FloorPoint): FloorPoint {
+export function guideSpot(
+  placement: Placement,
+  room: FloorPoint,
+  // With it, the guide does not stand inside a wall built in the room.
+  plan?: FloorPlan,
+): FloorPoint {
   const [x, , z] = placement.position;
   const normal = facing(placement);
   const object = isObject(placement);
   const forward = object ? 0.4 : 0.8;
   const aside = object ? 1.5 : 1.35;
-  const spots = [1, -1]
-    .map((side) => ({
-      x: x + normal.x * forward + normal.z * aside * side,
-      z: z + normal.z * forward - normal.x * aside * side,
-    }))
-    .sort((a, b) => a.z - b.z || b.x - a.x);
+  // Closer to the work when there is no room beside it.
+  const spots = [aside, aside / 2].flatMap((far) =>
+    [far, -far]
+      .map((along) => ({
+        x: x + normal.x * forward + normal.z * along,
+        z: z + normal.z * forward - normal.x * along,
+      }))
+      .sort((a, b) => a.z - b.z || b.x - a.x),
+  );
   const spot =
     spots.find(
-      (p) => Math.abs(p.x - room.x) <= SIDE && Math.abs(p.z - room.z) <= 5.2,
+      (p) =>
+        Math.abs(p.x - room.x) <= SIDE &&
+        Math.abs(p.z - room.z) <= 5.2 &&
+        (!plan || canStand(plan, p)),
     ) ?? spots[0];
   return {
     x: clamp(spot.x, room.x - SIDE, room.x + SIDE),
@@ -97,6 +122,23 @@ export function guideSpot(placement: Placement, room: FloorPoint): FloorPoint {
 }
 const inDoorway = ({ x, z }: FloorPoint, door: Door) =>
   Math.abs(x - door.x) < DOOR_WIDTH / 2 && Math.abs(z - door.z) < DOOR_MARGIN;
+// The points that go round the walls built inside a room, when one end of a
+// stretch is in a corner behind them and the other is not.
+function roundWalls(
+  plan: FloorPlan,
+  from: FloorPoint,
+  to: FloorPoint,
+): FloorPoint[] {
+  if (!plan.nooks.length || spaceAt(plan, from) !== spaceAt(plan, to))
+    return [];
+  const nook = ({ x, z }: FloorPoint) =>
+    plan.nooks.find(
+      (n) => Math.abs(x - n.x) < n.width / 2 && Math.abs(z - n.z) < n.depth / 2,
+    );
+  const [out, into] = [nook(from), nook(to)];
+  if (out === into) return [];
+  return [...(out?.way ?? []), ...[...(into?.way ?? [])].reverse()];
+}
 // Doorways crossed on the way, as one point on each side of the wall, and the
 // middle of the open spaces walked across.
 function throughDoors(
@@ -171,7 +213,10 @@ export function planPath(
   obstacles: Obstacle[] = [],
   doors = doorsBetween(plan, from, to),
 ): FloorPoint[] {
-  const route = throughDoors(plan, from, to, doors);
+  const route = throughDoors(plan, from, to, doors).flatMap(
+    (point, i, points) =>
+      i ? [...roundWalls(plan, points[i - 1], point), point] : [point],
+  );
   const path = [route[0]];
   for (const next of route.slice(1)) {
     const previous = path[path.length - 1];
@@ -202,7 +247,7 @@ export function guidedPaths(
   work: Placement,
   obstacles: Obstacle[] = [],
 ) {
-  const { lookAt, ...ideal } = viewingSpot(work, obstacles);
+  const { lookAt, ...ideal } = viewingSpot(work, obstacles, plan);
   const spot = standingSpot(plan, ideal);
   const doors = doorsBetween(plan, visitor, spot);
   const here = spaceAt(plan, visitor).id;
@@ -225,7 +270,7 @@ export function guidedPaths(
     guide: planPath(
       plan,
       start,
-      guideSpot(work, spaceById(plan, work.roomId)),
+      guideSpot(work, spaceById(plan, work.roomId), plan),
       obstacles,
       ahead ? doors.slice(1) : doors,
     ),

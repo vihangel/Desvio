@@ -39,7 +39,7 @@ export default function Guide({
     const space = spaceById(planRef.current, jumpTo.space);
     if (!focus || !jumpTo.walk) {
       const spot = focus
-        ? guideSpot(focus, space)
+        ? guideSpot(focus, space, plan)
         : { x: space.x + 1.2, z: arrivalSpot(space).z - 2.8 };
       figure.position.set(spot.x, 0, spot.z);
       walk.current = null;

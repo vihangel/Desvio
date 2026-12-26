@@ -264,6 +264,7 @@ export default function Player({
     const { lookAt, ...ideal } = viewingSpot(
       jumpTo.focus,
       obstaclesRef.current,
+      planRef.current,
     );
     const spot = standingSpot(planRef.current, ideal);
     camera.position.set(spot.x, EYE_HEIGHT, spot.z);

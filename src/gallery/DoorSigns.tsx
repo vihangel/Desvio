@@ -8,7 +8,7 @@ import {
   type FloorPlan,
   type Space,
 } from "../domain/floorPlan";
-const STEEL = "#2c2d2f";
+export const STEEL = "#2c2d2f";
 const label = ({ name, room }: Space) =>
   (room ? `${room.order + 1} · ${name}` : name).toUpperCase();
 // A steel frame around a doorway, over the joint between two walls.

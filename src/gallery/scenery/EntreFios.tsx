@@ -1,20 +1,25 @@
 import { useEffect, useMemo } from "react";
 import { Line, Text } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Artwork, ExhibitionRoom, Vector3 } from "../../domain/entities";
 import type { FloorPoint } from "../../domain/floorPlan";
 import { roomAmbience, roomFloor } from "../../domain/lighting";
 import {
   placeOf,
+  PLINTH,
+  SCREEN,
   type ScenePlace,
   type Scenography,
 } from "../../domain/scenography";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
+import Wall from "../Wall";
 import { PILE } from "./carpetPile";
 import {
   cord,
   curtain,
   curtainTie,
+  fall,
   gable,
   hangingThreads,
   hungCloth,
@@ -30,6 +35,8 @@ import { paintedBricks } from "./textures";
 const INK = "#2a1a1d";
 const RED = "#9b1c31";
 const TULLE = "#e4589a";
+// The threads, a warmer pink that stands out from the tulle and from the roof.
+const THREADS = "#ff7fa3";
 const WOOD = "#a9603a";
 const PINK_PAINT = "#e79ab5";
 const CURTAIN_TOP = 3.04;
@@ -61,10 +68,9 @@ function Tulle({
     </mesh>
   );
 }
-function Bow({ side }: { side: number }) {
-  const y = curtainTie(CURTAIN_TOP);
+function Bow({ position }: { position: Vector3 }) {
   return (
-    <group position={[side * 1.7, y, CURTAIN_Z - 0.09]}>
+    <group position={position}>
       {[-1, 1].map((wing) => (
         <group key={wing}>
           <mesh
@@ -100,7 +106,9 @@ function Entrance() {
           <group position={[0, 0, CURTAIN_Z]}>
             <Tulle build={() => curtain(side, CURTAIN_TOP, 1.86)} />
           </group>
-          <Bow side={side} />
+          <Bow
+            position={[side * 1.7, curtainTie(CURTAIN_TOP), CURTAIN_Z - 0.09]}
+          />
         </group>
       ))}
       <Tulle
@@ -160,14 +168,9 @@ function Roof({ wallColor }: { wallColor: string }) {
       <mesh geometry={timber}>
         <meshStandardMaterial color={WOOD} roughness={0.8} />
       </mesh>
-      <lineSegments geometry={threads}>
-        <lineBasicMaterial
-          color="#fff3f5"
-          transparent
-          opacity={0.55}
-          depthWrite={false}
-        />
-      </lineSegments>
+      <mesh geometry={threads}>
+        <meshBasicMaterial color={THREADS} side={THREE.DoubleSide} />
+      </mesh>
       <Tulle
         opacity={0.6}
         build={() => swag([-4.8, 3.98, 1.4], [0, 4, 1.4], 0.45, 0.4)}
@@ -180,9 +183,28 @@ function Roof({ wallColor }: { wallColor: string }) {
         opacity={0.6}
         build={() => swag([-4.8, 3.98, -4.2], [0, 4, -4.2], 0.4, 0.4)}
       />
+      <Tulle
+        opacity={0.6}
+        build={() => swag([0, 4, -4.2], [4.8, 3.98, -4.2], 0.4, 0.4)}
+      />
+      {/* Lengths of tulle that come down over the corners. */}
+      {FALLS.map(([x, z, width, end]) => (
+        <group key={`${x}${z}`} position={[x, 0, z]}>
+          <Tulle opacity={0.42} build={() => fall(width, 4, end)} />
+        </group>
+      ))}
     </>
   );
 }
+// x, z, width and how low each one reaches.
+const FALLS: [number, number, number, number][] = [
+  [-4.1, -4.2, 1.1, 0.35],
+  [4.45, -4.6, 0.8, 0.35],
+  [-2.4, 1.4, 0.9, 2.35],
+  [2.6, 1.4, 0.9, 2.35],
+  [-2.4, -1.4, 0.8, 2.6],
+  [3.3, -1.4, 0.8, 2.6],
+];
 // The orange thread that ties the works together, looping around the room.
 // Stops are where it passes behind a work: metres along the wall, and height.
 type Stop = [along: number, y: number];
@@ -207,42 +229,59 @@ const looping = (stops: Stop[], at: (along: number, y: number) => Vector3) =>
         : LOOP.map(([t, height]) => at(from + (to - from) * t, height))),
     ];
   });
+const FAR = -5.76; // on the wall at the end
 const THREAD: Vector3[] = [
+  // From the title, over the passage and into the room.
+  [1.8, 0.98, SCREEN.z + 0.08],
+  [0.9, 0.78, SCREEN.z + 0.08],
+  [-0.4, 0.92, SCREEN.z + 0.08],
+  [-1.7, 0.8, SCREEN.z + 0.08],
+  [-2.25, 1.6, SCREEN.z + 0.08],
+  [-2.36, 2.6, SCREEN.z + 0.08],
+  [-3.6, 3.12, SCREEN.z + 0.05],
+  [-4.75, 2.7, SCREEN.z - 0.1],
   ...looping(
     [
-      [5.7, 2.5],
-      [4.5, 1.7],
-      [2.9, 1.7],
-      [0.8, 1.7],
-      [-1.1, 1.7],
-      [-2.9, 1.7],
-      [-4.6, 1.8],
+      [2.4, 1.8],
+      [0.9, 1.7],
+      [-0.6, 1.7],
+      [-2.1, 1.7],
+      [-3.6, 1.7],
+      [-5, 1.8],
     ],
     (z, y) => [-4.845, y, z],
   ),
-  [-4.82, 1.3, -5.6],
-  [-4.4, 0.95, -5.86],
-  [-3.1, 0.8, -5.86],
-  [-2.05, 1.3, -5.86],
-  [-1.92, 3.2, -5.86],
-  [-1.3, 3.72, -5.86],
-  [0, 3.6, -5.86],
-  [1.3, 3.72, -5.86],
-  [2, 3.1, -5.86],
-  [3.2, 2.65, -5.86],
-  [4.4, 2.95, -5.86],
-  [4.82, 2.6, -5.6],
+  [-4.78, 1.4, -5.55],
   ...looping(
     [
-      [-3.9, 1.8],
-      [-1.5, 1.7],
-      [0.8, 1.7],
-      [2.8, 1.7],
-      [4.6, 1.7],
+      [-4.4, 1.6],
+      [-3, 1.7],
+      [-1.75, 1.7],
+      [-0.5, 1.7],
+      [0.9, 2.3],
+    ],
+    (x, y) => [x, y, FAR],
+  ),
+  [1.7, 2.75, FAR],
+  [3, 2.55, FAR],
+  [4.3, 2.75, FAR],
+  [4.8, 2.3, -5.5],
+  ...looping(
+    [
+      [-4.6, 1.8],
+      [-2.6, 1.7],
+      [-0.3, 1.7],
+      [1, 1.9],
     ],
     (z, y) => [4.88, y, z],
   ),
-  [4.88, 2.6, 5.7],
+  // Up over the cloth, to the video.
+  [4.88, 2.8, 1.7],
+  [4.88, 2.95, 2.6],
+  [4.88, 2.7, 3.6],
+  [4.8, 2.95, 5],
+  [4.4, 2.8, 5.84],
+  [3.4, 2.9, 5.86],
 ];
 function WallThread() {
   return (
@@ -251,12 +290,66 @@ function WallThread() {
     </mesh>
   );
 }
+// The wall in front of the way in, and the one that joins it to the entrance.
+function Screen({ color }: { color: string }) {
+  const { left, right, z, thick } = SCREEN;
+  const height = 3.7;
+  return (
+    <>
+      <Wall
+        x={(left + right) / 2}
+        y={height / 2}
+        z={z}
+        w={right - left}
+        h={height}
+        d={thick}
+        color={color}
+      />
+      <Wall
+        x={right - thick / 2}
+        y={height / 2}
+        z={(z + 5.9) / 2}
+        w={thick}
+        h={height}
+        d={5.9 - z}
+        color={color}
+      />
+    </>
+  );
+}
+// The passage beside it, under tulle like the entrance.
+function Passage() {
+  const middle = (SCREEN.left - 4.9) / 2;
+  const half = (SCREEN.left + 4.9) / 2;
+  return (
+    <group position={[middle, 0, SCREEN.z]}>
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <Tulle build={() => curtain(side, 3.5, half)} />
+          <Bow position={[side * (half - 0.14), curtainTie(3.5), 0.09]} />
+        </group>
+      ))}
+      <Tulle
+        build={() => swag([-half, 3.52, 0.05], [half, 3.52, 0.05], 0.1, 0.4)}
+      />
+    </group>
+  );
+}
 // Lettered by hand on the wall, facing whoever comes in.
 function Title() {
   const line = { anchorY: "top", fontSize: 0.33 } as const;
   const seam = -0.2;
+  // Phones held upright see less of the wall from the doorway.
+  const narrow = useThree(({ size }) => size.width < size.height * 0.75);
   return (
-    <group position={[-3.36, 3.02, -5.89]}>
+    <group
+      position={[
+        0.02,
+        narrow ? 2.42 : 2.62,
+        SCREEN.z + SCREEN.thick / 2 + 0.01,
+      ]}
+      scale={narrow ? 0.6 : 0.8}
+    >
       <Text {...line} position={[0.62, 0, 0]} color={RED}>
         ENTRE
       </Text>
@@ -302,14 +395,15 @@ const excerpt = (paragraphs: string[]) => {
 };
 const PAPER = "#fbe4e4";
 const BOARD = { width: 0.86, height: 1.36 };
-// One for each text, in the same order: three facing the way in, the
-// installation's by the entrance and the video's beside the projection.
+// One for each text, in the same order: the presentation by the title, two on
+// the wall at the end, the installation's behind the title, in front of the
+// doll, and the video's on the way to the projection.
 const BOARDS: { position: Vector3; yaw: number; scale: number }[] = [
-  { position: [2.36, 1.62, -5.88], yaw: 0, scale: 1 },
-  { position: [3.35, 1.62, -5.88], yaw: 0, scale: 1 },
-  { position: [4.34, 1.62, -5.88], yaw: 0, scale: 1 },
-  { position: [-2.5, 1.62, 5.86], yaw: Math.PI, scale: 0.8 },
-  { position: [4.84, 1.62, 4.6], yaw: -Math.PI / 2, scale: 0.8 },
+  { position: [SCREEN.right - 0.14, 1.62, 4.5], yaw: -Math.PI / 2, scale: 1 },
+  { position: [2.75, 1.62, -5.78], yaw: 0, scale: 1 },
+  { position: [3.7, 1.62, -5.78], yaw: 0, scale: 1 },
+  { position: [-0.4, 1.62, SCREEN.z - 0.08], yaw: Math.PI, scale: 1 },
+  { position: [4.86, 1.62, 3.6], yaw: -Math.PI / 2, scale: 0.8 },
 ];
 function WallTexts({ onOpen }: { onOpen?: () => void }) {
   return (
@@ -488,6 +582,27 @@ function Stool({
     </group>
   );
 }
+// Low, for the figure in the corset to stand on.
+function Plinth() {
+  const { x, z, size, height } = PLINTH;
+  const foot = size / 2 - 0.09;
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, height - 0.04, 0]} castShadow receiveShadow>
+        <boxGeometry args={[size, 0.08, size]} />
+        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+      </mesh>
+      {[-foot, foot].flatMap((dx) =>
+        [-foot, foot].map((dz) => (
+          <mesh key={`${dx}${dz}`} position={[dx, height / 2 - 0.04, dz]}>
+            <boxGeometry args={[0.09, height - 0.08, 0.09]} />
+            <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+}
 function ClothedStool({ position: [x, , z] }: { position: Vector3 }) {
   return (
     <Stool position={[x, 0, z]}>
@@ -519,12 +634,13 @@ function Projector({ place }: { place: ScenePlace }) {
     </group>
   );
 }
-// The cloth with a face and the little table, by the far corner.
+// The cloth with a face and the little table: they are in the video, so they
+// come just before it.
 function DressingTable() {
   const cloth = useBuilt(() => hungCloth(0.68, 1.26));
   const shoe = "#b3182f";
   return (
-    <group position={[-4.86, 0, -4.6]} rotation={[0, Math.PI / 2, 0]}>
+    <group position={[4.86, 0, 1.9]} rotation={[0, -Math.PI / 2, 0]}>
       <mesh geometry={cloth} position={[0, 1.95, 0.04]}>
         <meshStandardMaterial
           color="#f09a86"
@@ -634,7 +750,7 @@ function Suspended({
     <>
       {inMuseum &&
         threads.map((points, i) => (
-          <Line key={i} points={points} color="#fff3f5" lineWidth={1} />
+          <Line key={i} points={points} color={THREADS} lineWidth={1.5} />
         ))}
       <mesh geometry={rope} position={[x, ground * 0.7 + 0.03, z]}>
         <meshStandardMaterial color="#d8b48c" roughness={1} />
@@ -714,6 +830,16 @@ function Place({
       </Suspended>
     );
   const [x, , z] = place.position;
+  if (place.support === "plinth")
+    return (
+      <group
+        position={[x, ground + 0.13, z + PLINTH.size / 2 + 0.22]}
+        rotation={[-1, 0, 0]}
+        scale={1.25}
+      >
+        {label}
+      </group>
+    );
   const [along, height] = labelPosition(place, model);
   return (
     <>
@@ -725,7 +851,12 @@ function Place({
       )}
       {label && (
         <group
-          position={[x + Math.sign(x) * 0.02, height, z]}
+          // Against the wall the work faces away from.
+          position={[
+            x - Math.sin(place.yaw) * 0.02,
+            height,
+            z - Math.cos(place.yaw) * 0.02,
+          ]}
           rotation={[0, place.yaw, 0]}
         >
           <group position={[along, 0, 0]}>{label}</group>
@@ -789,13 +920,16 @@ export default function EntreFios({
           bumpScale={4}
         />
       </mesh>
+      <Screen color={wallColor} />
       <WallThread />
       <Title />
       <WallTexts onOpen={onReadTexts} />
       <DressingTable />
+      <Plinth />
       {inMuseum && (
         <>
           <Entrance />
+          <Passage />
           <Roof wallColor={wallColor} />
         </>
       )}

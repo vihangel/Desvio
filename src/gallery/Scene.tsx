@@ -28,7 +28,7 @@ import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
 import { Lounge } from "./SharedSpaces";
 import RoomSet from "./scenery/RoomSet";
-import { cageObstacles, standsInTheWay } from "./walkPath";
+import { fixedObstacles, standsInTheWay } from "./walkPath";
 export interface SceneProps {
   onSelect: (a: Artwork) => void;
   onVideoFocus: (art: Artwork, focused: boolean) => void;
@@ -100,7 +100,7 @@ export default function Scene({
   // What the guided walk goes around.
   const obstacles = useMemo(
     () => [
-      ...cageObstacles(plan),
+      ...fixedObstacles(plan),
       ...works
         .filter((w) => {
           const space = roomSpace(plan, w.roomId);

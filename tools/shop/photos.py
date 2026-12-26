@@ -293,7 +293,7 @@ def mug(x, z, color, turn=0.0, print_name=None, width=0.9):
 
 def mugs():
     clear()
-    studio("#e6b0a4")
+    studio("#d9c7a6")
     mug(-0.055, 0, CREAM, 0.15, "estampa-logo", 0.8)
     mug(0.075, -0.05, BLACK, 0.5, "estampa-simbolo-branco", 0.5)
     shoot("caneca", (0.02, 0.17, 0.62), (0.015, 0.045, 0), 20)
@@ -364,7 +364,7 @@ def miniatures():
         miniature(os.path.join(ROOT, "public", "art", "linscker", work + ".glb"), 0.13, Matrix.Translation((0, 0.018, 0)), "x", 400000)
         shoot("miniatura-" + name, (0.13, 0.15, 0.56), (0, 0.07, 0), 21)
     clear()
-    studio("#e6b0a4")
+    studio("#d9c7a6")
     base(0.1)
     logo(0.18, 0, 0.045, 0, None, "x", False, 5)
     shoot("miniatura-marca", (0.12, 0.12, 0.56), (0, 0.035, 0), 21)
@@ -372,7 +372,7 @@ def miniatures():
 
 def frame():
     clear()
-    quad("wall", [(-3, -1, 0), (3, -1, 0), (3, 4, 0), (-3, 4, 0)], material("wall", (0.66, 0.3, 0.25), noise=0.03), None)
+    quad("wall", [(-3, -1, 0), (3, -1, 0), (3, 4, 0), (-3, 4, 0)], material("wall", srgb("#d9c7a6"), noise=0.03), None)
     w, h = 0.38, 0.5
     gold = material("gold", srgb("#c98a2b"), 0.4)
     for x0, x1, y0, y1 in ((-w, w, -h, -h + 0.03), (-w, w, h - 0.03, h), (-w, -w + 0.03, -h, h), (w - 0.03, w, -h, h)):
@@ -383,11 +383,11 @@ def frame():
 
 
 PHOTOS = {
-    "camiseta": lambda: shirt("camiseta", "camiseta-marca", CREAM, "#d9907f"),
+    "camiseta": lambda: shirt("camiseta", "camiseta-marca", CREAM, "#c8301c"),
     "camiseta-simbolo": lambda: shirt("camiseta-simbolo", "camiseta-simbolo", BLACK, "#e9ded0"),
     "camiseta-obra": lambda: shirt("camiseta-obra", "camiseta-obra", srgb("#f2b8b0"), "#14606a"),
     "ecobag": lambda: bag("ecobag", "ecobag-simbolo", "#c98a2b"),
-    "ecobag-obra": lambda: bag("ecobag-obra", "ecobag-obra", "#d9907f"),
+    "ecobag-obra": lambda: bag("ecobag-obra", "ecobag-obra", "#14606a"),
     "caneca": mugs,
     "poster": posters,
     "postais": cards,
