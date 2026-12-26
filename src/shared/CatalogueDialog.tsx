@@ -100,7 +100,7 @@ export default function CatalogueDialog({
             onPointerCancel={() => (touch.current = null)}
           >
             <ZoomableImage
-              key={page}
+              // The page stays until the next one can be painted.
               ref={viewer}
               src={cataloguePage(page)}
               alt={`Página ${page} do catálogo: ${section.title}. O texto está em “Ler em texto”.`}

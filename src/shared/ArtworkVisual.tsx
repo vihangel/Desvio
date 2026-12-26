@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { Artwork } from "../domain/entities";
+import type { Photo } from "./artworkPhotos";
 import type { ViewerHandle } from "./zoom";
 import ZoomableImage from "./ZoomableImage";
 const ZOOM = 1.4;
@@ -34,17 +35,28 @@ class ModelBoundary extends Component<
   }
 }
 // The work itself, to be looked at closely: a picture to zoom into, or a model
-// to turn around as well.
+// to turn around as well. Photographs of it take its place when chosen; all of
+// them stay there, one over the other, so that nothing loads or moves again.
 export default function ArtworkVisual({
   work,
+  photos = [],
+  photo = null,
   expanded,
   onExpand,
 }: {
   work: Artwork;
+  photos?: Photo[];
+  photo?: Photo | null;
   expanded: boolean;
   onExpand: (expanded: boolean) => void;
 }) {
-  const viewer = useRef<ViewerHandle>(null);
+  const workViewer = useRef<ViewerHandle>(null);
+  const photoViewer = useRef<ViewerHandle>(null);
+  const [loaded, setLoaded] = useState<ReadonlySet<Photo>>(new Set());
+  // What was on show stays until the chosen photograph can take its place.
+  const [shown, setShown] = useState<Photo | null>(null);
+  if (shown !== photo && (!photo || loaded.has(photo))) setShown(photo);
+  const viewer = shown ? photoViewer : workViewer;
   const [stage, setStage] = useState<Stage>("loading");
   const [attempt, setAttempt] = useState(0);
   // Asked for again at each attempt: a part that failed to load is not kept.
@@ -80,51 +92,63 @@ export default function ArtworkVisual({
   return (
     <>
       <div
-        className={modelUrl ? "viewer3d" : "viewer2d"}
+        className={`${modelUrl ? "viewer3d" : "viewer2d"}${photos.length ? " viewer-album" : ""}`}
         role="group"
         tabIndex={0}
         aria-label={
-          modelUrl
+          modelUrl && !shown
             ? `Modelo 3D. ${work.alt} Setas giram, mais e menos aproximam.`
             : "Imagem da obra. Mais e menos aproximam, setas deslocam."
         }
         onKeyDown={keys}
       >
-        {modelUrl ? (
-          <>
-            {stage !== "ready" &&
-              (poster ? (
-                <img src={poster} alt="" />
-              ) : (
-                <p className="visual-note">
-                  {stage === "loading"
-                    ? "Carregando a obra…"
-                    : "Não foi possível mostrar o modelo 3D."}
-                </p>
-              ))}
-            {stage !== "failed" && (
-              <div className="model-stage" data-stage={stage}>
-                <ModelBoundary key={attempt} onFail={fail}>
-                  <Suspense fallback={null}>
-                    <ModelViewer
-                      ref={viewer}
-                      url={modelUrl}
-                      format={work.modelFormat}
-                      rotation={work.placement.rotation}
-                      onReady={ready}
-                      onLost={fail}
-                    />
-                  </Suspense>
-                </ModelBoundary>
-              </div>
-            )}
-          </>
-        ) : (
-          <ZoomableImage ref={viewer} src={image!} alt={work.alt} />
-        )}
+        <div className="viewer-work" data-shown={!shown}>
+          {modelUrl ? (
+            <>
+              {stage !== "ready" &&
+                (poster ? (
+                  <img src={poster} alt="" />
+                ) : (
+                  <p className="visual-note">
+                    {stage === "loading"
+                      ? "Carregando a obra…"
+                      : "Não foi possível mostrar o modelo 3D."}
+                  </p>
+                ))}
+              {stage !== "failed" && (
+                <div className="model-stage" data-stage={stage}>
+                  <ModelBoundary key={attempt} onFail={fail}>
+                    <Suspense fallback={null}>
+                      <ModelViewer
+                        ref={workViewer}
+                        url={modelUrl}
+                        format={work.modelFormat}
+                        rotation={work.placement.rotation}
+                        onReady={ready}
+                        onLost={fail}
+                      />
+                    </Suspense>
+                  </ModelBoundary>
+                </div>
+              )}
+            </>
+          ) : (
+            <ZoomableImage ref={workViewer} src={image!} alt={work.alt} />
+          )}
+        </div>
+        {photos.map((p) => (
+          <ZoomableImage
+            key={p.src}
+            ref={p === shown ? photoViewer : undefined}
+            src={p.src}
+            alt={p.alt}
+            shown={p === shown}
+            onReady={() => setLoaded((all) => new Set(all).add(p))}
+          />
+        ))}
       </div>
       <div className="visual-tools">
-        {modelUrl && (
+        {modelUrl && !shown && (
           <span role="status">
             {
               {
@@ -135,7 +159,7 @@ export default function ArtworkVisual({
             }
           </span>
         )}
-        {stage === "failed" ? (
+        {stage === "failed" && !shown ? (
           <button
             className="visual-retry"
             onClick={() => {

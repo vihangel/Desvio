@@ -1,6 +1,7 @@
 import {
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type Ref,
@@ -10,15 +11,24 @@ const STEP = 60;
 export default function ZoomableImage({
   src,
   alt,
+  shown = true,
+  onReady,
   ref,
 }: {
   src: string;
   alt: string;
+  // One of several pictures in the same place may wait, loaded, for its turn.
+  shown?: boolean;
+  onReady?: () => void;
   ref?: Ref<ViewerHandle>;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(WHOLE);
   const [held, setHeld] = useState(false);
+  // Another picture, or its turn again: seen whole at first.
+  useLayoutEffect(() => {
+    if (shown) setView(WHOLE);
+  }, [src, shown]);
   // Fingers, or the mouse, on the picture.
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const size = () => ({
@@ -67,6 +77,7 @@ export default function ZoomableImage({
     <div
       ref={frame}
       className="zoomable"
+      data-shown={shown}
       data-zoomed={view.scale > 1 || undefined}
       data-held={held || undefined}
       onPointerDown={(e) => {
@@ -105,6 +116,12 @@ export default function ZoomableImage({
         src={src}
         alt={alt}
         draggable={false}
+        fetchPriority={shown ? undefined : "low"}
+        // Ready to be painted, so it does not blink when it comes in.
+        onLoad={(e) => {
+          if (onReady) e.currentTarget.decode().then(onReady, onReady);
+        }}
+        onError={onReady}
         style={{
           transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
         }}

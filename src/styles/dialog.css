@@ -95,7 +95,14 @@
   cursor: grabbing;
 }
 /* The picture and the model share the same place, one after the other. */
-.viewer3d > * {
+.viewer3d > .viewer-work {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
+}
+.viewer3d > .viewer-work > * {
   grid-area: 1 / 1;
   min-width: 0;
 }
@@ -107,7 +114,7 @@
 .model-stage[data-stage="loading"] {
   opacity: 0;
 }
-.modal .viewer3d > img {
+.modal .viewer3d > .viewer-work > img {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -192,7 +199,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   align-self: stretch;
 }
-.modal-expanded :is(.viewer2d, .viewer3d, .zoomable) {
+.modal-expanded :is(.viewer2d, .viewer3d, .viewer-work, .zoomable) {
   height: 100%;
 }
 .modal-expanded .visual img {
@@ -325,23 +332,46 @@
   font-size: 14px;
   line-height: 1.45;
 }
-/* Leaves room for them without scrolling. */
-.modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer2d img {
-  max-height: calc(100dvh - 290px);
+/* The work and its photographs, whatever their shapes, share a place of one
+   size: choosing among them moves nothing around. */
+.modal .visual:has(.viewer-album) {
+  padding: 0;
 }
-.modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer3d {
+.viewer-album {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.modal:not(.modal-expanded) .viewer-album {
   height: min(520px, calc(100dvh - 280px));
 }
+.viewer-album > * {
+  grid-area: 1 / 1;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+.viewer-album > [data-shown="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+.viewer-album .zoomable {
+  height: 100%;
+}
+.modal .viewer-album .zoomable img {
+  height: 100%;
+  max-height: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewer-album > * {
+    transition: none;
+  }
+}
 @media (max-width: 700px) {
-  .modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer2d img {
-    max-height: 36dvh;
-  }
-  .modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer3d {
+  .modal:not(.modal-expanded) .viewer-album {
     height: 40dvh;
-  }
-  .visual:has(.viewer2d) .photo-strip {
-    width: calc(100% + 72px);
-    margin: 0 -36px;
   }
 }
 .photo-strip h4 {

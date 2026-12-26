@@ -98,6 +98,38 @@ it("offers the same tools for pictures and models", () => {
   expect(picture).toContain('alt="Relevo rosa."');
   expect(show({})).not.toContain("Aproximar");
 });
+it("keeps the work and its photographs in place while one is chosen", () => {
+  const photos = [1, 2].map((n) => ({
+    src: `/foto-${n}.webp`,
+    mini: `/foto-${n}-mini.webp`,
+    alt: `Foto ${n}.`,
+  }));
+  const show = (photo: (typeof photos)[number] | null) =>
+    renderToStaticMarkup(
+      <ArtworkVisual
+        work={
+          {
+            title: "Obra",
+            alt: "Relevo rosa.",
+            modelUrl: "/obra.glb",
+            poster: "/obra.webp",
+            placement: { rotation: [0, 0, 0] },
+          } as unknown as Artwork
+        }
+        photos={photos}
+        photo={photo}
+        expanded={false}
+        onExpand={() => {}}
+      />,
+    );
+  // All there at once, the photographs waiting for their turn.
+  const html = show(null);
+  for (const src of ["/obra.webp", "/foto-1.webp", "/foto-2.webp"])
+    expect(html).toContain(`src="${src}"`);
+  expect(html.match(/data-shown="false"/g)).toHaveLength(2);
+  // Chosen but not loaded yet: the work does not leave an empty place.
+  expect(show(photos[0])).toContain('class="viewer-work" data-shown="true"');
+});
 describe("the pictures of the 3D works", () => {
   it("has one beside each of the museum's own models", () => {
     const works = selectArtworks(createLinsckerPreview(createSeed().published));

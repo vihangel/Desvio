@@ -83,10 +83,6 @@ export default function ArtworkDialog({
 }) {
   const album = albumOf(selected.id);
   const [photo, setPhoto] = useState<Photo | null>(null);
-  // A photograph takes the place of the work, with the same ways to look at it.
-  const onView: Artwork = photo
-    ? { ...selected, modelUrl: undefined, image: photo.src, alt: photo.alt }
-    : selected;
   const { speaking, toggle } = useNarration();
   // The work alone, as large as the screen allows.
   const [expanded, setExpanded] = useState(false);
@@ -130,8 +126,9 @@ export default function ArtworkDialog({
               />
             ) : (
               <ArtworkVisual
-                key={photo?.src}
-                work={onView}
+                work={selected}
+                photos={album?.photos}
+                photo={photo}
                 expanded={expanded}
                 onExpand={setExpanded}
               />
