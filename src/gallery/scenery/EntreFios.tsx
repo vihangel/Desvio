@@ -32,8 +32,10 @@ import {
   timberFrame,
 } from "./geometry";
 import { paintedBricks } from "./textures";
+import { twistedYarn, yarnLetters, type YarnLine } from "./yarnLetters";
 const INK = "#2a1a1d";
 const RED = "#9b1c31";
+const FLOWER = "#e0527f";
 const TULLE = "#e4589a";
 // The threads, a warmer pink that stands out from the tulle and from the roof.
 const THREADS = "#ff7fa3";
@@ -337,50 +339,48 @@ function Passage() {
 }
 // Phones held upright see less of the wall from the doorway.
 const useNarrow = () => useThree(({ size }) => size.width < size.height * 0.75);
-// Lettered by hand on the wall, facing whoever comes in.
+// The title in yarn, facing whoever comes in: "TRANS" in a pink of its own, the
+// one of the flowers embroidered at the opening of the catalogue.
+const TITLE: YarnLine[] = [
+  { text: "ENTRE", height: 0.24, y: -0.24 },
+  { text: "FIOS & TRAMAS", height: 0.24, y: -0.56, width: 2.1 },
+  { text: "TRANSGRESSÕES", height: 0.22, y: -0.91, width: 2.1, other: [0, 5] },
+  { text: "DE", height: 0.22, y: -1.21 },
+  { text: "GÊNERO", height: 0.24, y: -1.58 },
+];
 function Title() {
-  const line = { anchorY: "top", fontSize: 0.33 } as const;
-  const seam = -0.2;
   const narrow = useNarrow();
+  const { yarn, shadow, map } = useBuilt(() => {
+    const letters = yarnLetters(TITLE, { main: RED, other: FLOWER });
+    const map = twistedYarn();
+    return {
+      ...letters,
+      map,
+      dispose: () =>
+        [letters.yarn, letters.shadow, map].forEach((built) => built.dispose()),
+    };
+  });
   return (
     <group
       position={[
         narrow ? -0.12 : 0.02,
-        narrow ? 2.42 : 2.62,
-        SCREEN.z + SCREEN.thick / 2 + 0.01,
+        narrow ? 2.42 : 2.68,
+        SCREEN.z + SCREEN.thick / 2,
       ]}
-      scale={narrow ? 0.6 : 0.8}
+      scale={narrow ? 0.72 : 0.95}
     >
-      <Text {...line} position={[0.62, 0, 0]} color={RED}>
-        ENTRE
-      </Text>
-      <Text {...line} position={[0, -0.37, 0]} color={RED}>
-        {"FIOS & TRAMAS"}
-      </Text>
-      <Text
-        {...line}
-        position={[seam, -0.76, 0]}
-        fontSize={0.29}
-        anchorX="right"
-        color={INK}
-      >
-        TRANS
-      </Text>
-      <Text
-        {...line}
-        position={[seam, -0.76, 0]}
-        fontSize={0.29}
-        anchorX="left"
-        color={RED}
-      >
-        GRESSÕES
-      </Text>
-      <Text {...line} position={[0.2, -1.11, 0]} color={INK}>
-        DE
-      </Text>
-      <Text {...line} position={[0.2, -1.48, 0]} color={INK}>
-        GÊNERO
-      </Text>
+      <mesh geometry={shadow}>
+        <meshBasicMaterial vertexColors transparent depthWrite={false} />
+      </mesh>
+      <mesh geometry={yarn}>
+        <meshStandardMaterial
+          vertexColors
+          map={map}
+          bumpMap={map}
+          bumpScale={2}
+          roughness={0.95}
+        />
+      </mesh>
     </group>
   );
 }
