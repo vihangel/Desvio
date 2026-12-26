@@ -367,7 +367,7 @@ function Title() {
         narrow ? 2.42 : 2.68,
         SCREEN.z + SCREEN.thick / 2,
       ]}
-      scale={narrow ? 0.72 : 0.95}
+      scale={narrow ? 0.64 : 0.95}
     >
       <mesh geometry={shadow}>
         <meshBasicMaterial vertexColors transparent depthWrite={false} />

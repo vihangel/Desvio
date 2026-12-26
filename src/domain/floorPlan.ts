@@ -9,7 +9,12 @@ import {
   MEMORY_SEATS,
   MEMORY_WAY,
 } from "./memoryLayout";
-import { scenographyFor, type Nook, type Scenography } from "./scenography";
+import {
+  SCREEN,
+  scenographyFor,
+  type Nook,
+  type Scenography,
+} from "./scenography";
 // The museum's floor plan, derived from the list of rooms. The 3D scene, the
 // walking limits, the guided route and the map all read it, so a room added in
 // the admin shows up in every one of them.
@@ -348,10 +353,12 @@ export function arrivalSpot({ kind, x, z, room }: Space): FloorPoint {
   if (faceAWall(room)) return { x, z: z + 5.5 };
   return { x, z: z + (kind === "memory" ? 4.5 : 5.2) };
 }
-// Which way to look on arriving: at the cage, which a phone would leave out of
-// the picture, or straight ahead.
+// Which way to look on arriving: at the cage or at the middle of a title, which
+// a phone would leave partly out of the picture, or straight ahead.
 export function arrivalYaw(space: Space, from: FloorPoint) {
   const [cage] = cages([space]);
+  if (faceAWall(space.room))
+    return Math.atan2(from.x - space.x, from.z - (space.z + SCREEN.z));
   return cage ? Math.atan2(from.x - cage.x, from.z - cage.z) : 0;
 }
 // The seat at a point, if any. Nobody can stand on one, so whoever is there is
