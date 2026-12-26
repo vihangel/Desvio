@@ -13,12 +13,20 @@
   .admin {
     padding: 45px 22px;
   }
+  .home-hero,
   .feature,
   .modal {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-hero {
+    gap: 32px;
+  }
+  .home-hero > img {
+    aspect-ratio: 16 / 10;
   }
   .feature {
-    padding: 20px;
+    margin-top: 32px;
+    padding: 24px 20px;
   }
   .triptych {
     height: 150px;

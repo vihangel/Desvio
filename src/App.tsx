@@ -150,6 +150,8 @@ export default function App() {
                   setGuided(value);
                   navigate("visit");
                 }}
+                onCollection={() => navigate("catalog")}
+                onArtists={() => navigate("artists")}
               />
             )}
             {page === "catalog" && (

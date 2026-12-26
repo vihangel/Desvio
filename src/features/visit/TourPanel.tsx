@@ -19,7 +19,7 @@ export default function TourPanel({
   if (!current)
     return (
       <aside className="tour" aria-label="Visita guiada">
-        <p>Nenhum registro disponível para a visita guiada.</p>
+        <p>Ainda não há obras para a visita guiada.</p>
       </aside>
     );
   return (
@@ -35,7 +35,7 @@ export default function TourPanel({
           : `Você está diante de ${current.title}.`}
       </p>
       <div className="actions">
-        <button onClick={() => onOpen(current)}>Ver registro</button>
+        <button onClick={() => onOpen(current)}>Ver a obra</button>
         {/* One button, so keyboard focus and repeated taps stay in place. */}
         <button onClick={walking ? onSkip : onNext}>
           {walking ? "Pular caminhada" : "Próxima →"}

@@ -14,6 +14,11 @@
   color: var(--color-muted);
 }
 
+.about-row h3 {
+  margin: 32px 0 8px;
+  font-size: 18px;
+}
+
 /* Opening */
 .about-hero h1 {
   font-family: Georgia, serif;

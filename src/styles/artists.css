@@ -41,7 +41,6 @@
 .source-link {
   margin-top: 15px;
 }
-/* Public artists page */
 .artist-photo {
   width: 96px;
   height: 96px;
@@ -50,11 +49,37 @@
   display: block;
   margin-bottom: 14px;
 }
+/* Someone alone has the whole width, with the portrait beside the text. */
+.artist-grid article:only-child {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: start;
+  gap: 36px;
+  padding: 40px;
+}
+.artist-grid article:only-child > div {
+  flex: 1;
+  min-width: 0;
+}
+.artist-grid article:only-child .artist-photo {
+  flex: none;
+  width: 200px;
+  height: 200px;
+}
+.artist-grid article:only-child p {
+  max-width: 640px;
+}
 @media (max-width: 760px) {
   .artist-grid {
     grid-template-columns: 1fr;
   }
-  .artist-grid article {
+  .artist-grid article,
+  .artist-grid article:only-child {
+    display: block;
     padding: 22px 20px;
+  }
+  .artist-grid article:only-child .artist-photo {
+    width: 120px;
+    height: 120px;
   }
 }

@@ -1,4 +1,6 @@
 import type { Artist, Artwork } from "../../domain/entities";
+import { pictureOf } from "../../domain/selectors";
+import ArtistIntro from "../../shared/ArtistIntro";
 export default function ArtistsPage({
   artists,
   works,
@@ -9,46 +11,47 @@ export default function ArtistsPage({
   onSelect: (work: Artwork) => void;
 }) {
   return (
-    <main className="admin">
-      <div className="eyebrow">DESVIO · PESSOAS ARTISTAS</div>
-      <h1>Artistas do acervo</h1>
-      <p>Conheça as trajetórias documentadas nesta pesquisa curatorial.</p>
+    <main className="admin public-collection">
+      <div className="eyebrow">QUEM CRIA</div>
+      <h1>Artistas</h1>
+      <p>Quem são as pessoas por trás das obras e o que elas mostram aqui.</p>
       <div className="artist-grid">
-        {artists.map((a) => (
-          <article key={a.id}>
-            {a.photo?.src && (
-              <img
-                className="artist-photo"
-                src={a.photo.src}
-                alt={`Retrato de ${a.name}`}
-                loading="lazy"
-              />
-            )}
-            <small>{a.location}</small>
-            <h2>{a.name}</h2>
-            <p>{a.bio}</p>
-            {works.some((w) => w.artistIds.includes(a.id)) && (
-              <h3>Registros no Desvio</h3>
-            )}
-            {works
-              .filter((w) => w.artistIds.includes(a.id))
-              .map((w) => (
-                <button
-                  className="artist-work-link"
-                  key={w.id}
-                  onClick={() => open(w)}
+        {artists.map((artist) => {
+          const own = works.filter((w) => w.artistIds.includes(artist.id));
+          return (
+            <ArtistIntro key={artist.id} artist={artist}>
+              {artist.source && (
+                <a
+                  href={artist.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  {w.title} ↗
-                </button>
-              ))}
-            {a.source && (
-              <a href={a.source} target="_blank" rel="noopener noreferrer">
-                Fonte da trajetória ↗
-                <span className="sr-only"> (abre em nova aba)</span>
-              </a>
-            )}
-          </article>
-        ))}
+                  Ler mais sobre a trajetória ↗
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              )}
+              {!!own.length && (
+                <>
+                  <h3>Obras no museu</h3>
+                  <ul className="artist-works">
+                    {own.map((work) => (
+                      <li key={work.id}>
+                        <button onClick={() => open(work)}>
+                          {pictureOf(work) ? (
+                            <img src={pictureOf(work)} alt="" loading="lazy" />
+                          ) : (
+                            <span aria-hidden="true">{work.kind}</span>
+                          )}
+                          <b>{work.title}</b>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </ArtistIntro>
+          );
+        })}
       </div>
     </main>
   );

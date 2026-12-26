@@ -23,32 +23,32 @@ import { references, type ReferenceId } from "../../shared/references";
 const foundations: [title: string, text: string, sources: ReferenceId[]][] = [
   [
     "Museologia LGBT+",
-    "Falta debate sobre pessoas LGBT nos museus, e o protagonismo delas pode ajudar a torná-los mais democráticos.",
+    "Os museus ainda falam pouco sobre pessoas LGBT. Quando elas estão à frente, o museu pode ficar mais democrático.",
     ["baptista", "boita"],
   ],
   [
     "Museu virtual",
-    "Colocar obras em um site não basta: um museu virtual cria interação com o público e não precisa imitar um prédio.",
+    "Colocar obras em um site não basta. Um museu virtual cria troca com o público e não precisa imitar um prédio.",
     ["henriques", "schweibenz"],
   ],
   [
     "Percurso de visita",
-    "Interesse, escolha e orientação influenciam o que cada pessoa leva da visita. Por isso há mais de um jeito de visitar.",
+    "Cada pessoa aproveita a visita de um modo, conforme o interesse e a liberdade de escolher. Por isso há mais de um jeito de visitar.",
     ["falk", "bitgood"],
   ],
   [
     "Espaço 3D",
-    "É fácil se perder em mundos virtuais. Pistas no ambiente e um trajeto que se vê ajudam a entender o espaço.",
+    "É fácil se perder em mundos virtuais. Placas, mapa e um caminho visível ajudam a se localizar.",
     ["darken", "bowman", "bederson"],
   ],
   [
     "Acessibilidade",
-    "O acesso à cultura em formato acessível é um direito, e precisa ser pensado desde o começo.",
+    "Ter acesso à cultura é um direito. A acessibilidade precisa ser pensada desde o começo.",
     ["lbi", "wcag", "oliveira"],
   ],
   [
     "Autoria e cuidado",
-    "Quem guarda um acervo tem responsabilidade por quem criou, por quem é retratado e pela comunidade.",
+    "Quem guarda um acervo tem responsabilidade com quem criou, com quem aparece nas obras e com a comunidade.",
     ["caswell", "tmdc"],
   ],
 ];
@@ -65,7 +65,7 @@ export default function AboutPage({
     <main className="about">
       <section className="about-hero">
         <div>
-          <div className="eyebrow">SOBRE O MUSEU</div>
+          <div className="eyebrow">QUEM SOMOS</div>
           <h1>
             Sobre o <em>Desvio</em>
           </h1>
@@ -73,9 +73,9 @@ export default function AboutPage({
         </div>
       </section>
       <div className="about-strip" aria-hidden="true">
-        <img src="/art/desvio-fios.svg" alt="" />
-        <img src="/art/desvio-emaranhados.svg" alt="" />
-        <img src="/art/desvio-transformacao.svg" alt="" />
+        <img src="/postais/recepcao.webp" alt="" />
+        <img src="/postais/sala.webp" alt="" />
+        <img src="/postais/biblioteca.webp" alt="" />
       </div>
 
       <section className="about-row" id="o-que-e">
@@ -86,35 +86,28 @@ export default function AboutPage({
           <p className="about-quote">{ABOUT_QUOTE}</p>
           <p>{ABOUT_COLLECTION}</p>
           <p>
-            Mais do que copiar salas físicas, o Desvio quer permitir contemplar
-            obras em 2D, experienciar objetos 3D e acessar narrativas de forma
-            mais acessível a todos.
+            Não queremos copiar um museu de prédio. Aqui dá para ver uma obra de
+            perto, girar uma peça em 3D, ouvir a descrição e voltar quando
+            quiser, de qualquer lugar.
           </p>
-        </div>
-      </section>
-
-      <section className="about-row" id="por-que">
-        <h2>
-          <span>02</span> Por que um acervo de arte dissidente?
-        </h2>
-        <div>
+          <h3 id="por-que">Por que arte dissidente?</h3>
           <p>
-            Para guardar memória, fazer circular e abrir espaço para
-            experimentação e preservação de produções que costumam ficar fora
-            dos circuitos tradicionais.
+            Porque muita coisa feita por pessoas dissidentes fica fora dos
+            museus e se perde. O Desvio guarda essa memória, faz as obras
+            circularem e abre espaço para experimentar.
           </p>
         </div>
       </section>
 
       <section className="about-row" id="embasamento">
         <h2>
-          <span>03</span> O que sustenta o Desvio
+          <span>02</span> No que o Desvio se apoia
         </h2>
         <div>
           <p>
-            As escolhas do museu, da visita em 3D à acessibilidade, partem de{" "}
-            {Object.keys(references).length} leituras sobre museologia, arquivos
-            e interação. Estas são as ideias principais:
+            As escolhas do museu, da visita em 3D à acessibilidade, vêm de{" "}
+            {Object.keys(references).length} leituras sobre museus, arquivos e
+            uso de tecnologia. As ideias principais:
           </p>
           <dl className="about-foundations">
             {foundations.map(([title, text, sources]) => (
@@ -150,7 +143,7 @@ export default function AboutPage({
 
       <section className="about-row" id="quem">
         <h2>
-          <span>04</span> Quem constrói
+          <span>03</span> Quem faz
         </h2>
         <div>
           <ul className="about-people">
@@ -170,8 +163,8 @@ export default function AboutPage({
 
       <section className="about-band" id="residencias">
         <div className="about-band-inner">
-          <div className="eyebrow">05 · RESIDÊNCIAS</div>
-          <h2>Uma sala para cada pessoa residente</h2>
+          <div className="eyebrow">04 · RESIDÊNCIAS</div>
+          <h2>Uma sala para cada artista residente</h2>
           <ol>
             {RESIDENCY.map(([title, text]) => (
               <li key={title}>
@@ -181,23 +174,23 @@ export default function AboutPage({
             ))}
           </ol>
           <p>
-            As condições de cada residência são combinadas diretamente com a
-            equipe e publicadas em uma política própria.
+            As condições são combinadas entre artista e equipe. As regras gerais
+            vão ser publicadas aqui.
           </p>
         </div>
       </section>
 
       <section className="about-visit" id="visitar">
         <h2>
-          <span>06</span> Como visitar
+          <span>05</span> Como visitar
         </h2>
         <div className="about-cards">
           <button className="about-card" onClick={() => onVisit(false)}>
             <Footprints size={22} aria-hidden="true" />
             <b>Visita livre</b>
             <span>
-              Caminhe pelas salas do Museu 3D no seu ritmo, pelo teclado ou
-              pelos controles na tela do celular.
+              Ande pelas salas no seu ritmo, com o teclado, o mouse ou os
+              controles na tela do celular.
             </span>
             <em>
               Entrar no museu <ArrowRight size={15} aria-hidden="true" />
@@ -206,7 +199,9 @@ export default function AboutPage({
           <button className="about-card" onClick={() => onVisit(true)}>
             <Compass size={22} aria-hidden="true" />
             <b>Visita guiada</b>
-            <span>Siga um percurso pelas obras, com a ficha de cada uma.</span>
+            <span>
+              Um guia leva você de obra em obra, com a ficha de cada uma à mão.
+            </span>
             <em>
               Começar a visita <ArrowRight size={15} aria-hidden="true" />
             </em>
@@ -215,8 +210,8 @@ export default function AboutPage({
             <Library size={22} aria-hidden="true" />
             <b>Acervo</b>
             <span>
-              Veja as obras em lista, com descrições, créditos e fontes, sem
-              precisar da visita 3D.
+              Prefere uma lista? Veja todas as obras, com descrição e créditos,
+              sem entrar no 3D.
             </span>
             <em>
               Ver o acervo <ArrowRight size={15} aria-hidden="true" />
@@ -230,28 +225,28 @@ export default function AboutPage({
           <MessageCircle size={22} aria-hidden="true" />
           <h2>Como participar</h2>
           <p>
-            Propostas artísticas, parcerias, sugestões e pedidos de correção são
-            bem-vindos. Os canais oficiais de contato estão sendo definidos pela
-            equipe e serão publicados aqui.
+            Quer propor uma obra, uma parceria ou corrigir alguma informação?
+            Vamos gostar de saber. Os canais de contato do museu ainda estão
+            sendo definidos e vão aparecer aqui.
           </p>
         </article>
         <article id="direitos">
           <Scale size={22} aria-hidden="true" />
-          <h2>Direitos e ética</h2>
+          <h2>Direitos e cuidado</h2>
           <p>
-            Cada obra traz créditos de autoria e da mídia. Reproduções e versões
-            digitais só são publicadas com autorização, e imagens de catálogo
-            usadas na montagem são identificadas como tal. Pedidos de correção
-            ou retirada são atendidos pela equipe.
+            Cada obra traz o crédito de quem a criou. Quando a autorização para
+            mostrar uma imagem ou um modelo 3D ainda não foi registrada, a ficha
+            avisa. A equipe corrige ou retira uma obra quando a pessoa artista
+            pede.
           </p>
         </article>
         <article id="transparencia">
           <Sprout size={22} aria-hidden="true" />
-          <h2>Etapas e transparência</h2>
+          <h2>Em que pé estamos</h2>
           <p>
-            O Desvio está em construção. Nesta etapa, não há financiamento e o
-            trabalho é voluntário. Eventuais editais futuros serão comunicados
-            aqui.
+            O Desvio está em construção, feito com trabalho voluntário e ainda
+            sem financiamento. Quem quiser ajudar encontra o Pix do museu na
+            lojinha, na recepção do Museu 3D.
           </p>
         </article>
       </section>

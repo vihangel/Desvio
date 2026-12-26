@@ -82,7 +82,11 @@ export default function ArtworkDialog({
             )}
           </div>
           <div className="description">
-            <small>ACERVO DESVIO · {selected.year ?? "Ano a confirmar"}</small>
+            <small>
+              {[selected.kind || "Obra", selected.year]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
             <h2>{selected.title}</h2>
             <h3>{selected.author}</h3>
             <p>{selected.description}</p>
@@ -93,10 +97,9 @@ export default function ArtworkDialog({
               <>
                 <p className="rights-note">
                   {selected.modelUrl
-                    ? "Modelo 3D da obra usado"
-                    : "Imagem da obra usada"}{" "}
-                  para prévia local de montagem. Autorização de publicação ainda
-                  não registrada.
+                    ? "O modelo 3D desta obra"
+                    : "A imagem desta obra"}{" "}
+                  ainda espera o registro da autorização de quem a criou.
                 </p>
                 <p className="media-attribution">{selected.attribution}</p>
               </>
@@ -112,15 +115,15 @@ export default function ArtworkDialog({
               }
             >
               {speaking ? <Pause size={16} /> : <Volume2 size={16} />}{" "}
-              {speaking ? "Parar narração" : "Ouvir descrição sintetizada"}
+              {speaking ? "Parar de ouvir" : "Ouvir a descrição"}
             </button>
             <p className="disclaimer">
-              Narração por voz sintetizada do navegador, sem representar a voz
-              da pessoa artista.
+              Lida pela voz do seu aparelho. Não é a voz de quem criou a obra.
             </p>
             {selected.rights === "reference" && (
               <p className="rights-note">
-                Painel editorial do Desvio. Não é reprodução da obra original.
+                A imagem é uma ilustração do museu, no lugar da obra: ainda não
+                temos uma foto dela.
               </p>
             )}
             {selected.source && (
@@ -130,7 +133,7 @@ export default function ArtworkDialog({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Consultar fonte pública ↗
+                Ver a fonte ↗
                 <span className="sr-only"> (abre em nova aba)</span>
               </a>
             )}

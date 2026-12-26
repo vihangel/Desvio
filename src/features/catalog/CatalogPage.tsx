@@ -1,5 +1,6 @@
 import { Rotate3d } from "lucide-react";
 import type { Artwork } from "../../domain/entities";
+import { pictureOf } from "../../domain/selectors";
 export default function CatalogPage({
   works,
   onSelect: open,
@@ -9,12 +10,11 @@ export default function CatalogPage({
 }) {
   return (
     <main className="admin public-collection">
-      <div className="eyebrow">DESVIO · ACERVO TRANS DE MATO GROSSO</div>
+      <div className="eyebrow">ARTE TRANS DE MATO GROSSO</div>
       <h1>Acervo</h1>
       <p>
-        Explore as obras, os registros curatoriais e suas fontes. Imagens de
-        catálogo demonstram a montagem; painéis editoriais identificam os demais
-        projetos.
+        Todas as obras do museu, para ver sem entrar na visita em 3D. Escolha
+        uma para conhecer a história, os materiais e os créditos.
       </p>
       <div className="public-work-grid">
         {works
@@ -26,7 +26,11 @@ export default function CatalogPage({
               className="public-work-card"
             >
               {w.image ? (
-                <img src={w.image} alt={w.alt} />
+                <img
+                  className={pictureOf(w) ? "" : "stand-in"}
+                  src={w.image}
+                  alt={w.alt}
+                />
               ) : w.poster ? (
                 <span className="public-work-model">
                   <img src={w.poster} alt={w.alt} loading="lazy" />
@@ -44,11 +48,11 @@ export default function CatalogPage({
               )}
               <span className="public-work-copy">
                 <small>
-                  {w.kind || "Registro"} · {w.year ?? "Ano a confirmar"}
+                  {[w.kind || "Obra", w.year].filter(Boolean).join(" · ")}
                 </small>
                 <b>{w.title}</b>
                 <span>{w.author}</span>
-                <span className="view-details">Conhecer registro ↗</span>
+                <span className="view-details">Ver a obra</span>
               </span>
             </button>
           ))}

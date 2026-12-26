@@ -24,6 +24,10 @@
   height: 235px;
   object-fit: cover;
 }
+/* The museum's drawing, with its lines of text in sight. */
+.public-work-card img.stand-in {
+  object-position: 0 75%;
+}
 .public-work-model {
   height: 235px;
   display: grid;
@@ -72,7 +76,7 @@
 }
 .public-work-copy b {
   font-family: Georgia, serif;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 400;
 }
 .public-work-copy > span {
@@ -82,13 +86,51 @@
   color: var(--color-accent-text);
   font-weight: 650;
 }
-.artist-work-link {
-  display: block;
+.public-collection > p {
+  max-width: 620px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.artist-works {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.artist-works button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-accent-text);
-  padding: 8px 0;
+  color: var(--color-text);
   text-align: left;
+}
+.artist-works :is(img, span) {
+  width: 100%;
+  height: 120px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #fdfbf6;
+  object-fit: contain;
+}
+.artist-works span {
+  display: grid;
+  place-content: center;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.artist-works b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.artist-works button:hover b {
+  text-decoration: underline;
 }
 .artist-grid h3 {
   font-size: 15px;
@@ -156,7 +198,7 @@
     gap: 7px;
   }
   .public-work-copy b {
-    font-size: 19px;
+    font-size: 16px;
   }
   header {
     height: 70px;

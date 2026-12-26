@@ -1,3 +1,4 @@
+import { pictureOf } from "../../domain/selectors";
 import type { Artwork } from "../../domain/entities";
 import { signatureDate } from "../../domain/mural";
 // Draws the souvenir of a visit: a postcard with the museum's stamp on it.
@@ -15,20 +16,14 @@ export const SPACE_SCENES: Scene[] = [
   { id: "biblioteca", label: "Biblioteca" },
   { id: "memoria", label: "Memória" },
 ].map((scene) => ({ ...scene, image: `/postais/${scene.id}.webp` }));
-// The site's own drawings, that stand for works without a photograph.
-const STAND_IN = /^\/art\/[^/]+\.svg$/;
 // Every work with a picture of it, each one once.
 export const workScenes = (
   works: Pick<Artwork, "id" | "title" | "author" | "image" | "poster">[],
 ): Scene[] =>
-  works.flatMap(({ id, title, author, image, poster }, i) => {
-    const picture = image ?? poster;
-    if (
-      !picture ||
-      STAND_IN.test(picture) ||
-      works.findIndex((w) => w.id === id) !== i
-    )
-      return [];
+  works.flatMap((work, i) => {
+    const { id, title, author } = work;
+    const picture = pictureOf(work);
+    if (!picture || works.findIndex((w) => w.id === id) !== i) return [];
     return {
       id,
       label: title,

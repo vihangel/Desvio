@@ -2,6 +2,16 @@ import type { Artwork, CollectionSnapshot, RecordDraft } from "./entities";
 // The museum's own models have a picture beside them, made by tools/posters.py.
 export const posterOf = (model: string) =>
   /^\/art\/.+\.glb$/.test(model) ? model.replace(/glb$/, "webp") : undefined;
+// The site's own drawings, that stand for works without a photograph.
+const STAND_IN = /^\/art\/[^/]+\.svg$/;
+// The picture of the work itself, when there is one.
+export function pictureOf({
+  image,
+  poster,
+}: Pick<Artwork, "image" | "poster">): string | undefined {
+  const picture = image ?? poster;
+  return picture && !STAND_IN.test(picture) ? picture : undefined;
+}
 export function selectArtworks(snapshot: CollectionSnapshot): Artwork[] {
   return snapshot.placements.flatMap((placement) => {
     const record = snapshot.records.find((r) => r.id === placement.recordId);
