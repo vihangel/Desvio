@@ -1,5 +1,6 @@
 import type {
   CollectionSnapshot,
+  MediaAsset,
   TechnicalDetails,
 } from "../../domain/entities";
 import { placeOf, scenographyFor } from "../../domain/scenography";
@@ -134,6 +135,23 @@ const samples: Sample[] = [
     },
   },
   {
+    number: 6,
+    title: "Aquendada",
+    year: 2023,
+    image: "/art/linscker/aquendada.webp",
+    description:
+      "Uma genitália modelada e pintada, sobre uma base redonda, fica coberta por um tule rosa transparente e amarrada com um laço. No pajubá, aquendar é esconder: entre travestis, comprimir a genitália para disfarçar o volume. Ao cobrir com um véu o que continua à vista, a obra pergunta quem esconde, e de quem. Síntese editorial a partir do texto da artista no catálogo da exposição.",
+    alt: "Peça alta e estreita: sobre uma base redonda magenta, contornada por flores de tecido, um pênis modelado em tons de bege e rosa aparece através de um tule rosa. O tule é preso por um laço cor de pêssego e se abre para cima como uma taça, com renda na borda.",
+    attribution:
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Foto: Vitor Costa (captura e edição) e Alice Anayumi (direção fotográfica), segundo a ficha técnica do catálogo.",
+    technicalDetails: {
+      technique: "Mista",
+      dimensions: "22 × 22 × 60 cm",
+      materials:
+        "Base em MDF, massa para escultura, tinta acrílica, tule, renda, linha de bordado e apliques.",
+    },
+  },
+  {
     // Neither the site nor the wall texts mention it: the year, the technique
     // and the materials are still to be confirmed with the artist.
     number: 9,
@@ -161,6 +179,23 @@ const PICTURES = 6;
 // The cage has its room to itself, as in the museum: "Trans•forma•ação" left it,
 // and the study in 3D was only ever in the sample.
 const REMOVED = [seedId(104), seedId(106)];
+// The exhibition and its video had only a drawing in their place.
+const PICTURES_FOUND: Record<string, Partial<MediaAsset>> = {
+  [seedId(100)]: {
+    src: "/art/linscker/entre-fios-e-tramas.webp",
+    rights: "preview",
+    alt: "Cartaz da exposição: por uma abertura oval em um tecido rosa, vê-se de perto um rosto de malha com olhos contornados por contas. No alto, o título Entre Fios & Tramas, TRANSgressões de Gênero; embaixo, as marcas FARM, Instituto Precisa Ser e Cria.",
+    attribution:
+      "Cartaz da exposição Entre Fios & Tramas — TRANSgressões de Gênero, de Linscker Marim. Identidade visual: Vih Angel, segundo a ficha técnica do catálogo.",
+  },
+  [seedId(101)]: {
+    src: "/art/linscker/emaranhados-psiquicos.webp",
+    rights: "preview",
+    alt: "Cena da videoarte: de perfil, uma figura de malha rosa que cobre a cabeça, com olhos contornados por pérolas e boca de contas magenta, ergue uma seringa e olha para ela.",
+    attribution:
+      "Cena da videoarte Emaranhados Psíquicos, de Linscker Marim. Imagens: Vitor Costa (captura e edição) e Alice Anayumi (direção fotográfica), segundo a ficha técnica do catálogo.",
+  },
+};
 // Non-persistent overlay. Public seed, drafts and editorial approval are untouched.
 export function createLinsckerPreview(
   base: CollectionSnapshot,
@@ -172,6 +207,8 @@ export function createLinsckerPreview(
     throw new Error("A sala e o cadastro de Linscker não estão disponíveis.");
   for (const record of snapshot.records)
     if (REMOVED.includes(record.id)) record.status = "archived";
+  for (const media of snapshot.media)
+    Object.assign(media, PICTURES_FOUND[media.recordId]);
   const missingSamples = samples.filter(
     (sample) =>
       !snapshot.records.some(

@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from "react";
-import { Line, Text } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { Line, Text, useCursor, useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Artwork, ExhibitionRoom, Vector3 } from "../../domain/entities";
@@ -198,7 +198,7 @@ function Roof({ wallColor }: { wallColor: string }) {
 }
 // x, z, width and how low each one reaches.
 const FALLS: [number, number, number, number][] = [
-  [-4.1, -4.2, 1.1, 0.35],
+  [-4.45, -5.35, 0.7, 0.35],
   [4.45, -4.6, 0.8, 0.35],
   [-2.4, 1.4, 0.9, 2.35],
   [2.6, 1.4, 0.9, 2.35],
@@ -335,16 +335,17 @@ function Passage() {
     </group>
   );
 }
+// Phones held upright see less of the wall from the doorway.
+const useNarrow = () => useThree(({ size }) => size.width < size.height * 0.75);
 // Lettered by hand on the wall, facing whoever comes in.
 function Title() {
   const line = { anchorY: "top", fontSize: 0.33 } as const;
   const seam = -0.2;
-  // Phones held upright see less of the wall from the doorway.
-  const narrow = useThree(({ size }) => size.width < size.height * 0.75);
+  const narrow = useNarrow();
   return (
     <group
       position={[
-        0.02,
+        narrow ? -0.12 : 0.02,
         narrow ? 2.42 : 2.62,
         SCREEN.z + SCREEN.thick / 2 + 0.01,
       ]}
@@ -467,6 +468,68 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
     </>
   );
 }
+// The exhibition's catalogue, open on a shelf under its title.
+const LEAF = { width: 0.36, height: 0.254 };
+const SPREAD = ["02", "03"].map(
+  (page) => `/art/linscker/catalogo/aberto-${page}.webp`,
+);
+function OpenCatalogue({ onOpen }: { onOpen?: () => void }) {
+  const pages = useTexture(SPREAD);
+  const [hovered, setHovered] = useState(false);
+  useCursor(hovered && !!onOpen);
+  const narrow = useNarrow();
+  return (
+    <group
+      position={[narrow ? -0.12 : 0.98, 0.78, SCREEN.z + SCREEN.thick / 2]}
+    >
+      <mesh position={[0, 0, 0.13]} castShadow>
+        <boxGeometry args={[0.9, 0.035, 0.26]} />
+        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+      </mesh>
+      <mesh position={[0, -0.03, 0.265]}>
+        <boxGeometry args={[0.9, 0.095, 0.015]} />
+        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+      </mesh>
+      <group
+        // Leaning back on the wall.
+        position={[0, 0.03, 0.2]}
+        rotation={[-0.55, 0, 0]}
+        scale={hovered && onOpen ? 1.04 : 1}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={() => setHovered(false)}
+        onClick={(e) => {
+          if (!onOpen || e.delta > 4) return;
+          e.stopPropagation();
+          onOpen();
+        }}
+      >
+        {[-1, 1].map((side, i) => (
+          <group key={side} rotation={[0, -side * 0.16, 0]}>
+            <mesh position={[(side * LEAF.width) / 2, LEAF.height / 2, 0]}>
+              <boxGeometry args={[LEAF.width, LEAF.height, 0.014]} />
+              <meshStandardMaterial color={PAPER} roughness={0.8} />
+            </mesh>
+            <mesh position={[(side * LEAF.width) / 2, LEAF.height / 2, 0.008]}>
+              <planeGeometry args={[LEAF.width - 0.008, LEAF.height - 0.008]} />
+              <meshBasicMaterial map={pages[i]} toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <Text
+        position={[0, -0.03, 0.275]}
+        fontSize={0.052}
+        color={INK}
+        anchorY="middle"
+      >
+        Folheie o catálogo
+      </Text>
+    </group>
+  );
+}
 const LABEL = { width: 0.44, height: 0.31 };
 // The A4 label of a work, with what its record says: the title up the side, as
 // in the exhibition. The photographs' had only the title.
@@ -548,7 +611,11 @@ function labelPosition(place: ScenePlace, model: boolean): [number, number] {
   if (place.label?.at === "above" && (model || !place.rest))
     return [0, place.rest ? 1.68 : y + place.height / 2 + 0.24];
   // Pictures come in any proportion; beside them there is always room.
-  if (!model) return [1.02 * place.frameScale + 0.3, y - 0.25];
+  if (!model)
+    return [
+      (place.label?.side ?? 1) * (1.02 * place.frameScale + 0.3),
+      y - 0.25,
+    ];
   if (place.label?.at === "beside") return [width / 2 + 0.34, y];
   return [0.06, y - height / 2 - 0.24];
 }
@@ -873,6 +940,7 @@ export default function EntreFios({
   origin,
   inMuseum,
   onReadTexts,
+  onCatalogue,
 }: {
   room: ExhibitionRoom;
   scenography: Scenography;
@@ -880,6 +948,7 @@ export default function EntreFios({
   origin: FloorPoint;
   inMuseum: boolean;
   onReadTexts?: () => void;
+  onCatalogue?: () => void;
 }) {
   const { wallColor } = roomAmbience(room);
   const bricks = useMemo(() => paintedBricks(BRICKS.depth, BRICKS.height), []);
@@ -924,6 +993,9 @@ export default function EntreFios({
       <WallThread />
       <Title />
       <WallTexts onOpen={onReadTexts} />
+      <Suspense fallback={null}>
+        <OpenCatalogue onOpen={onCatalogue} />
+      </Suspense>
       <DressingTable />
       <Plinth />
       {inMuseum && (

@@ -1,12 +1,15 @@
-import { Rotate3d } from "lucide-react";
+import { BookOpen, Rotate3d } from "lucide-react";
 import type { Artwork } from "../../domain/entities";
 import { pictureOf } from "../../domain/selectors";
 export default function CatalogPage({
   works,
   onSelect: open,
+  onCatalogue,
 }: {
   works: Artwork[];
   onSelect: (work: Artwork) => void;
+  // Opens the catalogue of "Entre Fios & Tramas".
+  onCatalogue?: () => void;
 }) {
   return (
     <main className="admin public-collection">
@@ -16,6 +19,22 @@ export default function CatalogPage({
         Todas as obras do museu, para ver sem entrar na visita em 3D. Escolha
         uma para conhecer a história, os materiais e os créditos.
       </p>
+      {onCatalogue && (
+        <button className="catalogue-card" onClick={() => onCatalogue()}>
+          <img src="/art/linscker/catalogo/aberto-03.webp" alt="" />
+          <span>
+            <small>CATÁLOGO DA EXPOSIÇÃO</small>
+            <b>Entre Fios &amp; Tramas</b>
+            <span>
+              As 38 páginas do catálogo de Linscker Marim, com fotos e textos de
+              cada obra.
+            </span>
+            <span className="view-details">
+              <BookOpen size={17} aria-hidden="true" /> Folhear o catálogo
+            </span>
+          </span>
+        </button>
+      )}
       <div className="public-work-grid">
         {works
           .filter((w) => w.rights !== "demo")

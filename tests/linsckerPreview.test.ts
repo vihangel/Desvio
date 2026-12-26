@@ -12,9 +12,11 @@ describe("local Linscker preview", () => {
     const before = structuredClone(state);
     const preview = createLinsckerPreview(state.published);
     expect(state).toEqual(before);
-    expect(preview.records).toHaveLength(12);
+    expect(preview.records).toHaveLength(13);
     const works = selectArtworks(preview).filter((w) => w.rights === "preview");
     expect(works.map((w) => w.title)).toEqual([
+      "Entre Fios & Tramas: TRANSgressões de Gênero",
+      "Emaranhados Psíquicos",
       "Além das Amarras",
       "A Neca da Boneca",
       "Retificada",
@@ -22,15 +24,19 @@ describe("local Linscker preview", () => {
       "TODAFEITAELAÉPERFEITA?",
       "Anatomicamente Estigmatizada",
       "Balaio de Bubu",
+      "Aquendada",
       "Brincando de boNECA",
     ]);
     expect(works.map((w) => w.year)).toEqual([
       2024,
+      2024,
+      2024,
       2023,
       2023,
       2023,
       2023,
       2024,
+      2023,
       2023,
       null,
     ]);
@@ -40,7 +46,7 @@ describe("local Linscker preview", () => {
           w.artistIds.includes(seedId(1)) && w.attribution.includes("Linscker"),
       ),
     ).toBe(true);
-    // Only the photographs have no page on the exhibition's site.
+    // The photographs, the exhibition itself and its video have no page there.
     expect(
       works
         .filter(
@@ -50,10 +56,14 @@ describe("local Linscker preview", () => {
             ),
         )
         .map((w) => w.title),
-    ).toEqual(["Brincando de boNECA"]);
+    ).toEqual([
+      "Entre Fios & Tramas: TRANSgressões de Gênero",
+      "Emaranhados Psíquicos",
+      "Brincando de boNECA",
+    ]);
     expect(
       stateSchema.parse({ ...state, draft: preview }).draft.records,
-    ).toHaveLength(12);
+    ).toHaveLength(13);
   });
   it("does not duplicate works when the overlay is applied again", () => {
     const once = createLinsckerPreview(createSeed().published);

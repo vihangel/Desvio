@@ -316,3 +316,188 @@
   margin: 20px 0 0;
   font-size: 14px;
 }
+
+/* Photographs of the work, under it. */
+.photo-strip {
+  width: 100%;
+  padding: 4px 16px 16px;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+/* Leaves room for them without scrolling. */
+.modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer2d img {
+  max-height: calc(100dvh - 290px);
+}
+.modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer3d {
+  height: min(520px, calc(100dvh - 280px));
+}
+@media (max-width: 700px) {
+  .modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer2d img {
+    max-height: 36dvh;
+  }
+  .modal:not(.modal-expanded) .visual:has(.photo-strip) .viewer3d {
+    height: 40dvh;
+  }
+  .visual:has(.viewer2d) .photo-strip {
+    width: calc(100% + 72px);
+    margin: 0 -36px;
+  }
+}
+.photo-strip h4 {
+  margin: 0 0 8px;
+  font-size: inherit;
+  font-weight: 650;
+}
+.photo-strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-strip li {
+  display: flex;
+}
+.photo-strip button {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #fdfbf6;
+}
+.photo-strip button[aria-pressed="true"] {
+  outline: 3px solid var(--color-accent-text);
+  outline-offset: 1px;
+}
+.modal .photo-strip img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.photo-strip button span {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #fdfbf6e6;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+.photo-strip p {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.open-catalogue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 12px 0;
+}
+
+/* The exhibition's catalogue: the page as large as it fits, whole. */
+.modal-catalogue {
+  width: min(1100px, 100%, (100dvh - 250px) * 1.42 + 48px);
+}
+.catalogue {
+  padding: 18px 24px 24px;
+}
+.catalogue-heading {
+  padding-right: 52px;
+}
+.catalogue h2 {
+  margin: 4px 0 14px;
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.catalogue-page {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f9dcd9;
+}
+.catalogue-page .zoomable,
+.catalogue-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.catalogue-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+.catalogue-tools p {
+  min-width: 64px;
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.catalogue-tools button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-text);
+}
+.catalogue-tools button:disabled {
+  opacity: 0.4;
+}
+.catalogue-tools label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.catalogue-tools select {
+  width: 100%;
+  max-width: 300px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #cfcabf;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 16px;
+}
+.catalogue summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.catalogue details p {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+@media (max-width: 700px) {
+  .modal-catalogue {
+    width: 100%;
+  }
+  .catalogue {
+    padding: 14px 12px 20px;
+  }
+  /* Two fingers do it there. */
+  .catalogue-tools label ~ button {
+    display: none;
+  }
+}

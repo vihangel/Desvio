@@ -14,6 +14,7 @@ export default function RoomSet({
   inMuseum = true,
   active = false,
   onReadTexts,
+  onCatalogue,
 }: {
   room: ExhibitionRoom;
   works: Artwork[];
@@ -22,6 +23,7 @@ export default function RoomSet({
   // The visitor is in the room: what moves by itself may move.
   active?: boolean;
   onReadTexts?: () => void;
+  onCatalogue?: () => void;
 }) {
   const scenography = scenographyFor(room);
   const cage = cageIn(room);
@@ -34,6 +36,7 @@ export default function RoomSet({
       origin={origin}
       inMuseum={inMuseum}
       onReadTexts={onReadTexts}
+      onCatalogue={onCatalogue}
     />
   ) : null;
 }

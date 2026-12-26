@@ -34,7 +34,8 @@ export interface ScenePlace {
   // Where threads hold a suspended model, from where it rests.
   ties?: Vector3[];
   // Where its label goes, as photographed; under or beside the work if not said.
-  label?: { at?: "beside" | "above"; question?: string };
+  // Beside a picture, on its right unless `side` is -1.
+  label?: { at?: "beside" | "above"; side?: 1 | -1; question?: string };
   // Not a work of the exhibition: room for one more.
   spare?: boolean;
 }
@@ -222,7 +223,12 @@ const ENTRE_FIOS: Scenography = {
       frameScale: 0.42,
       support: "stool",
       rest: [-4.3, 0.46, -4.5],
-      label: { at: "above", question: "Quem esconde, esconde de quem?" },
+      label: {
+        at: "above",
+        // Away from the threads in the corner.
+        side: -1,
+        question: "Quem esconde, esconde de quem?",
+      },
     },
     {
       work: "Retificada",

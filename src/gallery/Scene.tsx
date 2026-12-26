@@ -38,6 +38,7 @@ export interface SceneProps {
   onGoTo: (space: string) => void;
   onAbout?: () => void;
   onReadTexts?: () => void;
+  onCatalogue?: () => void;
   // The names on the reception's wall; null while there is no wall.
   signatures?: Signature[] | null;
   onOpenDesk?: (view: DeskView) => void;
@@ -70,6 +71,7 @@ export default function Scene({
   onGoTo,
   onAbout,
   onReadTexts,
+  onCatalogue,
   signatures = null,
   onOpenDesk,
   artists,
@@ -212,6 +214,7 @@ export default function Scene({
                 origin={space}
                 active={enabled && space.id === current}
                 onReadTexts={enabled ? onReadTexts : undefined}
+                onCatalogue={enabled ? onCatalogue : undefined}
               />
               {/* Only the room in view and those next to it keep their lights
                   on; only the room in view casts shadows. */}

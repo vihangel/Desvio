@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import ArtworkVisual from "./ArtworkVisual";
 import { useDialogFocus } from "./useDialogFocus";
 import { createPortal } from "react-dom";
-import { X, Pause, Volume2 } from "lucide-react";
+import { BookOpen, X, Pause, Volume2 } from "lucide-react";
 import type { Artwork, TechnicalDetails } from "../domain/entities";
+import { albumOf, type Album, type Photo } from "./artworkPhotos";
 import { useNarration } from "./useNarration";
 function TechnicalDetailsList({ details }: { details: TechnicalDetails }) {
   const rows = [
@@ -25,13 +26,67 @@ function TechnicalDetailsList({ details }: { details: TechnicalDetails }) {
     </dl>
   ) : null;
 }
+// The work as the museum shows it, and photographs of it, to choose from.
+function PhotoStrip({
+  work,
+  album: { photos, credit },
+  shown,
+  onShow,
+}: {
+  work: Artwork;
+  album: Album;
+  shown: Photo | null;
+  onShow: (photo: Photo | null) => void;
+}) {
+  const own = work.poster ?? work.image;
+  return (
+    <div className="photo-strip">
+      <h4 id="photo-strip-title">Fotos da obra</h4>
+      <ul aria-labelledby="photo-strip-title">
+        <li>
+          <button
+            aria-pressed={!shown}
+            aria-label={
+              work.modelUrl ? "Ver a obra em 3D" : "Ver a imagem principal"
+            }
+            onClick={() => onShow(null)}
+          >
+            {own && <img src={own} alt="" />}
+            {work.modelUrl && <span>3D</span>}
+          </button>
+        </li>
+        {photos.map((photo, i) => (
+          <li key={photo.src}>
+            <button
+              aria-pressed={shown === photo}
+              aria-label={`Foto ${i + 1} de ${photos.length}: ${photo.alt}`}
+              onClick={() => onShow(photo)}
+            >
+              <img src={photo.mini} alt="" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p>{credit}</p>
+    </div>
+  );
+}
 export default function ArtworkDialog({
   selected,
   onClose: close,
+  onCatalogue,
 }: {
   selected: Artwork;
   onClose: () => void;
+  // Opens the exhibition's catalogue at a page.
+  onCatalogue?: (page: number) => void;
 }) {
+  const album = albumOf(selected.id);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  // A photograph takes the place of the work, with the same ways to look at it.
+  const onView: Artwork = photo
+    ? { ...selected, modelUrl: undefined, image: photo.src, alt: photo.alt }
+    : selected;
   const { speaking, toggle } = useNarration();
   // The work alone, as large as the screen allows.
   const [expanded, setExpanded] = useState(false);
@@ -67,7 +122,7 @@ export default function ArtworkDialog({
         </div>
         <div className="dialog-content">
           <div className="visual">
-            {selected.videoUrl ? (
+            {selected.videoUrl && !photo ? (
               <YouTubeVideo
                 url={selected.videoUrl}
                 title={selected.title}
@@ -75,9 +130,18 @@ export default function ArtworkDialog({
               />
             ) : (
               <ArtworkVisual
-                work={selected}
+                key={photo?.src}
+                work={onView}
                 expanded={expanded}
                 onExpand={setExpanded}
+              />
+            )}
+            {album && !expanded && (
+              <PhotoStrip
+                work={selected}
+                album={album}
+                shown={photo}
+                onShow={setPhoto}
               />
             )}
           </div>
@@ -120,6 +184,15 @@ export default function ArtworkDialog({
             <p className="disclaimer">
               Lida pela voz do seu aparelho. Não é a voz de quem criou a obra.
             </p>
+            {album?.page && onCatalogue && (
+              <button
+                className="outline open-catalogue"
+                onClick={() => onCatalogue(album.page!)}
+              >
+                <BookOpen size={17} aria-hidden="true" /> Ver no catálogo da
+                exposição
+              </button>
+            )}
             {selected.rights === "reference" && (
               <p className="rights-note">
                 A imagem é uma ilustração do museu, no lugar da obra: ainda não

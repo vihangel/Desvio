@@ -81,6 +81,7 @@ export default function VisitPage({
   initialGuided,
   initialWorkId,
   onAbout,
+  onCatalogue,
   connection,
   chatService,
   muralService,
@@ -94,6 +95,8 @@ export default function VisitPage({
   initialGuided: boolean;
   initialWorkId?: string;
   onAbout?: () => void;
+  // Opens the catalogue of the exhibition the room recreates.
+  onCatalogue?: () => void;
   // Without it, the visit is solitary.
   connection?: CompanyConnection;
   // Without it, those people do not talk.
@@ -265,6 +268,7 @@ export default function VisitPage({
             onGoTo={jump}
             onAbout={onAbout}
             onReadTexts={readTexts}
+            onCatalogue={onCatalogue && (() => onCatalogue())}
             signatures={mural && onBoard(mural)}
             onOpenDesk={setDesk}
             onVideoFocus={videoFocus}
@@ -567,6 +571,13 @@ export default function VisitPage({
           title={exhibited.name}
           texts={ENTRE_FIOS_TEXTS}
           onClose={() => setReading(false)}
+          onCatalogue={
+            onCatalogue &&
+            (() => {
+              setReading(false);
+              onCatalogue();
+            })
+          }
         />
       )}
       {guided && (

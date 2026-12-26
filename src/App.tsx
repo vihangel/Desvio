@@ -34,6 +34,7 @@ import ArtistsPage from "./features/artists/ArtistsPage";
 import VisitPage from "./features/visit/VisitPage";
 import AboutPage from "./features/about/AboutPage";
 import FoundationsPage from "./features/about/FoundationsPage";
+const CatalogueDialog = lazy(() => import("./shared/CatalogueDialog"));
 const LocalPreviewPage = import.meta.env.DEV
   ? lazy(() => import("./features/visit/LocalPreviewPage"))
   : null;
@@ -59,8 +60,13 @@ export default function App() {
   const [selected, setSelected] = useState<Artwork | null>(null);
   const [guided, setGuided] = useState(false);
   const close = useCallback(() => setSelected(null), []);
+  // The page the exhibition's catalogue is open at.
+  const [catalogue, setCatalogue] = useState<number | null>(null);
+  const openCatalogue = useCallback((page = 1) => setCatalogue(page), []);
+  const closeCatalogue = useCallback(() => setCatalogue(null), []);
   const navigate = (next: Parameters<typeof go>[0]) => {
     close();
+    closeCatalogue();
     go(next);
   };
   const { snapshot, error: previewError } = useDemoMontage(
@@ -155,7 +161,11 @@ export default function App() {
               />
             )}
             {page === "catalog" && (
-              <CatalogPage works={works} onSelect={setSelected} />
+              <CatalogPage
+                works={works}
+                onSelect={setSelected}
+                onCatalogue={openCatalogue}
+              />
             )}
             {page === "artists" && (
               <ArtistsPage
@@ -171,7 +181,8 @@ export default function App() {
                 rooms={snapshot.rooms}
                 books={booksOf(snapshot.exhibition)}
                 onSelect={setSelected}
-                disabled={!!selected}
+                disabled={!!selected || catalogue !== null}
+                onCatalogue={openCatalogue}
                 initialGuided={guided}
                 onAbout={() => navigate("about")}
                 connection={company}
@@ -226,8 +237,19 @@ export default function App() {
           </>
         )}
       </div>
-      {selected && (
-        <ArtworkDialog key={selected.id} selected={selected} onClose={close} />
+      {/* The work's sheet comes back when the catalogue is closed. */}
+      {selected && catalogue === null && (
+        <ArtworkDialog
+          key={selected.id}
+          selected={selected}
+          onClose={close}
+          onCatalogue={openCatalogue}
+        />
+      )}
+      {catalogue !== null && (
+        <Suspense fallback={null}>
+          <CatalogueDialog initialPage={catalogue} onClose={closeCatalogue} />
+        </Suspense>
       )}
     </div>
   );
