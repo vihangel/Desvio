@@ -6,6 +6,7 @@ import type { Artwork } from "../domain/entities";
 import type { Space } from "../domain/floorPlan";
 import { prefersReducedMotion } from "../shared/motion";
 import { preferences, usePreferences } from "../shared/preferences";
+import { useQuality } from "../shared/quality";
 import { ModelBoundary } from "./BakedSpace";
 import ScreenClip, { CLIP } from "./ScreenClip";
 // Until the clip plays, or if the browser does not let it, the screen shows the
@@ -97,16 +98,22 @@ export default function NowShowing({
   space,
   works,
   here,
+  ready,
   onGoTo,
 }: {
   space: Space;
   works: Artwork[];
   // The visitor is in the reception.
   here: boolean;
+  // The hall is there: its screen no longer competes with it for the network.
+  ready: boolean;
   onGoTo: (space: string) => void;
 }) {
   const [hovered, setHovered] = useState(false);
-  const [stopped, setStopped] = useState(prefersReducedMotion);
+  // Weak devices show the images until someone asks for the clip.
+  const light = useQuality() === "light";
+  const [asked, setStopped] = useState<boolean | null>(null);
+  const stopped = asked ?? (light || prefersReducedMotion());
   useCursor(hovered);
   const room = space.room!;
   const images = works
@@ -134,14 +141,14 @@ export default function NowShowing({
           <planeGeometry args={[SCREEN.width, SCREEN.height]} />
           <meshBasicMaterial color="#26221f" toneMapped={false} />
         </mesh>
-        {images.length > 0 && (
+        {ready && images.length > 0 && (
           <ModelBoundary fallback={null}>
             <Suspense fallback={null}>
               <Slides images={images} />
             </Suspense>
           </ModelBoundary>
         )}
-        <ScreenClip {...SCREEN} playing={here && !stopped} />
+        <ScreenClip {...SCREEN} playing={ready && here && !stopped} />
         <Text
           position={[-SCREEN.width / 2, -SCREEN.height / 2 - 0.17, 0]}
           anchorX="left"

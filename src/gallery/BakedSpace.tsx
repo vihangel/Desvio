@@ -3,9 +3,15 @@ import { useGLTF } from "@react-three/drei";
 import type { ThreeElements } from "@react-three/fiber";
 import * as THREE from "three";
 import { planWalls, spaceById, type FloorPlan } from "../domain/floorPlan";
+import { DETAIL, isPhone, qualityFor } from "../shared/quality";
+import { preferences } from "../shared/preferences";
 import Wall from "./Wall";
+import Surface from "./Surface";
 // Models made in Blender (tools/reception, tools/library, tools/memory), with
-// the light already in their textures, and packed by tools/compact.mjs.
+// the light already in their textures, and packed by tools/compact.mjs. Phones
+// get the copies made by tools/lighten.mjs.
+export const forDevice = (model: string, light: string) =>
+  isPhone ? light : model;
 export function useBakedModel(model: string) {
   const { scene } = useGLTF(model, false, true);
   return useMemo(() => {
@@ -15,7 +21,9 @@ export function useBakedModel(model: string) {
       const material = node.material as THREE.MeshBasicMaterial;
       material.toneMapped = false;
       // Keeps the floor sharp when seen at a low angle.
-      if (material.map) material.map.anisotropy = 8;
+      if (material.map)
+        material.map.anisotropy =
+          DETAIL[qualityFor(preferences.get().light)].anisotropy;
     });
     return scene;
   }, [scene]);
@@ -54,7 +62,7 @@ function Bare({
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <planeGeometry args={[space.width, space.depth]} />
-        <meshStandardMaterial color="#d2c7b5" />
+        <Surface color="#d2c7b5" />
       </mesh>
       {walls.map(([a, b]) => (
         <group

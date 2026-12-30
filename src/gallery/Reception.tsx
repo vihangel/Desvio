@@ -1,39 +1,58 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Text } from "@react-three/drei";
 import {
   RECEPTION,
   RECEPTION_SPACE,
+  spaceAt,
   type FloorPlan,
 } from "../domain/floorPlan";
 import type { Artwork } from "../domain/entities";
 import type { Signature } from "../domain/mural";
 import { ABOUT_INTRO } from "../shared/aboutMuseum";
-import MODEL from "../assets/recepcao.glb?url";
-import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
+import FULL_MODEL from "../assets/recepcao.glb?url";
+import LIGHT_MODEL from "../assets/recepcao.leve.glb?url";
+import BakedSpace, { Daylight, forDevice, useBakedModel } from "./BakedSpace";
+import { InSpace } from "./Frames";
 import FrontWall, { type DeskView } from "./FrontWall";
 import MuseumMap from "./MuseumMap";
 import NowShowing from "./NowShowing";
 import type { VisitorState } from "./types";
+const MODEL = forDevice(FULL_MODEL, LIGHT_MODEL);
 const FURNITURE = ["bench", "planter", "plants"];
 const { left, right, front, back, corner, height } = RECEPTION_SPACE;
-function ReceptionModel({ plan }: { plan: FloorPlan }) {
+function ReceptionModel({
+  plan,
+  onShown,
+}: {
+  plan: FloorPlan;
+  onShown?: () => void;
+}) {
   const scene = useBakedModel(MODEL);
   const { hall, furniture } = useMemo(() => {
     const parts = (furnished: boolean) =>
       scene.children.filter((c) => FURNITURE.includes(c.name) === furnished);
     return { hall: parts(false), furniture: parts(true) };
   }, [scene]);
+  useEffect(() => onShown?.(), [onShown]);
   return (
     <>
-      {hall.map((part) => (
-        <primitive key={part.name} object={part.clone()} />
-      ))}
-      {plan.furniture.map(({ shift }) => (
-        <group key={`${shift.x}:${shift.z}`} position={[shift.x, 0, shift.z]}>
-          {furniture.map((part) => (
-            <primitive key={part.name} object={part.clone()} />
-          ))}
-        </group>
+      <InSpace ids={[RECEPTION]}>
+        {hall.map((part) => (
+          <primitive key={part.name} object={part.clone()} />
+        ))}
+      </InSpace>
+      {plan.furniture.map(({ x, z, shift }) => (
+        // The same set also furnishes the places to rest.
+        <InSpace
+          key={`${shift.x}:${shift.z}`}
+          ids={[spaceAt(plan, { x, z }).id]}
+        >
+          <group position={[shift.x, 0, shift.z]}>
+            {furniture.map((part) => (
+              <primitive key={part.name} object={part.clone()} />
+            ))}
+          </group>
+        </InSpace>
       ))}
     </>
   );
@@ -114,6 +133,8 @@ export default function Reception({
   onAbout,
   signatures,
   onOpenDesk,
+  settled,
+  onShown,
 }: {
   plan: FloorPlan;
   works: Artwork[];
@@ -124,6 +145,10 @@ export default function Reception({
   onAbout?: () => void;
   signatures: Signature[] | null;
   onOpenDesk?: (view: DeskView) => void;
+  // Whatever is not the hall itself may come.
+  settled: boolean;
+  // The hall is on screen.
+  onShown?: () => void;
 }) {
   const wall = (corner + right) / 2;
   const first = plan.spaces
@@ -133,32 +158,35 @@ export default function Reception({
   return (
     <>
       <BakedSpace plan={plan} id={RECEPTION} height={height}>
-        <ReceptionModel plan={plan} />
+        <ReceptionModel plan={plan} onShown={onShown} />
       </BakedSpace>
-      <Outside />
-      <AboutPlaque onOpen={onAbout} />
-      <FrontWall signatures={signatures} onOpen={onOpenDesk} />
-      <group
-        position={[wall, 0, back + wall - corner]}
-        rotation={[0, -Math.PI / 4, 0]}
-      >
-        <MuseumMap plan={plan} visitor={visitor} onGoTo={onGoTo} />
-      </group>
-      {first && (
-        // Facing the benches.
+      <InSpace ids={[RECEPTION]}>
+        <Outside />
+        <AboutPlaque onOpen={onAbout} />
+        <FrontWall signatures={signatures} onOpen={onOpenDesk} />
         <group
-          position={[right - 0.04, 0, 14.6]}
-          rotation={[0, -Math.PI / 2, 0]}
-          scale={1.15}
+          position={[wall, 0, back + wall - corner]}
+          rotation={[0, -Math.PI / 4, 0]}
         >
-          <NowShowing
-            space={first}
-            works={works.filter((w) => w.roomId === first.id)}
-            here={here}
-            onGoTo={onGoTo}
-          />
+          <MuseumMap plan={plan} visitor={visitor} onGoTo={onGoTo} />
         </group>
-      )}
+        {first && (
+          // Facing the benches.
+          <group
+            position={[right - 0.04, 0, 14.6]}
+            rotation={[0, -Math.PI / 2, 0]}
+            scale={1.15}
+          >
+            <NowShowing
+              space={first}
+              works={works.filter((w) => w.roomId === first.id)}
+              here={here}
+              ready={settled}
+              onGoTo={onGoTo}
+            />
+          </group>
+        )}
+      </InSpace>
     </>
   );
 }

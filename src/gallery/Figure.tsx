@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import Surface from "./Surface";
 const STEP = 0.7; // metres covered by each step
 // How far the figure has walked, and how much it is walking: 0 still, 1 full.
 // `sitting` goes from 0, on their feet, to 1; `waving` from 0 to 1, with the
@@ -36,7 +37,7 @@ function Limb({
     <group ref={joint} position={position}>
       <mesh position={[0, -length / 2, 0]} castShadow={shadow}>
         <capsuleGeometry args={[radius, length - radius * 2, 4, 10]} />
-        <meshStandardMaterial color={color} roughness={0.8} />
+        <Surface color={color} roughness={0.8} />
       </mesh>
       {children}
     </group>
@@ -90,7 +91,7 @@ export default function Figure({
     <group ref={body}>
       <mesh position={[0, 1.5, 0]} castShadow={shadow}>
         <sphereGeometry args={[0.13, 24, 18]} />
-        <meshStandardMaterial color={color} roughness={0.8} />
+        <Surface color={color} roughness={0.8} />
       </mesh>
       <mesh
         position={[0, 1.35, 0]}
@@ -98,11 +99,11 @@ export default function Figure({
         castShadow={shadow}
       >
         <torusGeometry args={[0.095, 0.042, 12, 24]} />
-        <meshStandardMaterial color={scarf} roughness={0.9} />
+        <Surface color={scarf} roughness={0.9} />
       </mesh>
       <mesh position={[0, 1.05, 0]} scale={[1, 1, 0.68]} castShadow={shadow}>
         <capsuleGeometry args={[0.18, 0.3, 6, 16]} />
-        <meshStandardMaterial color={color} roughness={0.8} />
+        <Surface color={color} roughness={0.8} />
       </mesh>
       {(
         [

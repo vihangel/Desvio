@@ -3,7 +3,8 @@ import { Line, Text, useCursor, useTexture } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import MAP from "../assets/mato-grosso.json?url";
-import MODEL from "../assets/memoria.glb?url";
+import FULL_MODEL from "../assets/memoria.glb?url";
+import LIGHT_MODEL from "../assets/memoria.leve.glb?url";
 import { citiesIn, type StateMap } from "../domain/cities";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import { MEMORY, type FloorPlan, type Space } from "../domain/floorPlan";
@@ -25,9 +26,14 @@ import {
   RESIDENCY,
 } from "../shared/aboutMuseum";
 import { prefersReducedMotion } from "../shared/motion";
-import BakedSpace, { ModelBoundary, useBakedModel } from "./BakedSpace";
+import BakedSpace, {
+  ModelBoundary,
+  forDevice,
+  useBakedModel,
+} from "./BakedSpace";
 import BookCover from "./BookCover";
 import ScreenClip, { CLIP } from "./ScreenClip";
+const MODEL = forDevice(FULL_MODEL, LIGHT_MODEL);
 const INK = "#1c1a18";
 const SOFT = "#4c453e";
 const RED = "#b3260f";

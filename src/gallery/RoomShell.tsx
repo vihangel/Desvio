@@ -8,15 +8,19 @@ import DoorWall from "./DoorWall";
 import Carpet from "./scenery/Carpet";
 import { herringbone } from "./scenery/textures";
 import Wall from "./Wall";
+import Surface from "./Surface";
 // Floor, walls and ceiling of a room, in room coordinates. The editor looks
 // from above: no ceiling or end walls, and the room's name instead of the
 // signs over the doors. A room with a set has its own roof.
 export default function RoomShell({
   room,
   inMuseum = true,
+  bare = false,
 }: {
   room: ExhibitionRoom;
   inMuseum?: boolean;
+  // Still far away: without what takes time to make.
+  bare?: boolean;
 }) {
   const { wallColor, floorColor } = roomAmbience(room);
   const set = scenographyFor(room);
@@ -29,8 +33,8 @@ export default function RoomShell({
   );
   const floor = roomFloor(room);
   const bricks = useMemo(
-    () => (floor === "bricks" ? herringbone(10, 12) : null),
-    [floor],
+    () => (floor === "bricks" && !bare ? herringbone(10, 12) : null),
+    [floor, bare],
   );
   useEffect(() => () => bricks?.dispose(), [bricks]);
   return (
@@ -38,9 +42,9 @@ export default function RoomShell({
       <mesh position={[0, -0.13, 0]} receiveShadow>
         <boxGeometry args={[10, 0.25, 12]} />
         {/* A map cannot be added to a material already in use. */}
-        <meshStandardMaterial key={floor} color={floorColor} map={bricks} />
+        <Surface key={`${floor}:${bare}`} color={floorColor} map={bricks} />
       </mesh>
-      {floor === "plush" && (
+      {floor === "plush" && !bare && (
         <Carpet width={9.8} depth={12} color={floorColor} />
       )}
       <Wall x={-5} y={2} z={0} w={0.2} h={4} d={12} color={wallColor} />

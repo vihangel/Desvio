@@ -1,13 +1,14 @@
 import type { Space } from "../domain/floorPlan";
 import DoorWall from "./DoorWall";
 import Wall from "./Wall";
+import Surface from "./Surface";
 const FLOOR = "#cdbfac";
 const WALL = "#f4e8d5";
 function Floor({ width, depth }: { width: number; depth: number }) {
   return (
     <mesh position={[0, -0.13, 0]}>
       <boxGeometry args={[width, 0.25, depth]} />
-      <meshStandardMaterial color={FLOOR} />
+      <Surface color={FLOOR} />
     </mesh>
   );
 }

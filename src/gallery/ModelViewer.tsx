@@ -132,6 +132,7 @@ export default function ModelViewer({
           format={format}
           rotation={rotation}
           centered
+          original
           onReady={onReady}
         />
       </group>

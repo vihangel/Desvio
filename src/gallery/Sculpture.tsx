@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
 import ImportedGLB from "./ImportedGLB";
+import Surface from "./Surface";
 export default function Sculpture({
   art,
   onClick,
@@ -35,7 +36,7 @@ export default function Sculpture({
       {onPedestal && (
         <mesh position={[0, 0.52, 0]} castShadow>
           <boxGeometry args={[1.4, 1.04, 1.4]} />
-          <meshStandardMaterial color="#c7c2b8" />
+          <Surface color="#c7c2b8" />
         </mesh>
       )}
       {art.modelUrl ? (
@@ -54,11 +55,7 @@ export default function Sculpture({
         >
           <mesh ref={sculpture} castShadow>
             <torusKnotGeometry args={[0.65, 0.21, 128, 16, 2, 3]} />
-            <meshStandardMaterial
-              color="#b67f5c"
-              roughness={0.34}
-              metalness={0.22}
-            />
+            <Surface color="#b67f5c" roughness={0.34} metalness={0.22} />
           </mesh>
         </group>
       ) : (

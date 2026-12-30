@@ -8,6 +8,8 @@ import {
   type FloorPlan,
   type Space,
 } from "../domain/floorPlan";
+import Surface from "./Surface";
+import { InSpace } from "./Frames";
 export const STEEL = "#2c2d2f";
 const label = ({ name, room }: Space) =>
   (room ? `${room.order + 1} · ${name}` : name).toUpperCase();
@@ -19,12 +21,12 @@ function Frame({ door }: { door: Door }) {
       {[-half, half].map((x) => (
         <mesh key={x} position={[x, DOOR_HEIGHT / 2, 0]}>
           <boxGeometry args={[0.07, DOOR_HEIGHT, 0.26]} />
-          <meshStandardMaterial color={STEEL} roughness={0.6} />
+          <Surface color={STEEL} roughness={0.6} />
         </mesh>
       ))}
       <mesh position={[0, DOOR_HEIGHT + 0.2, 0]}>
         <boxGeometry args={[DOOR_WIDTH + 0.07, 0.4, 0.26]} />
-        <meshStandardMaterial color={STEEL} roughness={0.6} />
+        <Surface color={STEEL} roughness={0.6} />
       </mesh>
     </group>
   );
@@ -37,7 +39,7 @@ export default function DoorSigns({ plan }: { plan: FloorPlan }) {
         const spaces = door.between.map((id) => spaceById(plan, id));
         const fromReception = door.between.includes(RECEPTION);
         return (
-          <group key={`${door.x}:${door.z}`}>
+          <InSpace key={`${door.x}:${door.z}`} ids={door.between}>
             <Frame door={door} />
             {spaces.map((here, i) => {
               const side = Math.sign(here.z - door.z);
@@ -62,7 +64,7 @@ export default function DoorSigns({ plan }: { plan: FloorPlan }) {
                 </Text>
               );
             })}
-          </group>
+          </InSpace>
         );
       })}
     </>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import {
@@ -14,6 +14,7 @@ import type { Seat } from "../domain/libraryLayout";
 import { roomAmbience } from "../domain/lighting";
 import type { Signature } from "../domain/mural";
 import DoorSigns from "./DoorSigns";
+import Frames, { InSpace } from "./Frames";
 import type { DeskView } from "./FrontWall";
 import Guide from "./Guide";
 import Library from "./Library";
@@ -22,12 +23,15 @@ import Seats from "./Seats";
 import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
 import Reception from "./Reception";
+import Rehearsal from "./Rehearsal";
+import { DETAIL, useQuality } from "../shared/quality";
 import RoomLights from "./RoomLights";
 import RoomShell from "./RoomShell";
 import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
 import { Lounge } from "./SharedSpaces";
 import RoomSet from "./scenery/RoomSet";
+import { useOpening } from "./useOpening";
 import { fixedObstacles, standsInTheWay } from "./walkPath";
 export interface SceneProps {
   onSelect: (a: Artwork) => void;
@@ -124,8 +128,17 @@ export default function Scene({
       memory: was.memory || connected(plan, current, MEMORY),
     }));
   }, [plan, current]);
+  const { shadows } = DETAIL[useQuality()];
+  // The reception, or its bare walls after a while, comes before the rest.
+  const [settled, setSettled] = useState(false);
+  const settle = useCallback(() => setSettled(true), []);
+  useEffect(() => {
+    const id = setTimeout(settle, 6000);
+    return () => clearTimeout(id);
+  }, [settle]);
+  const opened = useOpening(plan, current, visitor, settled);
   return (
-    <>
+    <Frames plan={plan} current={current} livelyShadows={guided}>
       <color attach="background" args={["#dfdad0"]} />
       <SceneLighting
         level={here ? roomAmbience(here).ambient : 1}
@@ -161,8 +174,11 @@ export default function Scene({
           enabled={enabled}
         />
       )}
+      <Rehearsal plan={plan} current={current} ready={settled} />
       <Reception
         plan={plan}
+        settled={settled}
+        onShown={settle}
         works={works}
         here={current === RECEPTION}
         visitor={visitor}
@@ -176,64 +192,79 @@ export default function Scene({
         const { room } = space;
         if (space.kind === "library")
           return (
-            <Library
-              key={space.id}
-              plan={plan}
-              space={space}
-              books={books}
-              ready={near.library}
-              active={enabled && current === LIBRARY}
-              onOpenBook={onOpenBook}
-            />
+            <InSpace key={space.id} ids={[space.id]}>
+              <Library
+                plan={plan}
+                space={space}
+                books={books}
+                ready={near.library}
+                active={enabled && current === LIBRARY}
+                onOpenBook={onOpenBook}
+              />
+            </InSpace>
           );
         if (space.kind === "lounge")
-          return <Lounge key={space.id} space={space} />;
+          return (
+            <InSpace key={space.id} ids={[space.id]}>
+              <Lounge space={space} />
+            </InSpace>
+          );
         if (space.kind === "memory")
           return (
-            <Memory
-              key={space.id}
-              plan={plan}
-              space={space}
-              artists={artists}
-              works={works}
-              books={books}
-              ready={near.memory}
-              active={enabled && current === MEMORY}
-              onSelect={onSelect}
-              onOpenBook={onOpenBook}
-            />
+            <InSpace key={space.id} ids={[space.id]}>
+              <Memory
+                plan={plan}
+                space={space}
+                artists={artists}
+                works={works}
+                books={books}
+                ready={near.memory}
+                active={enabled && current === MEMORY}
+                onSelect={onSelect}
+                onOpenBook={onOpenBook}
+              />
+            </InSpace>
           );
         if (!room) return null;
+        const own = works.filter((a) => a.roomId === room.id);
         return (
           <group key={space.id}>
+            <InSpace ids={[space.id]}>
+              <group position={[space.x, 0, space.z]}>
+                <RoomShell room={room} bare={!opened.rooms.has(space.id)} />
+                {opened.rooms.has(space.id) && (
+                  <RoomSet
+                    room={room}
+                    works={own}
+                    origin={space}
+                    active={enabled && space.id === current}
+                    onReadTexts={enabled ? onReadTexts : undefined}
+                    onCatalogue={enabled ? onCatalogue : undefined}
+                  />
+                )}
+              </group>
+              {opened.works.has(space.id) && (
+                <RoomWorks
+                  room={room}
+                  works={own}
+                  enabled={enabled}
+                  onSelect={onSelect}
+                  onVideoFocus={onVideoFocus}
+                />
+              )}
+            </InSpace>
+            {/* Only the room in view and those next to it keep their lights
+                on; only the room in view casts shadows. */}
             <group position={[space.x, 0, space.z]}>
-              <RoomShell room={room} />
-              <RoomSet
-                room={room}
-                works={works.filter((a) => a.roomId === room.id)}
-                origin={space}
-                active={enabled && space.id === current}
-                onReadTexts={enabled ? onReadTexts : undefined}
-                onCatalogue={enabled ? onCatalogue : undefined}
-              />
-              {/* Only the room in view and those next to it keep their lights
-                  on; only the room in view casts shadows. */}
               <RoomLights
                 room={room}
                 lit={connected(plan, space.id, current)}
-                shadows={space.id === current}
+                shadows={shadows && space.id === current}
               />
             </group>
-            <RoomWorks
-              room={room}
-              works={works.filter((a) => a.roomId === room.id)}
-              enabled={enabled}
-              onSelect={onSelect}
-              onVideoFocus={onVideoFocus}
-            />
           </group>
         );
       })}
-    </>
+    </Frames>
   );
 }

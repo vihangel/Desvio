@@ -1,5 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { DETAIL, qualityFor } from "../shared/quality";
+import { preferences } from "../shared/preferences";
 import Scene, { type SceneProps } from "./Scene";
 function ResponsiveCamera() {
   const { camera, size } = useThree();
@@ -26,6 +28,8 @@ function Ready({ onReady }: { onReady: () => void }) {
 }
 
 export default function Gallery(props: SceneProps) {
+  // Chosen once: after that, Frames looks after it.
+  const [quality] = useState(() => qualityFor(preferences.get().light));
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => {
     setReady(true);
@@ -35,7 +39,7 @@ export default function Gallery(props: SceneProps) {
   return (
     <>
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={[1, DETAIL[quality].sharpness]}
         // Behind a work's sheet it stands still: phones cannot draw both.
         frameloop={props.enabled ? "always" : "demand"}
         style={{ touchAction: "none" }}

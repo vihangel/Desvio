@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, useCursor } from "@react-three/drei";
 import type { Book } from "../domain/entities";
+import Surface from "./Surface";
 const COVER = { width: 0.44, height: 0.6, thickness: 0.045 };
 const COVERS = [
   ["#7a1f2b", "#fff4e4"],
@@ -60,7 +61,7 @@ export default function BookCover({
     >
       <mesh>
         <boxGeometry args={[COVER.width, COVER.height, COVER.thickness]} />
-        <meshStandardMaterial color={cover} roughness={0.7} />
+        <Surface color={cover} roughness={0.7} />
       </mesh>
       <mesh position={[-COVER.width / 2 + 0.028, 0, COVER.thickness / 2]}>
         <planeGeometry args={[0.012, COVER.height]} />

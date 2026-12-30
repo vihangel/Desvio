@@ -1,3 +1,4 @@
+import Surface from "./Surface";
 export default function Wall({
   x,
   y,
@@ -18,7 +19,7 @@ export default function Wall({
   return (
     <mesh position={[x, y, z]} castShadow receiveShadow>
       <boxGeometry args={[w, h, d]} />
-      <meshStandardMaterial color={color} roughness={0.93} />
+      <Surface color={color} roughness={0.93} />
     </mesh>
   );
 }

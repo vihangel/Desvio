@@ -167,6 +167,13 @@ O modelo `src/assets/memoria.glb` é gerado por `tools/memory/build.py` e segue 
 A biblioteca ocupa o fundo do museu, de um lado ao outro: estantes por tema, uma mesa, poltronas e um banco junto à janela. Cada livro de capa virada para a sala abre um link em outra aba; os de lombada são cenário e somem da prateleira quando há livros de verdade para ela.
 
 - `tools/library/build.py` modela a sala no Blender e grava a luz nas texturas (`src/assets/biblioteca.glb`), como na recepção; as duas usam `tools/scene3d.py`. Depois, `node tools/compact.mjs src/assets/biblioteca.glb` deixa o arquivo mais leve. O modelo só é baixado quando a pessoa chega a um espaço vizinho.
+
+## Museu leve
+
+- Celulares andam por cópias menores dos modelos (`*.leve.glb`), feitas por `node tools/lighten.mjs arquivo.glb`. Rode de novo sempre que trocar um modelo de `src/assets` ou de `public/art`: um teste avisa se faltar. De perto, a obra abre no arquivo original. Obras enviadas pelo painel não têm cópia; no celular, só as imagens delas são reduzidas.
+- `src/shared/quality.ts` define três níveis: computador, celular e leve. O leve liga sozinho em celulares que informam pouca memória ou economia de dados, ou quando `src/gallery/pace.ts` percebe que o desenho não acompanha; fica guardado e a pessoa muda em Acessibilidade.
+- `src/gallery/Frames.tsx` desenha a cena: só os espaços que se veem pelas portas (`src/domain/sightlines.ts`) e, no celular parado, 24 vezes por segundo.
+- O museu abre em partes (`useOpening.ts`): recepção, salas e obras, uma de cada vez. `Rehearsal.tsx` prepara os materiais das salas vizinhas para que a entrada não trave.
 - `src/domain/libraryLayout.ts`: medidas dos móveis e dos assentos. Precisam acompanhar o modelo.
 - `shelveBooks` distribui os livros: um módulo por tema na estante do fundo e o excedente na da direita.
 - **Sentar:** clicar em um assento ou usar o botão "Sentar". Vale também para os bancos da recepção e do convívio (`BENCH_SEATS` em `floorPlan.ts`). Andar levanta. Ninguém consegue ficar em pé sobre um assento, então quem está naquela posição está sentado: as outras pessoas veem isso sem nenhuma mensagem nova (`seatAt`).

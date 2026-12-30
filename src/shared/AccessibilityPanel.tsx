@@ -1,6 +1,7 @@
 import { useDialogFocus } from "./useDialogFocus";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useQuality } from "./quality";
 import { preferences, usePreferences, type TextSize } from "./preferences";
 const sizes: [TextSize, string][] = [
   ["normal", "Normal"],
@@ -39,6 +40,7 @@ export default function AccessibilityPanel({
   onClose: () => void;
 }) {
   const prefs = usePreferences();
+  const light = useQuality() === "light";
   const panel = useDialogFocus<HTMLDivElement>(onClose, (dialog) =>
     dialog.querySelector<HTMLElement>("input"),
   );
@@ -100,6 +102,12 @@ export default function AccessibilityPanel({
           hint="No museu 3D, salas montadas com pouca luz ficam mais iluminadas."
           checked={prefs.brightRooms}
           onChange={(brightRooms) => preferences.set({ brightRooms })}
+        />
+        <Toggle
+          label="Museu mais leve"
+          hint="Mostra o museu 3D com menos detalhes, para celulares mais antigos ou internet lenta."
+          checked={light}
+          onChange={(light) => preferences.set({ light })}
         />
         <Toggle
           label="Tradução em Libras (VLibras)"

@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { DETAIL, useQuality } from "../../shared/quality";
 import { carpetPile, pile } from "./carpetPile";
 // Long, soft pile: a flat ground and, above it, the same tufts cut at
 // several heights. Phones draw fewer cuts.
-const LAYERS = window.matchMedia("(pointer: coarse)").matches ? 6 : 14;
 export default function Carpet({
   width,
   depth,
@@ -13,9 +13,10 @@ export default function Carpet({
   depth: number;
   color: string;
 }) {
+  const { carpetLayers } = DETAIL[useQuality()];
   const built = useMemo(
-    () => ({ geometry: carpetPile(width, depth, LAYERS), ...pile() }),
-    [width, depth],
+    () => ({ geometry: carpetPile(width, depth, carpetLayers), ...pile() }),
+    [width, depth, carpetLayers],
   );
   useEffect(
     () => () => {

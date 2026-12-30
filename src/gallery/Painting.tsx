@@ -1,7 +1,12 @@
 import { fitImage } from "./imageDimensions";
 import { Text, useTexture } from "@react-three/drei";
+import { useMemo } from "react";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
+import { preferences } from "../shared/preferences";
+import { DETAIL, qualityFor } from "../shared/quality";
+import { shrinkTexture } from "./textures";
+import Surface from "./Surface";
 export default function Painting({
   art,
   onSelect,
@@ -16,6 +21,15 @@ export default function Painting({
   onSelect: (a: Artwork) => void;
 }) {
   const texture = useTexture(art.image!);
+  // Before it is drawn for the first time.
+  useMemo(
+    () =>
+      shrinkTexture(
+        texture,
+        DETAIL[qualityFor(preferences.get().light)].texture,
+      ),
+    [texture],
+  );
   // three types `image` as unknown; textures from useTexture hold an image.
   const { width, height } = fitImage(texture.image as HTMLImageElement);
   return (
@@ -36,7 +50,7 @@ export default function Painting({
               : [Math.abs(width) + 0.04, Math.abs(height) + 0.04, 0.13]
           }
         />
-        <meshStandardMaterial color={titled ? "#8c715a" : "#f6e4e4"} />
+        <Surface color={titled ? "#8c715a" : "#f6e4e4"} />
       </mesh>
       <mesh position={[0, 0, 0.025]}>
         <planeGeometry args={[width, height]} />

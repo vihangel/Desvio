@@ -33,6 +33,7 @@ import {
 } from "./geometry";
 import { paintedBricks } from "./textures";
 import { twistedYarn, yarnLetters, type YarnLine } from "./yarnLetters";
+import Surface from "../Surface";
 const INK = "#2a1a1d";
 const RED = "#9b1c31";
 const FLOWER = "#e0527f";
@@ -59,9 +60,11 @@ function Tulle({
 }) {
   return (
     <mesh geometry={useBuilt(build)}>
-      <meshStandardMaterial
+      <Surface
         color={TULLE}
         side={THREE.DoubleSide}
+        // Nobody can tell the back of so thin a cloth from its front.
+        forceSinglePass
         transparent
         opacity={opacity}
         depthWrite={false}
@@ -81,20 +84,20 @@ function Bow({ position }: { position: Vector3 }) {
             scale={[0.12, 0.07, 0.035]}
           >
             <sphereGeometry args={[1, 14, 10]} />
-            <meshStandardMaterial color={TULLE} roughness={0.8} />
+            <Surface color={TULLE} roughness={0.8} />
           </mesh>
           <mesh
             position={[wing * 0.06, -0.19, 0]}
             rotation={[0, 0, wing * 0.25]}
           >
             <boxGeometry args={[0.045, 0.34, 0.012]} />
-            <meshStandardMaterial color={TULLE} roughness={0.8} />
+            <Surface color={TULLE} roughness={0.8} />
           </mesh>
         </group>
       ))}
       <mesh>
         <sphereGeometry args={[0.045, 12, 10]} />
-        <meshStandardMaterial color={TULLE} roughness={0.8} />
+        <Surface color={TULLE} roughness={0.8} />
       </mesh>
     </group>
   );
@@ -155,20 +158,16 @@ function Roof({ wallColor }: { wallColor: string }) {
           rotation={[0, 0, -side * roofPitch]}
         >
           <boxGeometry args={[roofSlope + 0.1, 0.04, 11.95]} />
-          <meshStandardMaterial color="#4a3430" roughness={1} />
+          <Surface color="#4a3430" roughness={1} />
         </mesh>
       ))}
       {[-5.9, 5.9].map((z) => (
         <mesh key={z} geometry={triangle} position={[0, 0, z]}>
-          <meshStandardMaterial
-            color={wallColor}
-            roughness={0.93}
-            side={THREE.DoubleSide}
-          />
+          <Surface color={wallColor} roughness={0.93} side={THREE.DoubleSide} />
         </mesh>
       ))}
       <mesh geometry={timber}>
-        <meshStandardMaterial color={WOOD} roughness={0.8} />
+        <Surface color={WOOD} roughness={0.8} />
       </mesh>
       <mesh geometry={threads}>
         <meshBasicMaterial color={THREADS} side={THREE.DoubleSide} />
@@ -288,7 +287,7 @@ const THREAD: Vector3[] = [
 function WallThread() {
   return (
     <mesh geometry={useBuilt(() => cord(THREAD, 0.011))}>
-      <meshStandardMaterial color="#cf5a34" roughness={0.9} />
+      <Surface color="#cf5a34" roughness={0.9} />
     </mesh>
   );
 }
@@ -373,7 +372,7 @@ function Title() {
         <meshBasicMaterial vertexColors transparent depthWrite={false} />
       </mesh>
       <mesh geometry={yarn}>
-        <meshStandardMaterial
+        <Surface
           vertexColors
           map={map}
           bumpMap={map}
@@ -423,7 +422,7 @@ function WallTexts({ onOpen }: { onOpen?: () => void }) {
         >
           <mesh>
             <boxGeometry args={[BOARD.width, BOARD.height, 0.02]} />
-            <meshStandardMaterial
+            <Surface
               color={PAPER}
               emissive={PAPER}
               emissiveIntensity={0.18}
@@ -484,11 +483,11 @@ function OpenCatalogue({ onOpen }: { onOpen?: () => void }) {
     >
       <mesh position={[0, 0, 0.13]} castShadow>
         <boxGeometry args={[0.9, 0.035, 0.26]} />
-        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        <Surface color={PINK_PAINT} roughness={0.7} />
       </mesh>
       <mesh position={[0, -0.03, 0.265]}>
         <boxGeometry args={[0.9, 0.095, 0.015]} />
-        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        <Surface color={PINK_PAINT} roughness={0.7} />
       </mesh>
       <group
         // Leaning back on the wall.
@@ -510,7 +509,7 @@ function OpenCatalogue({ onOpen }: { onOpen?: () => void }) {
           <group key={side} rotation={[0, -side * 0.16, 0]}>
             <mesh position={[(side * LEAF.width) / 2, LEAF.height / 2, 0]}>
               <boxGeometry args={[LEAF.width, LEAF.height, 0.014]} />
-              <meshStandardMaterial color={PAPER} roughness={0.8} />
+              <Surface color={PAPER} roughness={0.8} />
             </mesh>
             <mesh position={[(side * LEAF.width) / 2, LEAF.height / 2, 0.008]}>
               <planeGeometry args={[LEAF.width - 0.008, LEAF.height - 0.008]} />
@@ -561,7 +560,7 @@ function Label({
     <>
       <mesh>
         <boxGeometry args={[LABEL.width, LABEL.height, 0.012]} />
-        <meshStandardMaterial
+        <Surface
           color={PAPER}
           emissive={PAPER}
           emissiveIntensity={0.18}
@@ -632,7 +631,7 @@ function Stool({
     <group position={position}>
       <mesh position={[0, height - 0.025, 0]}>
         <boxGeometry args={[0.36, 0.05, 0.36]} />
-        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        <Surface color={PINK_PAINT} roughness={0.7} />
       </mesh>
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((z) => (
@@ -641,7 +640,7 @@ function Stool({
             position={[x * 0.14, height / 2 - 0.02, z * 0.14]}
           >
             <boxGeometry args={[0.04, height - 0.04, 0.04]} />
-            <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+            <Surface color={PINK_PAINT} roughness={0.7} />
           </mesh>
         )),
       )}
@@ -657,13 +656,13 @@ function Plinth() {
     <group position={[x, 0, z]}>
       <mesh position={[0, height - 0.04, 0]} castShadow receiveShadow>
         <boxGeometry args={[size, 0.08, size]} />
-        <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+        <Surface color={PINK_PAINT} roughness={0.7} />
       </mesh>
       {[-foot, foot].flatMap((dx) =>
         [-foot, foot].map((dz) => (
           <mesh key={`${dx}${dz}`} position={[dx, height / 2 - 0.04, dz]}>
             <boxGeometry args={[0.09, height - 0.08, 0.09]} />
-            <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+            <Surface color={PINK_PAINT} roughness={0.7} />
           </mesh>
         )),
       )}
@@ -674,11 +673,7 @@ function ClothedStool({ position: [x, , z] }: { position: Vector3 }) {
   return (
     <Stool position={[x, 0, z]}>
       <mesh geometry={useBuilt(() => thrownCloth(0.27, 0.45))}>
-        <meshStandardMaterial
-          color="#efb3a4"
-          side={THREE.DoubleSide}
-          roughness={0.9}
-        />
+        <Surface color="#efb3a4" side={THREE.DoubleSide} roughness={0.9} />
       </mesh>
     </Stool>
   );
@@ -691,7 +686,7 @@ function Projector({ place }: { place: ScenePlace }) {
       <Stool position={[0, 0, 2.3]} height={0.75}>
         <mesh position={[0, 0.8, 0]}>
           <boxGeometry args={[0.28, 0.1, 0.24]} />
-          <meshStandardMaterial color="#2b2a2e" roughness={0.5} />
+          <Surface color="#2b2a2e" roughness={0.5} />
         </mesh>
         <mesh position={[0.07, 0.8, -0.125]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.03, 0.03, 0.03, 16]} />
@@ -709,11 +704,7 @@ function DressingTable() {
   return (
     <group position={[4.86, 0, 1.9]} rotation={[0, -Math.PI / 2, 0]}>
       <mesh geometry={cloth} position={[0, 1.95, 0.04]}>
-        <meshStandardMaterial
-          color="#f09a86"
-          side={THREE.DoubleSide}
-          roughness={0.9}
-        />
+        <Surface color="#f09a86" side={THREE.DoubleSide} roughness={0.9} />
       </mesh>
       {[-1, 1].map((side) => (
         <mesh
@@ -723,42 +714,38 @@ function DressingTable() {
           scale={[0.05, 0.02, 0.008]}
         >
           <sphereGeometry args={[1, 16, 10]} />
-          <meshStandardMaterial color="#fff4f0" roughness={0.8} />
+          <Surface color="#fff4f0" roughness={0.8} />
         </mesh>
       ))}
       {[0.8, 0.46, 0.14].map((y, i) => (
         <mesh key={y} position={[0, y, 0.24]}>
           <boxGeometry args={[i ? 0.6 : 0.78, 0.03, i ? 0.24 : 0.34]} />
-          <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+          <Surface color={PINK_PAINT} roughness={0.7} />
         </mesh>
       ))}
       {[-1, 1].map((side) => (
         <mesh key={side} position={[side * 0.31, 0.4, 0.24]}>
           <boxGeometry args={[0.04, 0.8, 0.12]} />
-          <meshStandardMaterial color={PINK_PAINT} roughness={0.7} />
+          <Surface color={PINK_PAINT} roughness={0.7} />
         </mesh>
       ))}
       <mesh position={[-0.12, 0.845, 0.24]}>
         <boxGeometry args={[0.34, 0.06, 0.2]} />
-        <meshStandardMaterial color="#f3b6ab" roughness={0.9} />
+        <Surface color="#f3b6ab" roughness={0.9} />
       </mesh>
       <mesh position={[-0.18, 0.875, 0.24]} scale={[0.06, 0.045, 0.05]}>
         <sphereGeometry args={[1, 16, 10]} />
-        <meshStandardMaterial color="#e8318f" roughness={0.6} />
+        <Surface color="#e8318f" roughness={0.6} />
       </mesh>
       {[0.16, 0.29].map((x) => (
         <group key={x} position={[x, 0.815, 0.25]}>
           <mesh position={[0, 0.03, 0.02]} scale={[0.045, 0.035, 0.075]}>
             <sphereGeometry args={[1, 14, 10]} />
-            <meshStandardMaterial color={shoe} roughness={0.6} />
+            <Surface color={shoe} roughness={0.6} />
           </mesh>
           <mesh position={[0, 0.07, -0.02]}>
             <cylinderGeometry args={[0.04, 0.035, 0.08, 14, 1, true]} />
-            <meshStandardMaterial
-              color={shoe}
-              side={THREE.DoubleSide}
-              roughness={0.6}
-            />
+            <Surface color={shoe} side={THREE.DoubleSide} roughness={0.6} />
           </mesh>
         </group>
       ))}
@@ -820,7 +807,7 @@ function Suspended({
           <Line key={i} points={points} color={THREADS} lineWidth={1.5} />
         ))}
       <mesh geometry={rope} position={[x, ground * 0.7 + 0.03, z]}>
-        <meshStandardMaterial color="#d8b48c" roughness={1} />
+        <Surface color="#d8b48c" roughness={1} />
       </mesh>
       <group
         position={[x, ground + 0.02, z + 0.35]}
@@ -981,7 +968,7 @@ export default function EntreFios({
         receiveShadow
       >
         <boxGeometry args={[BRICKS.depth, BRICKS.height, 0.05]} />
-        <meshStandardMaterial
+        <Surface
           color={wallColor}
           roughness={0.85}
           map={bricks.map}

@@ -4,6 +4,7 @@ import { Html, Text } from "@react-three/drei";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
 import YouTubeVideo from "../shared/YouTubeVideo";
+import Surface from "./Surface";
 export default function VideoArtwork({
   art,
   enabled,
@@ -62,7 +63,7 @@ export default function VideoArtwork({
         }}
       >
         <boxGeometry args={[2.1, 1.5, 0.13]} />
-        <meshStandardMaterial color="#161616" />
+        <Surface color="#161616" />
       </mesh>
       {/* Hidden while a dialog is open: drei puts Html above everything by
           default, which made the scene player cover the dialog's player. */}

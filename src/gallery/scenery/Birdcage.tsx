@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import type { Cage } from "../../domain/cage";
 import AnimatedFigure from "./AnimatedFigure";
 import { cageGeometry } from "./cageGeometry";
+import Surface from "../Surface";
 // The cage and who is in it. Call inside a group at the room's centre.
 export default function Birdcage({
   cage,
@@ -16,7 +17,7 @@ export default function Birdcage({
   return (
     <group position={[cage.x, 0, cage.z]}>
       <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors metalness={0.35} roughness={0.42} />
+        <Surface vertexColors metalness={0.35} roughness={0.42} />
       </mesh>
       {cage.figure && (
         <group position={[0, cage.floor, 0]}>

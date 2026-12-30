@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import MODEL from "../assets/biblioteca.glb?url";
+import FULL_MODEL from "../assets/biblioteca.glb?url";
+import LIGHT_MODEL from "../assets/biblioteca.leve.glb?url";
 import { Text } from "@react-three/drei";
 import type { Book } from "../domain/entities";
 import { LIBRARY, type FloorPlan, type Space } from "../domain/floorPlan";
@@ -11,8 +12,9 @@ import {
   LIBRARY_HEIGHT,
   SHELF,
 } from "../domain/libraryLayout";
-import BakedSpace, { Daylight, useBakedModel } from "./BakedSpace";
+import BakedSpace, { Daylight, forDevice, useBakedModel } from "./BakedSpace";
 import BookCover from "./BookCover";
+const MODEL = forDevice(FULL_MODEL, LIGHT_MODEL);
 const INK = "#1c1a18";
 const PER_LEDGE = 5;
 // Closed books that dress a row until there are real ones for it.

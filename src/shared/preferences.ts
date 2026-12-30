@@ -12,6 +12,9 @@ interface Preferences {
   brightRooms: boolean;
   // Visits the 3D museum without being seen or seeing other people.
   alone: boolean;
+  // Draws the 3D museum with less detail; null while the museum itself decides
+  // (see quality.ts).
+  light: boolean | null;
 }
 export const DEFAULT_PREFERENCES: Preferences = {
   textSize: "normal",
@@ -21,6 +24,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   libras: false,
   brightRooms: false,
   alone: false,
+  light: null,
 };
 const KEY = "desvio:preferences:v1";
 function read(): Preferences {
@@ -38,6 +42,7 @@ function read(): Preferences {
       libras: saved.libras === true,
       brightRooms: saved.brightRooms === true,
       alone: saved.alone === true,
+      light: typeof saved.light === "boolean" ? saved.light : null,
     };
   } catch {
     return DEFAULT_PREFERENCES;
