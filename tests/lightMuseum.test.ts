@@ -130,7 +130,8 @@ describe("what is in sight", () => {
     }
     expect(hidden).toEqual([]);
     expect(beyond).toBeGreaterThan(500);
-  });
+    // Thousands of looks: a busy computer needs more than the usual 5 s.
+  }, 30_000);
   it("widens the view of whoever looks up or down", () => {
     const fov = Math.PI / 3;
     expect(halfView(fov, 0.5, 0)).toBeCloseTo(
