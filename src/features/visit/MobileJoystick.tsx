@@ -24,13 +24,13 @@ export default function MobileJoystick({ disabled }: { disabled: boolean }) {
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
     const box = e.currentTarget.getBoundingClientRect();
-    const { x, y, forward, turn } = readStick(
+    const { x, y, forward, side } = readStick(
       e.clientX - (box.left + box.width / 2),
       e.clientY - (box.top + box.height / 2),
       box.width * 0.34,
     );
     mobileInput.forward = forward;
-    mobileInput.turn = turn;
+    mobileInput.side = side;
     setPosition({ x, y });
   };
   return (
@@ -58,7 +58,7 @@ export default function MobileJoystick({ disabled }: { disabled: boolean }) {
       </div>
       {hint && (
         <span className="look-hint" aria-hidden="true">
-          O círculo anda e vira. Arraste a tela para olhar em volta.
+          Um dedo anda, no círculo. O outro olha em volta, arrastando a tela.
         </span>
       )}
     </div>

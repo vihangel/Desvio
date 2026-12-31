@@ -33,13 +33,10 @@ function Spot({ light, shadows }: { light: RoomLight; shadows: boolean }) {
         angle={light.angle ?? Math.PI / 6}
         penumbra={light.penumbra ?? 0.4}
         castShadow={shadows && !!light.castShadow}
-        userData={{ shadow: !!light.castShadow }}
       />
     </>
   );
 }
-// Which group holds the lights of a room.
-export const lightsName = (roomId: string) => `lights:${roomId}`;
 // A room's own lights. Call inside a group placed at the room's centre.
 export default function RoomLights({
   room,
@@ -62,7 +59,7 @@ export default function RoomLights({
           )}
         </group>
       ))}
-      <group name={lightsName(room.id)} visible={lit}>
+      <group visible={lit}>
         {roomLights(room).map((light) =>
           light.kind === "spot" ? (
             <Spot key={light.id} light={light} shadows={shadows} />
@@ -74,7 +71,6 @@ export default function RoomLights({
               intensity={light.intensity}
               distance={light.distance}
               castShadow={shadows && !!light.castShadow}
-              userData={{ shadow: !!light.castShadow }}
             />
           ),
         )}

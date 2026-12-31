@@ -14,6 +14,7 @@ import { halfView, spacesInSight } from "../domain/sightlines";
 import { preferences } from "../shared/preferences";
 import { DETAIL, isPhone, useQuality } from "../shared/quality";
 import { fewerPixels, Pace } from "./pace";
+import { Rehearsal } from "./Rehearsal";
 type Places = Map<THREE.Object3D, readonly string[]>;
 const PlacesContext = createContext<RefObject<Places> | null>(null);
 // What belongs to a space of the plan, or to the wall between two. It is only
@@ -51,12 +52,15 @@ export default function Frames({
   plan,
   current,
   livelyShadows,
+  settled,
   children,
 }: {
   plan: FloorPlan;
   current: string;
   // Someone who casts a shadow is walking.
   livelyShadows: boolean;
+  // The first space is there: time to prepare the others.
+  settled: boolean;
   children: ReactNode;
 }) {
   const places = useRef<Places>(new Map());
@@ -65,6 +69,7 @@ export default function Frames({
   const { gl, setDpr } = useThree();
   const dpr = useRef(1);
   const pace = useRef(new Pace());
+  const rehearsal = useRef(new Rehearsal());
   const seenFrom = useRef(new THREE.Matrix4());
   const waited = useRef(Infinity);
   const shadowAge = useRef(Infinity);
@@ -76,6 +81,8 @@ export default function Frames({
   }, [sharpness, setDpr]);
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
+    // Asking for errors makes the page wait for the graphics card.
+    gl.debug.checkShaderErrors = import.meta.env.DEV;
     return () => {
       gl.shadowMap.autoUpdate = true;
     };
@@ -89,7 +96,13 @@ export default function Frames({
     waited.current += delta;
     shadowAge.current += delta;
     // Behind a dialog it is only asked to draw when there is a reason to.
-    if (isPhone && !moved && frameloop === "always" && waited.current < RESTING)
+    if (
+      isPhone &&
+      !moved &&
+      !rehearsal.current.busy &&
+      frameloop === "always" &&
+      waited.current < RESTING
+    )
       return;
     if (moved && waited.current < 0.4) {
       const relief = pace.current.frame(
@@ -121,8 +134,12 @@ export default function Frames({
       half: halfView(fov, size.width / size.height, pitch) + MARGIN,
     });
     places.current.forEach((ids, group) => {
-      group.visible = ids.some((id) => seen.has(id));
+      const visible = ids.some((id) => seen.has(id));
+      // What was out of sight has no shadow yet.
+      if (visible && !group.visible) shadowAge.current = Infinity;
+      group.visible = visible;
     });
+    if (settled) rehearsal.current.step(gl, scene, camera);
     if (livelyShadows || shadowAge.current > SHADOWS) {
       shadowAge.current = 0;
       gl.shadowMap.needsUpdate = true;

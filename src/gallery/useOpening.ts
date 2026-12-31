@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { startTransition, useEffect, useState, type RefObject } from "react";
 import type { FloorPlan } from "../domain/floorPlan";
 import { distanceToSpace } from "../domain/sightlines";
 import { useQuality } from "../shared/quality";
@@ -19,10 +19,12 @@ export function useOpening(
   const light = useQuality() === "light";
   useEffect(() => {
     const open = (part: "rooms" | "works", id: string) =>
-      setOpened((was) =>
-        was[part].has(id)
-          ? was
-          : { ...was, [part]: new Set(was[part]).add(id) },
+      startTransition(() =>
+        setOpened((was) =>
+          was[part].has(id)
+            ? was
+            : { ...was, [part]: new Set(was[part]).add(id) },
+        ),
       );
     open("rooms", current);
     open("works", current);

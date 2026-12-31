@@ -79,7 +79,7 @@ export default function Player({
   enabledRef.current = enabled;
   const activePointer = useRef<number | null>(null);
   // The on-screen stick, eased, and the turn left over from a finger's swipe.
-  const stick = useRef({ forward: 0, turn: 0 });
+  const stick = useRef({ forward: 0, side: 0 });
   const spin = useRef(0);
   // The guided walk in progress; the visitor's own controls wait for it.
   const walk = useRef<{
@@ -319,12 +319,12 @@ export default function Player({
       keys.current = {};
       look.current = false;
       releaseStick();
-      stick.current = { forward: 0, turn: 0 };
+      stick.current = { forward: 0, side: 0 };
       spin.current = 0;
       return;
     }
     if (glide.current || walk.current) {
-      stick.current = { forward: 0, turn: 0 };
+      stick.current = { forward: 0, side: 0 };
       spin.current = 0;
     }
     if (glide.current) {
@@ -348,17 +348,16 @@ export default function Player({
       });
     } else {
       const time = Math.min(delta, 0.05);
-      const { forward, turn: steer } = stick.current;
+      const { forward, side } = stick.current;
       stick.current = {
         forward: settle(forward, mobileInput.forward, time),
-        turn: settle(steer, mobileInput.turn, time),
+        side: settle(side, mobileInput.side, time),
       };
       // Turning by keyboard: looking around without a mouse or touch screen.
       const turn =
         (keys.current.ArrowLeft || keys.current.KeyQ ? 1 : 0) -
         (keys.current.ArrowRight || keys.current.KeyE ? 1 : 0);
-      if (stick.current.turn) spin.current = 0;
-      yaw.current += ((turn - stick.current.turn) * TURN + spin.current) * time;
+      yaw.current += (turn * TURN + spin.current) * time;
       spin.current = slowSpin(spin.current, time);
       camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
       const f = new THREE.Vector3();
@@ -373,7 +372,9 @@ export default function Player({
       if (keys.current.KeyS || keys.current.ArrowDown) d.sub(f);
       if (keys.current.KeyA) d.sub(s);
       if (keys.current.KeyD) d.add(s);
-      d.normalize().addScaledVector(f, stick.current.forward);
+      d.normalize()
+        .addScaledVector(f, stick.current.forward)
+        .addScaledVector(s, stick.current.side);
       if (sitting.current) {
         if (d.lengthSq()) onStand();
       } else if (d.lengthSq()) {

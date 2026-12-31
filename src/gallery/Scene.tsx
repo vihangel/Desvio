@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { GalleryNavigation, GuideState, VisitorState } from "./types";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import {
@@ -11,9 +18,11 @@ import {
   type FloorPlan,
 } from "../domain/floorPlan";
 import type { Seat } from "../domain/libraryLayout";
+import { isLit } from "../domain/evenLights";
 import { roomAmbience } from "../domain/lighting";
 import type { Signature } from "../domain/mural";
 import DoorSigns from "./DoorSigns";
+import EvenLights from "./EvenLights";
 import Frames, { InSpace } from "./Frames";
 import type { DeskView } from "./FrontWall";
 import Guide from "./Guide";
@@ -23,7 +32,6 @@ import Seats from "./Seats";
 import OtherPeople, { type Company } from "./OtherPeople";
 import Player from "./Player";
 import Reception from "./Reception";
-import Rehearsal from "./Rehearsal";
 import { DETAIL, useQuality } from "../shared/quality";
 import RoomLights from "./RoomLights";
 import RoomShell from "./RoomShell";
@@ -138,7 +146,12 @@ export default function Scene({
   }, [settle]);
   const opened = useOpening(plan, current, visitor, settled);
   return (
-    <Frames plan={plan} current={current} livelyShadows={guided}>
+    <Frames
+      plan={plan}
+      current={current}
+      livelyShadows={guided}
+      settled={settled}
+    >
       <color attach="background" args={["#dfdad0"]} />
       <SceneLighting
         level={here ? roomAmbience(here).ambient : 1}
@@ -148,10 +161,13 @@ export default function Scene({
         plan={plan}
         visitor={visitor}
         enabled={enabled}
-        onSpace={(space) => {
-          setCurrent(space);
-          onSpace(space);
-        }}
+        // Without holding the step that goes through the door.
+        onSpace={(space) =>
+          startTransition(() => {
+            setCurrent(space);
+            onSpace(space);
+          })
+        }
         jumpTo={jumpTo}
         guided={guided}
         obstacles={obstacles}
@@ -174,7 +190,7 @@ export default function Scene({
           enabled={enabled}
         />
       )}
-      <Rehearsal plan={plan} current={current} ready={settled} />
+      <EvenLights plan={plan} current={current} shadows={shadows} />
       <Reception
         plan={plan}
         settled={settled}
@@ -253,13 +269,12 @@ export default function Scene({
                 />
               )}
             </InSpace>
-            {/* Only the room in view and those next to it keep their lights
-                on; only the room in view casts shadows. */}
+            {/* Only the room visited and those next to it keep their lights on. */}
             <group position={[space.x, 0, space.z]}>
               <RoomLights
                 room={room}
-                lit={connected(plan, space.id, current)}
-                shadows={shadows && space.id === current}
+                lit={isLit(plan, space.id, current)}
+                shadows={shadows}
               />
             </group>
           </group>

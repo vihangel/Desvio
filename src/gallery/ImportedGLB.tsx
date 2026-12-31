@@ -4,6 +4,7 @@ import { useThree } from "@react-three/fiber";
 import { preferences } from "../shared/preferences";
 import { DETAIL, isPhone, qualityFor } from "../shared/quality";
 import { shrinkTexture, texturesOf } from "./textures";
+import { sendPictures } from "./Rehearsal";
 import { takeTurn } from "./turns";
 import type { ModelFormat } from "../domain/constants";
 import type { Vector3 } from "../domain/entities";
@@ -142,7 +143,9 @@ export default function ImportedGLB({
       const show = () => {
         if (mounted) setModel(loadedModel);
       };
-      return prepared.then(show, show);
+      return prepared
+        .then(() => sendPictures(gl, loadedModel, () => mounted))
+        .then(show, show);
     };
     const failed = () => {
       if (mounted) setFailed(true);

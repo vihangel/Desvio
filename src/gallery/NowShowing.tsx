@@ -1,6 +1,6 @@
 import { Suspense, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text, useCursor, useTexture } from "@react-three/drei";
+import { Text, useCursor } from "@react-three/drei";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
 import type { Space } from "../domain/floorPlan";
@@ -9,6 +9,7 @@ import { preferences, usePreferences } from "../shared/preferences";
 import { useQuality } from "../shared/quality";
 import { ModelBoundary } from "./BakedSpace";
 import ScreenClip, { CLIP } from "./ScreenClip";
+import { usePictures } from "./usePicture";
 // Until the clip plays, or if the browser does not let it, the screen shows the
 // images of the works.
 const SCREEN = { width: 5.6, height: 3.15 };
@@ -28,7 +29,7 @@ export function slideOpacity(t: number, index: number, count: number) {
   return THREE.MathUtils.clamp((EACH / 2 + FADE / 2 - away) / FADE, 0, 1);
 }
 function Slides({ images }: { images: string[] }) {
-  const textures = useTexture(images);
+  const textures = usePictures(images);
   const materials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const [still] = useState(prefersReducedMotion);
   const time = useRef(EACH / 2);
@@ -41,7 +42,7 @@ function Slides({ images }: { images: string[] }) {
     });
   });
   return textures.map((texture, i) => {
-    const { width, height } = texture.image as HTMLImageElement;
+    const { width, height } = texture.image;
     const scale = Math.min(SCREEN.width / width, SCREEN.height / height);
     return (
       <mesh key={images[i]} position={[0, 0, 0.004 + i * 0.001]}>

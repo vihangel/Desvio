@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useState, type ReactNode } from "react";
-import { Line, Text, useCursor, useTexture } from "@react-three/drei";
+import { Line, Text, useCursor } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import MAP from "../assets/mato-grosso.json?url";
@@ -33,6 +33,7 @@ import BakedSpace, {
 } from "./BakedSpace";
 import BookCover from "./BookCover";
 import ScreenClip, { CLIP } from "./ScreenClip";
+import { usePicture } from "./usePicture";
 const MODEL = forDevice(FULL_MODEL, LIGHT_MODEL);
 const INK = "#1c1a18";
 const SOFT = "#4c453e";
@@ -85,8 +86,8 @@ function Picture({
   width: number;
   height: number;
 }) {
-  const texture = useTexture(image);
-  const size = texture.image as HTMLImageElement;
+  const texture = usePicture(image);
+  const size = texture.image;
   const scale = Math.min(width / size.width, height / size.height);
   return (
     <mesh>

@@ -1,5 +1,5 @@
 import { fitImage } from "./imageDimensions";
-import { Text, useTexture } from "@react-three/drei";
+import { Text } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { Artwork } from "../domain/entities";
@@ -7,6 +7,7 @@ import { preferences } from "../shared/preferences";
 import { DETAIL, qualityFor } from "../shared/quality";
 import { shrinkTexture } from "./textures";
 import Surface from "./Surface";
+import { usePicture } from "./usePicture";
 export default function Painting({
   art,
   onSelect,
@@ -20,7 +21,7 @@ export default function Painting({
   art: Artwork;
   onSelect: (a: Artwork) => void;
 }) {
-  const texture = useTexture(art.image!);
+  const texture = usePicture(art.image!);
   // Before it is drawn for the first time.
   useMemo(
     () =>
@@ -30,8 +31,7 @@ export default function Painting({
       ),
     [texture],
   );
-  // three types `image` as unknown; textures from useTexture hold an image.
-  const { width, height } = fitImage(texture.image as HTMLImageElement);
+  const { width, height } = fitImage(texture.image);
   return (
     <group
       position={art.placement.position}
@@ -58,6 +58,7 @@ export default function Painting({
           map={texture}
           transparent
           side={THREE.DoubleSide}
+          forceSinglePass
           toneMapped={false}
         />
       </mesh>

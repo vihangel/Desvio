@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { Line, Text, useCursor, useTexture } from "@react-three/drei";
+import { Line, Text, useCursor } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Artwork, ExhibitionRoom, Vector3 } from "../../domain/entities";
@@ -34,6 +34,7 @@ import {
 import { paintedBricks } from "./textures";
 import { twistedYarn, yarnLetters, type YarnLine } from "./yarnLetters";
 import Surface from "../Surface";
+import { usePictures } from "../usePicture";
 const INK = "#2a1a1d";
 const RED = "#9b1c31";
 const FLOWER = "#e0527f";
@@ -473,7 +474,7 @@ const SPREAD = ["02", "03"].map(
   (page) => `/art/linscker/catalogo/aberto-${page}.webp`,
 );
 function OpenCatalogue({ onOpen }: { onOpen?: () => void }) {
-  const pages = useTexture(SPREAD);
+  const pages = usePictures(SPREAD);
   const [hovered, setHovered] = useState(false);
   useCursor(hovered && !!onOpen);
   const narrow = useNarrow();

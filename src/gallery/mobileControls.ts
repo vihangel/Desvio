@@ -1,9 +1,9 @@
-// What the thumb asks for on the on-screen stick: walking ahead or back, and
-// turning, which leaves the other hand free.
-export const mobileInput = { forward: 0, turn: 0 };
+// What the thumb asks for on the on-screen stick: walking ahead, back or to the
+// sides. It never turns the view, which belongs to the other hand.
+export const mobileInput = { forward: 0, side: 0 };
 export const releaseStick = () => {
   mobileInput.forward = 0;
-  mobileInput.turn = 0;
+  mobileInput.side = 0;
 };
 // A thumb is never exactly still, nor exactly on an axis.
 const SLACK = 0.14;
@@ -16,14 +16,12 @@ export function readStick(dx: number, dy: number, radius: number) {
   const reach = Math.max(1, Math.hypot(dx, dy) / radius);
   const x = dx / radius / reach;
   const y = dy / radius / reach;
-  const side = beyond(x, SIDE_SLACK);
   return {
     x,
     y,
     // Halfway there walks slowly.
     forward: -beyond(y, SLACK) || 0,
-    // Gentle near the middle, so that walking ahead stays easy to steer.
-    turn: side * Math.abs(side),
+    side: beyond(x, SIDE_SLACK) || 0,
   };
 }
 // Follows what is asked in about a tenth of a second, at any frame rate.

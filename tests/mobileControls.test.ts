@@ -6,21 +6,21 @@ import {
   spinAfter,
 } from "../src/gallery/mobileControls";
 describe("the on-screen stick", () => {
-  it("walks ahead without turning when the thumb is a little off", () => {
-    const { forward, turn } = readStick(8, -40, 43);
+  it("walks straight ahead when the thumb is a little off", () => {
+    const { forward, side } = readStick(8, -40, 43);
     expect(forward).toBeGreaterThan(0.85);
-    expect(Math.abs(turn)).toBe(0);
+    expect(side).toBe(0);
   });
   it("rests while the thumb is about the middle", () => {
     expect(readStick(4, 5, 43)).toMatchObject({ forward: 0 });
-    expect(Math.abs(readStick(4, 5, 43).turn)).toBe(0);
+    expect(readStick(4, 5, 43).side).toBe(0);
   });
-  it("turns on the spot when pushed to a side, the same both ways", () => {
+  it("walks to a side when pushed there, the same both ways", () => {
     const right = readStick(43, 0, 43);
-    expect(right.turn).toBeCloseTo(1);
+    expect(right.side).toBeCloseTo(1);
     expect(right.forward).toBe(0);
-    expect(readStick(-43, 0, 43).turn).toBeCloseTo(-1);
-    expect(readStick(22, 0, 43).turn).toBeLessThan(0.2);
+    expect(readStick(-43, 0, 43).side).toBeCloseTo(-1);
+    expect(readStick(22, 0, 43).side).toBeLessThan(0.5);
   });
   it("goes slower when pushed less", () => {
     const slow = readStick(0, -20, 43).forward;
