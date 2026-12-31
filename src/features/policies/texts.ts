@@ -57,7 +57,7 @@ export const PRIVACY: Policy = {
       body: [
         "Os cadastros do mapa de artistas e da biblioteca são formulários do Google. Cada um diz o que pede e por quê.",
         [
-          "No museu só aparece o que você autorizou: nome artístico, cidade, apresentação, foto e links.",
+          "No museu só aparece o que você autorizou: nome, cidade, idade aproximada, apresentação, foto e links.",
           "CPF, endereço, telefone, comprovantes e dados de pagamento nunca são publicados e só a equipe responsável vê.",
           "Usamos os dados para o que o cadastro ou o contrato diz, e não para outra coisa sem perguntar.",
         ],

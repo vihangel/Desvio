@@ -1,6 +1,9 @@
+import { exhibitedArtists } from "../../domain/artistMap";
 import type { Artist, Artwork } from "../../domain/entities";
 import { pictureOf } from "../../domain/selectors";
 import ArtistIntro from "../../shared/ArtistIntro";
+import { useStateMap } from "../../shared/useStateMap";
+import ArtistMap from "./ArtistMap";
 export default function ArtistsPage({
   artists,
   works,
@@ -10,13 +13,14 @@ export default function ArtistsPage({
   works: Artwork[];
   onSelect: (work: Artwork) => void;
 }) {
+  const map = useStateMap();
   return (
     <main className="admin public-collection">
       <div className="eyebrow">QUEM CRIA</div>
       <h1>Artistas</h1>
       <p>Quem são as pessoas por trás das obras e o que elas mostram aqui.</p>
       <div className="artist-grid">
-        {artists.map((artist) => {
+        {exhibitedArtists(artists).map((artist) => {
           const own = works.filter((w) => w.artistIds.includes(artist.id));
           return (
             <ArtistIntro key={artist.id} artist={artist}>
@@ -53,6 +57,7 @@ export default function ArtistsPage({
           );
         })}
       </div>
+      <ArtistMap artists={artists} works={works} map={map} onSelect={open} />
     </main>
   );
 }

@@ -1,11 +1,18 @@
-import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useContext, useMemo, useState, type ReactNode } from "react";
 import { Line, Text, useCursor } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import MAP from "../assets/mato-grosso.json?url";
 import FULL_MODEL from "../assets/memoria.glb?url";
 import LIGHT_MODEL from "../assets/memoria.leve.glb?url";
-import { citiesIn, type StateMap } from "../domain/cities";
+import {
+  artistsByCity,
+  labelHeights,
+  nameOnRight,
+  onDrawing,
+  openPlace,
+} from "../domain/artistMap";
+import type { StateMap } from "../domain/cities";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import { MEMORY, type FloorPlan, type Space } from "../domain/floorPlan";
 import { themeOf } from "../domain/library";
@@ -26,11 +33,13 @@ import {
   ABOUT_QUOTE,
   RESIDENCY,
 } from "../shared/aboutMuseum";
+import { MAP_NOTE } from "../shared/artistMapTexts";
 import BakedSpace, {
   ModelBoundary,
   forDevice,
   useBakedModel,
 } from "./BakedSpace";
+import { ArtistOpener } from "./artistOpener";
 import BookCover from "./BookCover";
 import NearVideo from "./NearVideo";
 import { usePicture } from "./usePicture";
@@ -119,20 +128,55 @@ const Words = ({
 }) => (
   <Text anchorX="left" anchorY="top" fontSize={size} color={color} {...props} />
 );
-// Where the drawing of the state goes on the wall.
+// Where the drawing of the state goes on the wall, and the names beside it.
 const STATE = { left: -1.05, bottom: 0.52, width: 1.9 };
-const CARDS = { left: 1.3, top: 2.24, pitch: 0.57, size: 0.5, columns: 3 };
-const BLOCK = 1.74; // height shared by the artists beside the map
-const MOST_ARTISTS = 3;
-// Mato Grosso with the cities of the artists, each tied to their works.
+const NAMES = { left: 1.3, top: 2.24, width: 1.7, row: 0.165, rows: 7 };
+const LABEL_GAP = 45; // between cities, in the units of the drawing
+const OUTSIDE: [number, number] = [230, 60]; // for who is in no city of it
+// A line of the wall that can be touched, all of its width.
+function NameLine({
+  y,
+  x = NAMES.left,
+  width = NAMES.width,
+  color = INK,
+  onOpen,
+  children,
+}: {
+  y: number;
+  x?: number;
+  width?: number;
+  color?: string;
+  onOpen?: () => void;
+  children: string;
+}) {
+  return (
+    <Touchable position={[x, y, 0.006]} onOpen={onOpen}>
+      <mesh position={[width / 2, 0, -0.001]}>
+        <planeGeometry args={[width, NAMES.row]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <Text
+        anchorX="left"
+        anchorY="middle"
+        fontSize={0.082}
+        maxWidth={width}
+        whiteSpace="nowrap"
+        clipRect={[0, -NAMES.row, width, NAMES.row]}
+        color={color}
+      >
+        {children}
+      </Text>
+    </Touchable>
+  );
+}
+// Mato Grosso with the cities of the artists. Touching one lists beside the
+// map who is there, from A to Z, and touching a name opens the card.
 function StateOfArt({
   artists,
-  works,
-  onSelect,
+  onOpen,
 }: {
   artists: Artist[];
-  works: Artwork[];
-  onSelect?: (work: Artwork) => void;
+  onOpen?: (artist: Artist) => void;
 }) {
   const file = useLoader(THREE.FileLoader, MAP) as string;
   const map = useMemo(() => JSON.parse(file) as StateMap, [file]);
@@ -157,26 +201,34 @@ function StateOfArt({
       borders: segments(map.borders),
     };
   }, [map]);
-  // Only who has something in the museum now.
-  const placed = artists
-    .map((artist) => ({
-      artist,
-      cities: citiesIn(artist.location, map.cities),
-      own: works.filter((w) => w.artistIds.includes(artist.id)),
-    }))
-    .filter(({ own }) => own.length);
-  // From north to south, with the names of neighbours one under the other.
-  let above = Infinity;
-  const dots = [...new Set(placed.flatMap(({ cities }) => cities))]
-    .map((city) => ({ city, at: drawing.at(...map.cities[city], 0.008) }))
-    .sort((a, b) => b.at[1] - a.at[1])
-    .map((dot) => {
-      above = Math.min(dot.at[1], above - 0.085);
-      return { ...dot, label: above - dot.at[1] };
-    });
-  const beside = placed.slice(0, MOST_ARTISTS);
-  const block = BLOCK / Math.max(1, beside.length);
-  const rows = Math.max(1, Math.floor((block - 0.2) / CARDS.pitch));
+  const [city, setCity] = useState<string>();
+  const [over, setOver] = useState<string>();
+  const [page, setPage] = useState(0);
+  const places = useMemo(
+    () => artistsByCity(artists, map.cities),
+    [artists, map],
+  );
+  const pins = onDrawing(places);
+  const heights = labelHeights(pins, LABEL_GAP);
+  const dots = [
+    ...pins.map(({ city, at }, i) => ({
+      city,
+      at: drawing.at(...at, 0.008),
+      label: ((heights[i] - at[1]) * STATE.width) / map.width,
+      side: nameOnRight(pins, at) ? 1 : -1,
+    })),
+    ...places
+      .filter((p) => !p.at)
+      .map(({ city }) => ({
+        city,
+        at: drawing.at(...OUTSIDE, 0.008),
+        label: 0,
+        side: -1,
+      })),
+  ];
+  const place = openPlace(places, city);
+  const pages = Math.ceil((place?.artists.length ?? 0) / NAMES.rows);
+  const line = (n: number) => NAMES.top - 0.26 - n * NAMES.row;
   return (
     <>
       <Line
@@ -188,75 +240,91 @@ function StateOfArt({
         opacity={0.7}
       />
       <Line segments points={drawing.outline} color={INK} lineWidth={1.6} />
-      {dots.map(({ city, at, label }) => (
-        <group key={city} position={at}>
-          <mesh>
-            <circleGeometry args={[0.026, 24]} />
-            <meshBasicMaterial color={RED} toneMapped={false} />
-          </mesh>
-          <Text
-            position={[-0.05, label, 0]}
-            anchorX="right"
-            fontSize={0.06}
-            color={INK}
-            outlineWidth={0.012}
-            outlineColor="#f7f1e8"
-          >
-            {city}
-          </Text>
-        </group>
-      ))}
-      {beside.map(({ artist, cities, own }, i) => {
-        const top = CARDS.top - i * block;
+      {dots.map(({ city, at, label, side }) => {
+        const marked = city === over || city === place?.city;
         return (
-          <group key={artist.id}>
-            {cities.map((city) => (
-              <Line
-                key={city}
-                points={[
-                  drawing.at(...map.cities[city], 0.006),
-                  [CARDS.left - 0.06, top - 0.05, 0.006],
-                ]}
-                color={RED}
-                lineWidth={1}
-              />
-            ))}
-            <Words
-              position={[CARDS.left, top, 0.006]}
-              size={0.088}
-              color={RED}
-              maxWidth={1.7}
+          <group
+            key={city}
+            onPointerOver={() => setOver(city)}
+            onPointerOut={() => setOver(undefined)}
+          >
+            <Touchable
+              position={at}
+              onOpen={
+                onOpen &&
+                (() => {
+                  setCity(city);
+                  setPage(0);
+                })
+              }
             >
-              {artist.name}
-            </Words>
-            {own
-              .filter((work) => work.image)
-              .slice(0, rows * CARDS.columns)
-              .map((work, n) => (
-                <Touchable
-                  key={work.id}
-                  position={[
-                    CARDS.left +
-                      CARDS.size / 2 +
-                      (n % CARDS.columns) * CARDS.pitch,
-                    top -
-                      0.17 -
-                      CARDS.size / 2 -
-                      Math.floor(n / CARDS.columns) * CARDS.pitch,
-                    0.012,
-                  ]}
-                  onOpen={onSelect && (() => onSelect(work))}
-                >
-                  <SafePicture
-                    image={work.image!}
-                    width={CARDS.size}
-                    height={CARDS.size}
-                  />
-                </Touchable>
-              ))}
+              {/* Larger than the dot and the name, for fingers. */}
+              <mesh position={[0.24 * side, label, -0.001]}>
+                <planeGeometry args={[0.62, 0.085]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+              <mesh scale={marked ? 1.5 : 1}>
+                <circleGeometry args={[0.026, 24]} />
+                <meshBasicMaterial color={RED} toneMapped={false} />
+              </mesh>
+              <Text
+                position={[0.05 * side, label, 0]}
+                anchorX={side > 0 ? "left" : "right"}
+                fontSize={0.06}
+                color={marked ? RED : INK}
+                outlineWidth={0.012}
+                outlineColor="#f7f1e8"
+              >
+                {city}
+              </Text>
+            </Touchable>
           </group>
         );
       })}
+      <Words
+        position={[NAMES.left, NAMES.top, 0.006]}
+        size={place ? 0.105 : 0.088}
+        color={RED}
+        maxWidth={NAMES.width}
+        lineHeight={1.3}
+      >
+        {place?.city ??
+          (places.length
+            ? "Toque numa cidade para ver quem faz arte nela."
+            : "O mapa está começando.")}
+      </Words>
+      {place?.artists
+        .slice(page * NAMES.rows, (page + 1) * NAMES.rows)
+        .map((artist, i) => (
+          <NameLine
+            key={artist.id}
+            y={line(i)}
+            onOpen={onOpen && (() => onOpen(artist))}
+          >
+            {artist.name}
+          </NameLine>
+        ))}
+      {pages > 1 && (
+        <>
+          <NameLine
+            y={line(NAMES.rows)}
+            width={0.8}
+            color={RED}
+            onOpen={onOpen && (() => setPage((page + pages - 1) % pages))}
+          >
+            ‹ Anteriores
+          </NameLine>
+          <NameLine
+            y={line(NAMES.rows)}
+            x={NAMES.left + 0.85}
+            width={0.85}
+            color={RED}
+            onOpen={onOpen && (() => setPage((page + 1) % pages))}
+          >
+            {`Próximos › ${page + 1}/${pages}`}
+          </NameLine>
+        </>
+      )}
     </>
   );
 }
@@ -298,7 +366,7 @@ function PhraseWall(props: Parameters<typeof StateOfArt>[0]) {
         </Suspense>
       </ModelBoundary>
       <Words position={[-0.98, 0.5, 0]} size={0.042} color={SOFT}>
-        Mapa: IBGE. Os pontos são as cidades de artistas do acervo.
+        {`Mapa de artistas. Toque numa cidade e depois num nome.\n${MAP_NOTE}\nDesenho: IBGE.`}
       </Words>
     </group>
   );
@@ -335,6 +403,8 @@ export default function Memory({
 }) {
   const onSelect = active ? select : undefined;
   const onOpen = active ? onOpenBook : undefined;
+  const opener = useContext(ArtistOpener);
+  const openArtist = active ? opener : undefined;
   // Theory has the library; here, first what is about archives and art.
   const shown = useMemo(
     () =>
@@ -365,7 +435,7 @@ export default function Memory({
         </mesh>
         {ready && (
           <>
-            <PhraseWall artists={artists} works={works} onSelect={onSelect} />
+            <PhraseWall artists={artists} onOpen={openArtist} />
             <mesh position={[SHOWCASE.x, SHOWCASE.top + 0.14, SHOWCASE.z]}>
               <boxGeometry args={[SHOWCASE.width, 0.28, SHOWCASE.depth]} />
               <meshBasicMaterial

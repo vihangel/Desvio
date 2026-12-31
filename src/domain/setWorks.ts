@@ -66,7 +66,12 @@ const photographs: Artwork = {
   rights: "preview",
   attribution: "Obra: Linscker Marim. Fotos cedidas pela artista.",
   // In front of the wall, looking at its middle.
-  placement: placed(PETALA, PETALA_ROOM, [4.85, 1.8, -12], [0, -Math.PI / 2, 0]),
+  placement: placed(
+    PETALA,
+    PETALA_ROOM,
+    [4.85, 1.8, -12],
+    [0, -Math.PI / 2, 0],
+  ),
 };
 const SET_WORKS = [photographs, film];
 export const isSetWork = ({ id }: Pick<Artwork, "id">) =>

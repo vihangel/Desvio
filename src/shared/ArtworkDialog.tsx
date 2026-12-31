@@ -127,7 +127,12 @@ export default function ArtworkDialog({
         <div className="dialog-content">
           <div className="visual">
             {film && !photo ? (
-              <YouTubeVideo url={film} title={selected.title} autoplay />
+              <YouTubeVideo
+                url={film}
+                title={selected.title}
+                poster={selected.poster ?? selected.image}
+                autoplay
+              />
             ) : (
               <ArtworkVisual
                 work={selected}

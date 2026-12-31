@@ -8,6 +8,7 @@ export default function YouTubeVideo({
   title,
   active,
   autoplay,
+  poster,
   onPlay,
 }: {
   url: string;
@@ -17,6 +18,8 @@ export default function YouTubeVideo({
   active?: boolean;
   // Dialog: starts with sound right after the visitor opened it.
   autoplay?: boolean;
+  // Takes the place of the player when YouTube refuses.
+  poster?: string;
   // It really started: YouTube may refuse, as with an age restriction.
   onPlay?: () => void;
 }) {
@@ -94,9 +97,7 @@ export default function YouTubeVideo({
               if (mounted) {
                 setManualPause(true);
                 mediaPlayback.release(token);
-                setError(
-                  "O vídeo não permite incorporação ou está indisponível.",
-                );
+                setError("Este vídeo só pode ser visto no YouTube.");
               }
             },
             // Browsers may refuse sound without a recent gesture; keep the
@@ -136,9 +137,14 @@ export default function YouTubeVideo({
   }, [active, ready, owner, manualPause, token, sound]);
   return (
     <div className="video-player" role="group" aria-label={`Vídeo: ${title}`}>
-      <div ref={host} className="youtube-host" />
-      {error && <p role="status">{error}</p>}
-      <div className="media-controls">
+      <div ref={host} className="youtube-host" hidden={!!error} />
+      {error && (
+        <div className="video-refused">
+          {poster && <img src={poster} alt="" />}
+          <p role="status">{error}</p>
+        </div>
+      )}
+      <div className="media-controls" hidden={!!error}>
         <button
           disabled={!ready}
           onClick={() => {
@@ -172,6 +178,17 @@ export default function YouTubeVideo({
           <span className="sr-only"> (abre em nova aba)</span>
         </a>
       </div>
+      {error && (
+        <a
+          className="solid"
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Assistir no YouTube
+          <span className="sr-only"> (abre em nova aba)</span>
+        </a>
+      )}
     </div>
   );
 }

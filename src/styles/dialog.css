@@ -213,11 +213,17 @@
 }
 .modal-video .visual {
   position: static;
+  height: auto;
+  min-height: 0;
   padding: 0;
+  grid-template-columns: minmax(0, 1fr);
   background: #111;
 }
 .modal-video .description {
   padding: 28px 32px 32px;
+}
+.modal-video .photo-strip :is(h4, p) {
+  color: #e8e4da;
 }
 
 /* Wall texts of a room: one readable column. */

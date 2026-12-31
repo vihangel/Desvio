@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { Text } from "@react-three/drei";
 import {
-  CALLS_STAND,
   RECEPTION,
   RECEPTION_SPACE,
   spaceAt,
@@ -172,7 +171,7 @@ export default function Reception({
         >
           <MuseumMap plan={plan} visitor={visitor} onGoTo={onGoTo} />
         </group>
-        <group position={[CALLS_STAND.x, 0, CALLS_STAND.z]}>
+        <group position={[2.92, 1.635, back + 0.2]}>
           <CallsPoster
             onOpen={onOpenDesk && (() => onOpenDesk({ kind: "calls" }))}
           />

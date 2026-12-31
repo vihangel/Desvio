@@ -18,6 +18,14 @@
   background: #e9e6df;
   border-radius: 12px;
 }
+.call-list img {
+  align-self: stretch;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
 .call-list :is(h2, h3) {
   font-family: Georgia, serif;
   font-size: 26px;

@@ -56,6 +56,25 @@
   background: #111;
   color: white;
   width: 100%;
+  font-size: 16px;
+}
+.video-player [hidden] {
+  display: none;
+}
+.video-refused p {
+  margin: 0;
+  padding: 16px 16px 4px;
+  text-align: center;
+}
+.video-player > .solid {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 20px;
+  padding: 12px 20px;
+  color: #111;
+  background: #fff;
+  border-radius: 6px;
+  text-decoration: none;
 }
 .youtube-host {
   aspect-ratio: 16 / 9;

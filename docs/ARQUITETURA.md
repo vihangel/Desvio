@@ -212,3 +212,11 @@ No painel dá para acenar a uma pessoa do mesmo espaço ou a todas dali. O gesto
 O limite é de 20 outras pessoas (`CAPACITY`), para não pesar nos celulares: acima disso, quem chega visita sem aparecer até abrir lugar. Quem anda envia dois passos por segundo (`STEP_INTERVAL`); quem está só no espaço não envia. Abas escondidas saem do museu e voltam quando reaparecem. Sem conexão, ou se a cota grátis do dia acabar, a visita segue normalmente, sem ver outras pessoas.
 
 O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/services.ts`. Mudar `cloudflare/museum.js` não o publica: é preciso rodar `npx wrangler deploy` na pasta `cloudflare`, com acesso à conta. Se o endereço do site mudar, inclua o novo em `SITES` e publique de novo.
+
+## Obras do cenário, chamadas e políticas
+
+- `src/domain/setWorks.ts`: obras que fazem parte do que o site constrói, e não de um lugar do painel (a foto performance "Pétala" e o vídeo "TRANS.FORMA.AÇÃO"). `publicWorks` junta essas obras às publicadas; se a curadoria cadastrar uma com o mesmo número, vale a do painel. Os vídeos ficam no YouTube (`filmOf`).
+- `src/domain/photoWall.ts` arruma as fotos na parede da sala 2, e `cage.ts` as que ficam na gaiola. As imagens vêm de `public/art/linscker/petala`: a grande, a `-parede` e a `-mini`.
+- `src/gallery/NearVideo.tsx` toca um vídeo do YouTube quando a pessoa olha de frente. Se o YouTube recusar, como em vídeos com restrição de idade, a tela continua com a imagem.
+- `src/shared/openCalls.ts`: as chamadas, mostradas em `/chamadas` e na recepção. Cadastro não é exposição, e os textos precisam deixar isso claro.
+- `src/features/policies/texts.ts`: política de privacidade e política do museu. Ao mudar o que o site guarda, mude também o texto.

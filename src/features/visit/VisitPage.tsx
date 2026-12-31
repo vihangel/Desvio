@@ -18,6 +18,7 @@ import {
   Info,
   List,
   Map,
+  MapPin,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -48,6 +49,13 @@ import { tourStops } from "../../domain/tour";
 import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
+import { useStateMap } from "../../shared/useStateMap";
+import { artistsByCity } from "../../domain/artistMap";
+import { ArtistOpener } from "../../gallery/artistOpener";
+import { MAP_NOTE } from "../../shared/artistMapTexts";
+import ArtistCard from "../artists/ArtistCard";
+import ArtistNames from "../artists/ArtistNames";
+import VisitDialog from "./VisitDialog";
 import BookDialog from "./BookDialog";
 import CallsDialog from "./CallsDialog";
 import MuralDialog from "./MuralDialog";
@@ -67,7 +75,7 @@ const HINTS = {
   reception: "Siga pelas portas ao fundo ou escolha uma sala no mapa.",
   lounge: "Uma pausa entre as salas.",
   library: "Escolha um livro para abrir o texto, ou uma cadeira para sentar.",
-  memory: "O acervo no mapa de Mato Grosso.",
+  memory: "Toque numa cidade do mapa.",
   room: "",
 };
 const Gallery = lazy(() => import("../../gallery/Gallery"));
@@ -174,6 +182,11 @@ export default function VisitPage({
   const [visited, setVisited] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => setVisited((was) => new Set(was).add(here)), [here]);
   const [book, setBook] = useState<Book | null>(null);
+  // From the map of artists: someone's card, and everyone as a list.
+  const [card, setCard] = useState<Artist | null>(null);
+  const [listing, setListing] = useState(false);
+  const [city, setCity] = useState<string>();
+  const stateMap = useStateMap();
   const [guided, setGuided] = useState(initialGuided);
   const [stop, setStop] = useState(0);
   // On the way to the current stop of the guided visit.
@@ -264,48 +277,52 @@ export default function VisitPage({
           "Obras desta sala" and the room menu, which screen readers can use. */}
       <div className="viewer-scene" aria-hidden="true">
         <Suspense fallback={<p>Carregando museu…</p>}>
-          <Gallery
-            works={works}
-            plan={plan}
-            visitor={visitor}
-            jumpTo={jumpTo}
-            onSelect={onSelect}
-            onSpace={setHere}
-            onGoTo={jump}
-            onAbout={onAbout}
-            onReadTexts={readTexts}
-            onCatalogue={onCatalogue && (() => onCatalogue())}
-            signatures={mural && onBoard(mural)}
-            onOpenDesk={setDesk}
-            onVideoFocus={videoFocus}
-            artists={artists}
-            books={books}
-            onOpenBook={setBook}
-            seat={seat}
-            onSit={sit}
-            onStand={stand}
-            enabled={
-              !disabled &&
-              !reading &&
-              !book &&
-              !desk &&
-              !(account && chat?.accounts)
-            }
-            brightRooms={brightRooms}
-            guided={guided}
-            onArrive={arrive}
-            shared={!!connection && !alone}
-            company={
-              company.state
-                ? {
-                    here: company.state.here,
-                    others: company.others,
-                    speech,
-                    muted,
-                  }
-                : undefined
-            }
-          />
+          <ArtistOpener value={setCard}>
+            <Gallery
+              works={works}
+              plan={plan}
+              visitor={visitor}
+              jumpTo={jumpTo}
+              onSelect={onSelect}
+              onSpace={setHere}
+              onGoTo={jump}
+              onAbout={onAbout}
+              onReadTexts={readTexts}
+              onCatalogue={onCatalogue && (() => onCatalogue())}
+              signatures={mural && onBoard(mural)}
+              onOpenDesk={setDesk}
+              onVideoFocus={videoFocus}
+              artists={artists}
+              books={books}
+              onOpenBook={setBook}
+              seat={seat}
+              onSit={sit}
+              onStand={stand}
+              enabled={
+                !disabled &&
+                !reading &&
+                !book &&
+                !card &&
+                !listing &&
+                !desk &&
+                !(account && chat?.accounts)
+              }
+              brightRooms={brightRooms}
+              guided={guided}
+              onArrive={arrive}
+              shared={!!connection && !alone}
+              company={
+                company.state
+                  ? {
+                      here: company.state.here,
+                      others: company.others,
+                      speech,
+                      muted,
+                    }
+                  : undefined
+              }
+            />
+          </ArtistOpener>
         </Suspense>
       </div>
       <p className="sr-only" aria-live="polite">
@@ -452,6 +469,14 @@ export default function VisitPage({
             <span className="tool-label">{seat ? "Levantar" : "Sentar"}</span>
           </button>
         )}
+        {here === MEMORY && (
+          <div className="room-works">
+            <button aria-haspopup="dialog" onClick={() => setListing(true)}>
+              <MapPin size={18} aria-hidden="true" />
+              <span className="tool-label">Artistas do mapa</span>
+            </button>
+          </div>
+        )}
         {here === LIBRARY && (
           <div className="room-works">
             <button
@@ -571,6 +596,35 @@ export default function VisitPage({
           works={works}
           name={mural?.mine?.name}
           onClose={closeDesk}
+        />
+      )}
+      {listing && (
+        <VisitDialog
+          label="Artistas do mapa"
+          className="modal-artist"
+          onClose={() => setListing(false)}
+        >
+          <small>MEMÓRIA</small>
+          <h2>Mapa de artistas</h2>
+          <p>{MAP_NOTE}</p>
+          <ArtistNames
+            places={artistsByCity(artists, stateMap?.cities)}
+            city={city}
+            onCity={setCity}
+            onOpen={(artist) => {
+              setListing(false);
+              setCard(artist);
+            }}
+          />
+        </VisitDialog>
+      )}
+      {card && (
+        <ArtistCard
+          artist={card}
+          works={works}
+          map={stateMap}
+          onSelect={onSelect}
+          onClose={() => setCard(null)}
         />
       )}
       {reading && exhibited && (

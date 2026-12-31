@@ -370,3 +370,10 @@
   color: #fff;
   font-weight: 600;
 }
+.artist-link-fields {
+  display: grid;
+  gap: 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}

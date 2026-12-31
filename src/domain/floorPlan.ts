@@ -101,10 +101,7 @@ export const SHOP_ROOM = { left: 3.1, right: 9.7, end: 23.1 };
 const FURNITURE: Area = { x: -6, z: 12.9, width: 2.9, depth: 7.2 };
 // The shop's counter and shelves, and the desk of the postcards. See
 // frontWall.ts.
-// Where the open calls stand, beside the museum's name.
-export const CALLS_STAND: Area = { x: 3.05, z: 7.6, width: 1.2, depth: 0.45 };
 const FRONT_FURNITURE: Area[] = [
-  CALLS_STAND,
   { x: 6.4, z: 22.75, width: 6.6, depth: 0.7 },
   { x: -6.73, z: 20.2, width: 0.86, depth: 0.6 },
 ];

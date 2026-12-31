@@ -13,7 +13,11 @@ import type {
   RecordDraft,
 } from "../../domain/entities";
 import { stateSchema } from "../serialization/collectionSchema";
-import { validateLiveRecord, validateRecord } from "../../domain/validation";
+import {
+  validateArtist,
+  validateLiveRecord,
+  validateRecord,
+} from "../../domain/validation";
 import type { RecordStatus } from "../../domain/publication";
 import type { RemoteClient } from "./client";
 import type { RoomLayout } from "../../domain/roomLayout";
@@ -144,6 +148,7 @@ export class SupabaseCollectionRepository implements CollectionRepository {
     return this.command("save_exhibition", exhibition, revision);
   }
   saveArtist(artist: Artist, revision: number) {
+    validateArtist(artist);
     const durable = structuredClone(artist);
     if (durable.photo?.path) delete durable.photo.src;
     if (isLocalOnlyUrl(durable.photo?.src))
