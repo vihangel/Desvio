@@ -1,0 +1,52 @@
+import { PETALA } from "./workIds";
+// Photographs that cover the right wall of a room from end to end, in columns
+// of one large or two small ones. In metres from the room's centre, `along`
+// growing towards the back of the museum.
+export interface WallPhoto {
+  // Its number among the pictures of the work.
+  photo: number;
+  along: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface PhotoWall {
+  // The work the photographs belong to.
+  work: string;
+  x: number;
+  photos: WallPhoto[];
+  // Where its name goes, before the first photograph.
+  title: number;
+}
+const HEIGHT = 3.62;
+const BOTTOM = 0.16;
+const GAP = 0.05;
+const RATIO = 2 / 3;
+const SMALL = (HEIGHT - GAP) / 2;
+const START = -4.35;
+function columns(shape: number[][]): WallPhoto[] {
+  let edge = START;
+  return shape.flatMap((column) => {
+    const height = column.length > 1 ? SMALL : HEIGHT;
+    const width = height * RATIO;
+    const along = edge + width / 2;
+    edge += width + GAP;
+    return column.map((photo, i) => ({
+      photo,
+      along,
+      y: BOTTOM + HEIGHT - height / 2 - i * (height + GAP),
+      width,
+      height,
+    }));
+  });
+}
+const WALLS: Record<string, PhotoWall> = {
+  "00000000-0000-4000-8000-000000000012": {
+    work: PETALA,
+    x: 4.88,
+    title: START - 0.15,
+    photos: columns([[7], [2, 3], [4, 5], [8], [1, 6], [11, 12]]),
+  },
+};
+export const photoWallIn = (room: { id?: string }): PhotoWall | undefined =>
+  WALLS[room.id ?? ""];

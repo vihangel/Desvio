@@ -1,6 +1,7 @@
 import { ArrowRight, Compass, Footprints } from "lucide-react";
 import type { CollectionSnapshot } from "../../domain/entities";
-import { pictureOf, selectArtworks } from "../../domain/selectors";
+import { pictureOf } from "../../domain/selectors";
+import { publicWorks } from "../../domain/setWorks";
 import ArtistIntro from "../../shared/ArtistIntro";
 const count = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
@@ -16,7 +17,7 @@ export default function HomePage({
   onArtists: () => void;
 }) {
   const { artists, exhibition, rooms } = snapshot;
-  const works = selectArtworks(snapshot).filter((w) => w.rights !== "demo");
+  const works = publicWorks(snapshot).filter((w) => w.rights !== "demo");
   const shown = works.filter(pictureOf).slice(0, 3);
   return (
     <main className="home">

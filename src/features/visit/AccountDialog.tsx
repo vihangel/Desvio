@@ -7,6 +7,7 @@ import {
   type ChatAccounts,
   type ChatMember,
 } from "../../domain/chat";
+import { routes } from "../../app/routes";
 import { useDialogFocus } from "../../shared/useDialogFocus";
 import { useFormSubmit } from "../auth/useFormSubmit";
 type Form = "create" | "enter";
@@ -14,13 +15,15 @@ type Form = "create" | "enter";
 export default function AccountDialog({
   accounts,
   member,
+  initialForm = "create",
   onClose,
 }: {
   accounts: ChatAccounts;
   member: ChatMember | null;
+  initialForm?: Form;
   onClose: () => void;
 }) {
-  const [form, setForm] = useState<Form>("create");
+  const [form, setForm] = useState<Form>(initialForm);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -192,7 +195,11 @@ export default function AccountDialog({
           <p className="account-note">
             O museu guarda seu nome e seu e-mail enquanto a conta existir. Só a
             curadoria vê os dois, para cuidar da conversa. Você pode apagar a
-            conta quando quiser.
+            conta quando quiser.{" "}
+            <a href={routes.privacy} target="_blank" rel="noopener">
+              Ler a política de privacidade
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
           </p>
         )}
       </>

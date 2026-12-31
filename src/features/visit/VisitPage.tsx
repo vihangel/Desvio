@@ -49,6 +49,7 @@ import { ENTRE_FIOS_TEXTS } from "../../shared/entreFiosTexts";
 import { prefersReducedMotion } from "../../shared/motion";
 import { preferences, usePreferences } from "../../shared/preferences";
 import BookDialog from "./BookDialog";
+import CallsDialog from "./CallsDialog";
 import MuralDialog from "./MuralDialog";
 import PostcardDialog from "./PostcardDialog";
 import ShopDialog from "./ShopDialog";
@@ -207,6 +208,11 @@ export default function VisitPage({
           },
         ]
       : []),
+    {
+      title: "Chamadas abertas",
+      text: "Mapa de artistas e biblioteca de pesquisas",
+      onOpen: () => setDesk({ kind: "calls" }),
+    },
     {
       title: "Cartão-postal",
       text: "Com uma obra e o carimbo da visita",
@@ -557,6 +563,7 @@ export default function VisitPage({
           onClose={closeDesk}
         />
       )}
+      {desk?.kind === "calls" && <CallsDialog onClose={closeDesk} />}
       {desk?.kind === "postcard" && (
         <PostcardDialog
           visited={visited.size}

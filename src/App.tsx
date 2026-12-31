@@ -11,7 +11,7 @@ import {
 import { booksOf } from "./shared/library";
 import VLibras from "./shared/VLibras";
 import type { Artwork } from "./domain/entities";
-import { selectArtworks } from "./domain/selectors";
+import { publicWorks } from "./domain/setWorks";
 import { useNavigation } from "./app/useNavigation";
 import { useCollection } from "./app/useCollection";
 import {
@@ -34,7 +34,13 @@ import ArtistsPage from "./features/artists/ArtistsPage";
 import VisitPage from "./features/visit/VisitPage";
 import AboutPage from "./features/about/AboutPage";
 import FoundationsPage from "./features/about/FoundationsPage";
+import CallsPage from "./features/calls/CallsPage";
+import PolicyPage from "./features/policies/PolicyPage";
+import { PRIVACY, RULES } from "./features/policies/texts";
+import Footer from "./shared/Footer";
 const CatalogueDialog = lazy(() => import("./shared/CatalogueDialog"));
+// Institutional texts do not wait for the collection.
+const TEXT_PAGES = ["about", "foundations", "calls", "rules", "privacy"];
 const LocalPreviewPage = import.meta.env.DEV
   ? lazy(() => import("./features/visit/LocalPreviewPage"))
   : null;
@@ -73,11 +79,10 @@ export default function App() {
     state?.published,
     dataMode === "demo",
   );
-  // Institutional texts do not wait for the collection.
-  const needsCollection = page !== "about" && page !== "foundations";
+  const needsCollection = !TEXT_PAGES.includes(page);
   const works =
     snapshot && snapshot.exhibition.status === "published"
-      ? selectArtworks(snapshot)
+      ? publicWorks(snapshot)
       : [];
   return (
     <div className="app">
@@ -105,6 +110,24 @@ export default function App() {
           />
         )}
         {page === "foundations" && <FoundationsPage go={navigate} />}
+        {page === "calls" && <CallsPage go={navigate} />}
+        {page === "privacy" && (
+          <PolicyPage
+            key="privacy"
+            policy={PRIVACY}
+            other={{ page: "rules", label: "Política do museu" }}
+            accounts={chat?.accounts}
+            go={navigate}
+          />
+        )}
+        {page === "rules" && (
+          <PolicyPage
+            key="rules"
+            policy={RULES}
+            other={{ page: "privacy", label: "Política de privacidade" }}
+            go={navigate}
+          />
+        )}
         {dataMode === "demo" && import.meta.env.DEV && page === "home" && (
           <aside className="local-preview-link" aria-label="Prévia local">
             <span>Obras de Linscker disponíveis para montagem local.</span>
@@ -237,6 +260,9 @@ export default function App() {
           </>
         )}
       </div>
+      {page !== "visit" && page !== "admin" && page !== "preview" && (
+        <Footer go={navigate} />
+      )}
       {/* The work's sheet comes back when the catalogue is closed. */}
       {selected && catalogue === null && (
         <ArtworkDialog

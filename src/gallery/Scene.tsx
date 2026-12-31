@@ -39,6 +39,7 @@ import RoomWorks from "./RoomWorks";
 import SceneLighting from "./SceneLighting";
 import { Lounge } from "./SharedSpaces";
 import RoomSet from "./scenery/RoomSet";
+import { isSetWork } from "../domain/setWorks";
 import { useOpening } from "./useOpening";
 import { fixedObstacles, standsInTheWay } from "./walkPath";
 export interface SceneProps {
@@ -237,6 +238,7 @@ export default function Scene({
                 ready={near.memory}
                 active={enabled && current === MEMORY}
                 onSelect={onSelect}
+                onVideoFocus={onVideoFocus}
                 onOpenBook={onOpenBook}
               />
             </InSpace>
@@ -256,13 +258,14 @@ export default function Scene({
                     active={enabled && space.id === current}
                     onReadTexts={enabled ? onReadTexts : undefined}
                     onCatalogue={enabled ? onCatalogue : undefined}
+                    onSelect={enabled ? onSelect : undefined}
                   />
                 )}
               </group>
               {opened.works.has(space.id) && (
                 <RoomWorks
                   room={room}
-                  works={own}
+                  works={own.filter((w) => !isSetWork(w))}
                   enabled={enabled}
                   onSelect={onSelect}
                   onVideoFocus={onVideoFocus}

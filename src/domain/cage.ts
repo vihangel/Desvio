@@ -1,3 +1,4 @@
+import { PETALA } from "./workIds";
 import type {
   ExhibitionRoom,
   RoomAmbience,
@@ -13,6 +14,16 @@ export interface CagedFigure {
   // Where it looks: 0 is the reception's side.
   yaw?: number;
 }
+// A photograph hung by a thread, the same on both sides.
+export interface CagedPrint {
+  // Its number among the pictures of the work.
+  photo: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  height: number;
+}
 export interface Cage {
   // Beside the way between the doors, and between the places for 3D works.
   x: number;
@@ -25,6 +36,7 @@ export interface Cage {
   floor: number;
   // Until it is ready, the cage is empty.
   figure?: CagedFigure;
+  prints?: { work: string; photos: CagedPrint[] };
   // The room's look until someone changes it in the editor.
   lights: RoomLight[];
   ambience: RoomAmbience;
@@ -65,6 +77,14 @@ const CAGE: Cage = {
   shoulder: 2.15,
   top: 3.1,
   floor: 0.17,
+  prints: {
+    work: PETALA,
+    photos: [
+      { photo: 12, x: 0.1, y: 1.72, z: 0.32, yaw: 0.25, height: 0.9 },
+      { photo: 5, x: -0.42, y: 1.18, z: -0.12, yaw: -0.5, height: 0.72 },
+      { photo: 6, x: 0.45, y: 1.02, z: -0.2, yaw: 0.8, height: 0.72 },
+    ],
+  },
   lights: [
     // Low and from the way in, so the bars' shadows run up the walls.
     spot("frente", [0.6, 3.5, 2.6], 60, "#ffe2bd", true),

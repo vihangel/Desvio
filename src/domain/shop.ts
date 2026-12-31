@@ -229,6 +229,15 @@ const REAIS = new Intl.NumberFormat("pt-BR", {
 });
 export const shopPrice = ({ price }: ShopItem) =>
   price === undefined ? "A combinar" : REAIS.format(price);
+const written = (contact: ShopContact, subject: string, message: string) => {
+  const text = encodeURIComponent(message);
+  return "whatsapp" in contact
+    ? `https://wa.me/${contact.whatsapp}?text=${text}`
+    : `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${text}`;
+};
+// To write to the museum about anything else.
+export const contactLink = (message: string) =>
+  SHOP_CONTACT && written(SHOP_CONTACT, "Museu do Desvio", message);
 export const interestMessage = (item: ShopItem, { label }: ShopPhoto) => {
   const which = item.photos.length > 1 ? ` (${label})` : "";
   const price =
@@ -242,8 +251,9 @@ export function interestLink(
   photo: ShopPhoto,
   contact: ShopContact,
 ) {
-  const text = encodeURIComponent(interestMessage(item, photo));
-  return "whatsapp" in contact
-    ? `https://wa.me/${contact.whatsapp}?text=${text}`
-    : `mailto:${contact.email}?subject=${encodeURIComponent(`Lojinha: ${item.name}`)}&body=${text}`;
+  return written(
+    contact,
+    `Lojinha: ${item.name}`,
+    interestMessage(item, photo),
+  );
 }

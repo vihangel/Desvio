@@ -16,7 +16,7 @@ export const tourStops = (works: Artwork[], plan: FloorPlan) => {
     return place ? set.places.indexOf(place) : Infinity;
   };
   return works
-    .filter((w) => w.rights !== "demo")
+    .filter((w) => w.rights !== "demo" && roomSpace(plan, w.roomId))
     .sort((a, b) => {
       const [ax, , az] = a.placement.position;
       const [bx, , bz] = b.placement.position;

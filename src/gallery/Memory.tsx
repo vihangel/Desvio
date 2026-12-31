@@ -9,6 +9,7 @@ import { citiesIn, type StateMap } from "../domain/cities";
 import type { Artist, Artwork, Book } from "../domain/entities";
 import { MEMORY, type FloorPlan, type Space } from "../domain/floorPlan";
 import { themeOf } from "../domain/library";
+import { TRANS_FORMA_ACAO } from "../domain/workIds";
 import {
   BOARDS,
   FRAMES,
@@ -25,14 +26,13 @@ import {
   ABOUT_QUOTE,
   RESIDENCY,
 } from "../shared/aboutMuseum";
-import { prefersReducedMotion } from "../shared/motion";
 import BakedSpace, {
   ModelBoundary,
   forDevice,
   useBakedModel,
 } from "./BakedSpace";
 import BookCover from "./BookCover";
-import ScreenClip, { CLIP } from "./ScreenClip";
+import NearVideo from "./NearVideo";
 import { usePicture } from "./usePicture";
 const MODEL = forDevice(FULL_MODEL, LIGHT_MODEL);
 const INK = "#1c1a18";
@@ -317,6 +317,7 @@ export default function Memory({
   ready,
   active,
   onSelect: select,
+  onVideoFocus,
   onOpenBook,
 }: {
   plan: FloorPlan;
@@ -329,9 +330,9 @@ export default function Memory({
   // The visitor is here, and nothing is open over the scene.
   active: boolean;
   onSelect: (work: Artwork) => void;
+  onVideoFocus: (work: Artwork, focused: boolean) => void;
   onOpenBook: (book: Book) => void;
 }) {
-  const [still] = useState(prefersReducedMotion);
   const onSelect = active ? select : undefined;
   const onOpen = active ? onOpenBook : undefined;
   // Theory has the library; here, first what is about archives and art.
@@ -351,9 +352,7 @@ export default function Memory({
     .sort(
       (a, b) => Number(!!b.technicalDetails) - Number(!!a.technicalDetails),
     );
-  const audiovisual = works.find(
-    (w) => w.type === "video" || /v[íi]deo/i.test(w.kind),
-  );
+  const film = works.find((w) => w.id === TRANS_FORMA_ACAO && w.videoUrl);
   return (
     <>
       <group position={[space.x, 0, space.z]}>
@@ -456,19 +455,30 @@ export default function Memory({
               </Words>
               <Touchable
                 position={[SCREEN.x, SCREEN.y, 0.04]}
-                onOpen={
-                  onSelect && audiovisual && (() => onSelect(audiovisual))
-                }
+                onOpen={onSelect && film && (() => onSelect(film))}
               >
                 <mesh>
                   <planeGeometry args={[SCREEN.width, SCREEN.height]} />
                   <meshBasicMaterial color="#141312" toneMapped={false} />
                 </mesh>
-                <ScreenClip
-                  width={SCREEN.width}
-                  height={SCREEN.height}
-                  playing={active && !still}
-                />
+                {film && (
+                  <group position={[0, 0, 0.012]}>
+                    <NearVideo
+                      art={film}
+                      width={SCREEN.width}
+                      enabled={active}
+                      onVideoFocus={onVideoFocus}
+                    >
+                      {film.image && (
+                        <SafePicture
+                          image={film.image}
+                          width={SCREEN.width}
+                          height={SCREEN.height}
+                        />
+                      )}
+                    </NearVideo>
+                  </group>
+                )}
               </Touchable>
               <Words
                 position={[
@@ -480,7 +490,7 @@ export default function Memory({
                 lineHeight={1.4}
                 color={SOFT}
               >
-                {CLIP.credit}
+                {film ? `“${film.title}”, ${film.year}\n${film.author}` : ""}
               </Words>
               <Words position={[7.3, 3.18, 0]} size={0.16} lineHeight={1.25}>
                 {"DIÁLOGOS &\nEXPERIMENTAÇÃO"}

@@ -8,6 +8,7 @@ const items: [Page, string][] = [
   ["visit", "Museu 3D"],
   ["catalog", "Acervo"],
   ["artists", "Artistas"],
+  ["calls", "Chamadas"],
   ["about", "Sobre"],
 ];
 // On phones only "Museu 3D" stays visible; the rest opens under "Menu".

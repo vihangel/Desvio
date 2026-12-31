@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Text } from "@react-three/drei";
 import {
+  CALLS_STAND,
   RECEPTION,
   RECEPTION_SPACE,
   spaceAt,
@@ -13,6 +14,7 @@ import FULL_MODEL from "../assets/recepcao.glb?url";
 import LIGHT_MODEL from "../assets/recepcao.leve.glb?url";
 import BakedSpace, { Daylight, forDevice, useBakedModel } from "./BakedSpace";
 import { InSpace } from "./Frames";
+import CallsPoster from "./CallsPoster";
 import FrontWall, { type DeskView } from "./FrontWall";
 import MuseumMap from "./MuseumMap";
 import NowShowing from "./NowShowing";
@@ -169,6 +171,11 @@ export default function Reception({
           rotation={[0, -Math.PI / 4, 0]}
         >
           <MuseumMap plan={plan} visitor={visitor} onGoTo={onGoTo} />
+        </group>
+        <group position={[CALLS_STAND.x, 0, CALLS_STAND.z]}>
+          <CallsPoster
+            onOpen={onOpenDesk && (() => onOpenDesk({ kind: "calls" }))}
+          />
         </group>
         {first && (
           // Facing the benches.

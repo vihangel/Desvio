@@ -1,0 +1,127 @@
+/* Open calls, on their page and in the reception's dialog; policies; footer. */
+.call-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.calls .call-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 48px;
+}
+.call-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px;
+  background: #e9e6df;
+  border-radius: 12px;
+}
+.call-list :is(h2, h3) {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+.call-list p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.call-list .call-notice {
+  display: flex;
+  gap: 10px;
+  align-self: stretch;
+  padding: 12px 14px;
+  background: #fffaf3;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 4px;
+  color: var(--color-text);
+}
+.call-notice svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-accent-text);
+}
+.call-list > li > ul {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.call-list > li > ul li + li {
+  margin-top: 4px;
+}
+.call-list .primary {
+  margin-top: auto;
+  text-decoration: none;
+}
+.call-list small {
+  margin-top: 12px;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+.calls-next {
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid #dedbd2;
+}
+.calls-next h2 {
+  font-size: 32px;
+  margin: 0 0 8px;
+}
+.calls-next p {
+  max-width: 620px;
+}
+.modal-calls .call-list {
+  margin: 20px 0;
+}
+.modal-calls .call-list h3 {
+  margin-top: 0;
+}
+.foundations-text a:not(.cite, .outline) {
+  color: var(--color-accent-text);
+}
+.policy-erase,
+.policy-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 8px 0;
+  text-decoration: none;
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 24px 32px;
+  border-top: 1px solid #dedbd2;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--color-accent-text);
+}
+@media (max-width: 800px) {
+  .calls .call-list {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+  .site-footer {
+    padding: 20px 18px;
+  }
+}

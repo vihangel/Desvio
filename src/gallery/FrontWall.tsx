@@ -31,7 +31,8 @@ export type DeskView =
   | { kind: "shop"; item?: ShopItem }
   | { kind: "donate" }
   | { kind: "mural" }
-  | { kind: "postcard" };
+  | { kind: "postcard" }
+  | { kind: "calls" };
 // Something of the model that opens a dialog, named when pointed at.
 function Target({
   spot: { x, y, width, height, depth, from = 0 },

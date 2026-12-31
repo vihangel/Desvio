@@ -7,6 +7,7 @@ import { useDialogFocus } from "./useDialogFocus";
 import { createPortal } from "react-dom";
 import { BookOpen, X, Pause, Volume2 } from "lucide-react";
 import type { Artwork, TechnicalDetails } from "../domain/entities";
+import { filmOf } from "../domain/setWorks";
 import { albumOf, type Album, type Photo } from "./artworkPhotos";
 import { useNarration } from "./useNarration";
 function TechnicalDetailsList({ details }: { details: TechnicalDetails }) {
@@ -29,11 +30,13 @@ function TechnicalDetailsList({ details }: { details: TechnicalDetails }) {
 // The work as the museum shows it, and photographs of it, to choose from.
 function PhotoStrip({
   work,
+  film,
   album: { photos, credit },
   shown,
   onShow,
 }: {
   work: Artwork;
+  film: boolean;
   album: Album;
   shown: Photo | null;
   onShow: (photo: Photo | null) => void;
@@ -47,12 +50,16 @@ function PhotoStrip({
           <button
             aria-pressed={!shown}
             aria-label={
-              work.modelUrl ? "Ver a obra em 3D" : "Ver a imagem principal"
+              film
+                ? "Ver o vídeo"
+                : work.modelUrl
+                  ? "Ver a obra em 3D"
+                  : "Ver a imagem principal"
             }
             onClick={() => onShow(null)}
           >
             {own && <img src={own} alt="" />}
-            {work.modelUrl && <span>3D</span>}
+            {(film || work.modelUrl) && <span>{film ? "Vídeo" : "3D"}</span>}
           </button>
         </li>
         {photos.map((photo, i) => (
@@ -82,6 +89,7 @@ export default function ArtworkDialog({
   onCatalogue?: (page: number) => void;
 }) {
   const album = albumOf(selected.id);
+  const film = filmOf(selected);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const { speaking, toggle } = useNarration();
   // The work alone, as large as the screen allows.
@@ -104,7 +112,7 @@ export default function ArtworkDialog({
         role="dialog"
         aria-modal="true"
         aria-label={selected.title}
-        className={`modal${selected.videoUrl ? " modal-video" : ""}${expanded ? " modal-expanded" : ""}`}
+        className={`modal${film ? " modal-video" : ""}${expanded ? " modal-expanded" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialog-toolbar">
@@ -118,12 +126,8 @@ export default function ArtworkDialog({
         </div>
         <div className="dialog-content">
           <div className="visual">
-            {selected.videoUrl && !photo ? (
-              <YouTubeVideo
-                url={selected.videoUrl}
-                title={selected.title}
-                autoplay
-              />
+            {film && !photo ? (
+              <YouTubeVideo url={film} title={selected.title} autoplay />
             ) : (
               <ArtworkVisual
                 work={selected}
@@ -136,6 +140,7 @@ export default function ArtworkDialog({
             {album && !expanded && (
               <PhotoStrip
                 work={selected}
+                film={!!film}
                 album={album}
                 shown={photo}
                 onShow={setPhoto}
@@ -159,7 +164,9 @@ export default function ArtworkDialog({
                 <p className="rights-note">
                   {selected.modelUrl
                     ? "O modelo 3D desta obra"
-                    : "A imagem desta obra"}{" "}
+                    : selected.videoUrl
+                      ? "O vídeo desta obra"
+                      : "A imagem desta obra"}{" "}
                   ainda espera o registro da autorização de quem a criou.
                 </p>
                 <p className="media-attribution">{selected.attribution}</p>

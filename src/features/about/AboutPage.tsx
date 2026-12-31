@@ -29,8 +29,8 @@ const team: Member[] = [
   {
     name: "Linscker Marim",
     role: "Direção",
-    photo: "linscker-marim",
-    alt: "Retrato de Linscker Marim sob um tule rosa, com contas e linhas sobre o rosto e a boca coberta de brilho.",
+    photo: "linscker-marim-retrato",
+    alt: "Retrato de Linscker Marim de frente, com cabelo preto cacheado e longo, argolas e blusa amarela de gola alta.",
     links: [],
   },
   {
@@ -222,8 +222,12 @@ export default function AboutPage({
             ))}
           </ol>
           <p>
-            As condições são combinadas entre artista e equipe. As regras gerais
-            vão ser publicadas aqui.
+            As condições são combinadas entre artista e equipe, por escrito. As
+            regras gerais estão na{" "}
+            <AppLink page="rules" go={go}>
+              política do museu
+            </AppLink>
+            .
           </p>
         </div>
       </section>
@@ -273,10 +277,13 @@ export default function AboutPage({
           <MessageCircle size={22} aria-hidden="true" />
           <h2>Como participar</h2>
           <p>
-            Quer propor uma obra, uma parceria ou corrigir alguma informação?
-            Vamos gostar de saber. Os canais de contato do museu ainda estão
-            sendo definidos e vão aparecer aqui.
+            Há cadastros abertos para o mapa de artistas e para a biblioteca de
+            pesquisas. Quando houver chamada para expor, ela aparece no mesmo
+            lugar.
           </p>
+          <AppLink page="calls" go={go} className="about-more">
+            Ver as chamadas <ArrowRight size={16} aria-hidden="true" />
+          </AppLink>
         </article>
         <article id="direitos">
           <Scale size={22} aria-hidden="true" />
@@ -287,6 +294,9 @@ export default function AboutPage({
             avisa. A equipe corrige ou retira uma obra quando a pessoa artista
             pede.
           </p>
+          <AppLink page="rules" go={go} className="about-more">
+            Ler a política do museu <ArrowRight size={16} aria-hidden="true" />
+          </AppLink>
         </article>
         <article id="transparencia">
           <Sprout size={22} aria-hidden="true" />

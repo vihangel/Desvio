@@ -8,6 +8,7 @@ export default function YouTubeVideo({
   title,
   active,
   autoplay,
+  onPlay,
 }: {
   url: string;
   title: string;
@@ -16,10 +17,14 @@ export default function YouTubeVideo({
   active?: boolean;
   // Dialog: starts with sound right after the visitor opened it.
   autoplay?: boolean;
+  // It really started: YouTube may refuse, as with an age restriction.
+  onPlay?: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<YoutubePlayer | undefined>(undefined);
   const autoplayRef = useRef(autoplay);
+  const onPlayRef = useRef(onPlay);
+  onPlayRef.current = onPlay;
   const { sound } = usePreferences();
   const token = useRef(crypto.randomUUID()).current;
   const [ready, setReady] = useState(false);
@@ -80,6 +85,7 @@ export default function YouTubeVideo({
                 return;
               }
               setPlaying(e.data === 1);
+              if (e.data === 1) onPlayRef.current?.();
               if (e.data === 2 || e.data === 0) setManualPause(true);
               if (e.data === 1) mediaPlayback.claim(token);
               if (e.data === 0 || e.data === 2) mediaPlayback.release(token);

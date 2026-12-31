@@ -19,6 +19,7 @@ const CREDITS = {
   video:
     "Cenas da videoarte e cartaz. Imagens: Vitor Costa e Alice Anayumi; identidade visual: Vih Angel, segundo o catálogo da exposição.",
   exposicao: "Fotos da exposição, em 2024. Autoria não informada.",
+  petala: "Fotos cedidas por Linscker Marim. Autoria não informada.",
 };
 const album = (
   name: string,
@@ -36,7 +37,30 @@ const album = (
 });
 const record = (number: number) =>
   `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
+// In a folder of their own, numbered as on the wall (see domain/photoWall).
+const petala = [
+  "Em pé diante do fundo amarelo, a figura traz as duas folhas verdes cruzadas sobre o corpo.",
+  "De corpo inteiro, com as folhas verdes ao lado do rosto e flores brancas no chão.",
+  "Meio corpo, com o rosto apoiado entre duas folhas verdes.",
+  "O rosto inclinado, com uma folha verde encostada na bochecha.",
+  "De perto, uma folha verde cobre metade do rosto amarelo.",
+  "Os braços abertos, com as folhas verdes estendidas para a frente.",
+  "Em uma cadeira, com uma grande flor branca no colo.",
+  "A mesma cena mais de perto, com a flor branca diante do corpo.",
+  "Detalhe da flor branca no colo, com a boca de coração roxo no alto.",
+  "Detalhe da barra de babados do vestido verde, sobre flores brancas.",
+  "No chão, apoiada em um braço, entre flores e uma folha verde.",
+  "De perto, a cabeça deitada para o lado, com uma folha verde à frente.",
+];
 const ALBUMS: Record<string, Album> = {
+  [record(1010)]: {
+    credit: CREDITS.petala,
+    photos: petala.map((alt, i) => ({
+      src: `/art/linscker/petala/petala-${i + 1}.webp`,
+      mini: `/art/linscker/petala/petala-${i + 1}-mini.webp`,
+      alt,
+    })),
+  },
   [record(1001)]: album(
     "a-neca-da-boneca",
     "estudio",

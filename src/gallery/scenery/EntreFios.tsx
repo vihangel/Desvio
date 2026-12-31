@@ -34,7 +34,11 @@ import {
 import { paintedBricks } from "./textures";
 import { twistedYarn, yarnLetters, type YarnLine } from "./yarnLetters";
 import Surface from "../Surface";
+import ScreenClip from "../ScreenClip";
 import { usePictures } from "../usePicture";
+import { filmOf } from "../../domain/setWorks";
+import { EMARANHADOS } from "../../domain/workIds";
+import { prefersReducedMotion } from "../../shared/motion";
 const INK = "#2a1a1d";
 const RED = "#9b1c31";
 const FLOWER = "#e0527f";
@@ -858,14 +862,19 @@ function Place({
   place,
   art,
   inMuseum,
+  active,
+  origin,
   ground,
 }: {
   place: ScenePlace;
   art: Artwork;
   inMuseum: boolean;
+  active: boolean;
+  origin: FloorPoint;
   ground: number;
 }) {
   const model = art.type === "model";
+  const [still] = useState(prefersReducedMotion);
   const label = place.label && (
     <Label
       art={art}
@@ -901,8 +910,28 @@ function Place({
       {place.support === "stool" && model && place.rest && (
         <ClothedStool position={place.rest} />
       )}
-      {place.support === "projector" && art.type === "video" && (
+      {place.support === "projector" && filmOf(art) && (
         <Projector place={place} />
+      )}
+      {art.id === EMARANHADOS && art.type === "image" && (
+        // An excerpt, over the still image; the whole film opens on a click.
+        <group
+          position={[
+            art.placement.position[0] - origin.x,
+            art.placement.position[1],
+            art.placement.position[2] - origin.z,
+          ]}
+          rotation={art.placement.rotation}
+          scale={Math.min(...art.placement.scale)}
+        >
+          <group position={[0, 0, 0.02]}>
+            <ScreenClip
+              width={1.88}
+              height={(1.88 * 9) / 16}
+              playing={active && !still}
+            />
+          </group>
+        </group>
       )}
       {label && (
         <group
@@ -927,6 +956,7 @@ export default function EntreFios({
   works,
   origin,
   inMuseum,
+  active,
   onReadTexts,
   onCatalogue,
 }: {
@@ -935,6 +965,7 @@ export default function EntreFios({
   works: Artwork[];
   origin: FloorPoint;
   inMuseum: boolean;
+  active: boolean;
   onReadTexts?: () => void;
   onCatalogue?: () => void;
 }) {
@@ -1002,6 +1033,8 @@ export default function EntreFios({
               place={place}
               art={art}
               inMuseum={inMuseum}
+              active={active}
+              origin={origin}
               ground={roomFloor(room) === "plush" ? PILE : 0}
             />
           );
