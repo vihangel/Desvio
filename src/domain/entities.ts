@@ -19,6 +19,11 @@ export interface StoredFile {
   bucket?: string;
   path?: string;
 }
+export interface ArtistLink {
+  kind: "social" | "portfolio" | "cv" | "other";
+  label?: string;
+  url: string;
+}
 export interface Artist {
   id: Id;
   name: string;
@@ -26,6 +31,12 @@ export interface Artist {
   bio: string;
   source: string;
   photo?: StoredFile;
+  // Only on the map of artists: not someone the museum is showing.
+  mapOnly?: boolean;
+  // What the person makes, in a few words.
+  practice?: string;
+  birthYear?: number;
+  links?: ArtistLink[];
 }
 export interface RecordCredit {
   artistId: Id;

@@ -83,3 +83,186 @@
     height: 120px;
   }
 }
+/* The map of artists, on the artists' page and in the memory space. */
+.artist-map {
+  margin-top: 56px;
+}
+.artist-map h2 {
+  font:
+    normal clamp(28px, 7vw, 35px) Georgia,
+    serif;
+}
+.artist-map p {
+  max-width: 640px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+.artist-map p b {
+  color: var(--color-text);
+}
+.artist-map-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px 48px;
+  align-items: start;
+  margin-top: 24px;
+}
+.artist-map-drawing {
+  position: relative;
+  container-type: inline-size;
+}
+.artist-map-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.artist-map-drawing path {
+  fill: none;
+  stroke: #a79f93;
+  vector-effect: non-scaling-stroke;
+}
+.artist-map-drawing .outline {
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+}
+.artist-map-drawing button {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+.artist-map-drawing i {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: var(--color-accent-text);
+}
+.artist-map-drawing :is(button:hover, [aria-pressed="true"]) i {
+  inset: 13px;
+}
+.artist-map-drawing span {
+  position: absolute;
+  right: 38px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow:
+    0 0 3px var(--color-background),
+    0 0 3px var(--color-background),
+    0 0 6px var(--color-background);
+}
+.artist-map-drawing .to-right span {
+  right: auto;
+  left: 38px;
+}
+.artist-map-drawing [aria-pressed="true"] span {
+  color: var(--color-accent-text);
+}
+.artist-names label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+.artist-names select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+}
+.artist-names p {
+  margin: 0 0 6px;
+}
+.artist-names ul,
+.map-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.artist-names ul {
+  margin-bottom: 24px;
+}
+.artist-names button {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.artist-names button:hover b {
+  text-decoration: underline;
+}
+.artist-names small {
+  color: var(--color-muted);
+}
+.artist-map-invite a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.artist-initial {
+  display: grid;
+  place-content: center;
+  background: #e2dacb;
+  color: var(--color-accent-text);
+  font:
+    normal 40px Georgia,
+    serif;
+}
+.artist-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.artist-card .artist-photo {
+  flex: none;
+  margin: 0;
+}
+.artist-card > div {
+  min-width: 0;
+}
+.artist-card h2 {
+  margin: 4px 0;
+  overflow-wrap: break-word;
+}
+.artist-card p {
+  margin: 0;
+}
+.map-links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .artist-map-columns {
+    grid-template-columns: 1fr;
+  }
+}

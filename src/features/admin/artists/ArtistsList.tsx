@@ -16,7 +16,7 @@ export default function ArtistsList({
   return (
     <ListPage
       title="Pessoas artistas"
-      description="Perfis exibidos na página Artistas. Toque para editar, trocar a foto ou criar o acesso da pessoa às próprias salas."
+      description="Perfis exibidos na página Artistas, em exposição ou só no mapa. Toque para editar, trocar a foto ou criar o acesso da pessoa às próprias salas."
       action={
         <button type="button" className="primary" onClick={onCreate}>
           + Nova pessoa artista
@@ -41,13 +41,20 @@ export default function ArtistsList({
                     .filter(Boolean)
                     .join(" · ")}
                 </small>
-                {account && (
+                {(account || artist.mapOnly) && (
                   <span className="item-pills">
-                    <StatusPill
-                      tone={account.lastSignInAt ? "published" : "draft"}
-                    >
-                      {account.lastSignInAt ? "Tem acesso" : "Ainda não entrou"}
-                    </StatusPill>
+                    {artist.mapOnly && (
+                      <StatusPill tone="draft">Só no mapa</StatusPill>
+                    )}
+                    {account && (
+                      <StatusPill
+                        tone={account.lastSignInAt ? "published" : "draft"}
+                      >
+                        {account.lastSignInAt
+                          ? "Tem acesso"
+                          : "Ainda não entrou"}
+                      </StatusPill>
+                    )}
                   </span>
                 )}
               </ItemCard>

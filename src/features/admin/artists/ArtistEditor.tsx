@@ -3,6 +3,7 @@ import type {
   CollectionSnapshot,
   StoredFile,
 } from "../../../domain/entities";
+import { tidyArtist } from "../../../domain/artistMap";
 import type { ArtistAccounts } from "../useArtistAccounts";
 import { useFormDraft } from "../useFormDraft";
 import {
@@ -17,6 +18,7 @@ import {
 } from "../ui";
 import ArtistAccessSection from "./ArtistAccessSection";
 import Avatar from "./Avatar";
+import MapSection from "./MapSection";
 export default function ArtistEditor({
   initial,
   isNew,
@@ -65,10 +67,13 @@ export default function ArtistEditor({
       badge={dirty && !isNew ? <UnsavedPill /> : undefined}
       busy={busy}
       dirty={dirty}
-      onSave={() => void onSave(artist)}
+      onSave={() => void onSave(tidyArtist(artist))}
       onDiscard={isNew ? undefined : reset}
     >
-      <Section title="Foto de perfil" description="Aparece na página Artistas.">
+      <Section
+        title="Foto de perfil"
+        description="Aparece na página Artistas e no mapa."
+      >
         <div className="photo-field">
           <Avatar artist={artist} size={96} />
           <div>
@@ -95,6 +100,20 @@ export default function ArtistEditor({
             </small>
           </div>
         </div>
+        <UrlField
+          label="Ou o link de uma foto"
+          hint="Link direto da imagem, com https://. Assim nenhum arquivo fica no museu."
+          value={
+            !artist.photo?.path && /^http/i.test(artist.photo?.src ?? "")
+              ? artist.photo!.src!
+              : ""
+          }
+          onChange={(src) =>
+            setArtist(({ photo: _photo, ...rest }) =>
+              src.trim() ? { ...rest, photo: { src: src.trim() } } : rest,
+            )
+          }
+        />
       </Section>
       <Section title="Informações">
         <TextField
@@ -105,7 +124,7 @@ export default function ArtistEditor({
         />
         <TextField
           label="Localização"
-          hint="Ex.: Cuiabá, MT."
+          hint="Só a cidade, nunca o endereço. Ex.: Cuiabá, MT. É ela que põe a pessoa no mapa."
           value={artist.location}
           onChange={(location) => change({ location })}
         />
@@ -122,6 +141,7 @@ export default function ArtistEditor({
           onChange={(source) => change({ source })}
         />
       </Section>
+      <MapSection artist={artist} works={works.length} onChange={change} />
       {accounts.available &&
         (isNew ? (
           <Section

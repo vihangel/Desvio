@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Artist } from "../domain/entities";
+import ArtistPortrait from "./ArtistPortrait";
 // Who an artist is, on the home page and on the artists' page.
 export default function ArtistIntro({
   artist,
@@ -10,14 +11,7 @@ export default function ArtistIntro({
 }) {
   return (
     <article>
-      {artist.photo?.src && (
-        <img
-          className="artist-photo"
-          src={artist.photo.src}
-          alt={`Retrato de ${artist.name}`}
-          loading="lazy"
-        />
-      )}
+      {artist.photo?.src && <ArtistPortrait artist={artist} />}
       <div>
         <small>{artist.location}</small>
         <h2>{artist.name}</h2>

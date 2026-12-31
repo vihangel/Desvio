@@ -212,12 +212,29 @@ export function validatePublication(snapshot: CollectionSnapshot): void {
     validateLiveRecord({ record, media, placement }, snapshot);
   }
 }
+export const ARTIST_LINKS = 5;
+export const safeLink = (url: string) =>
+  /^https:/i.test(url) && safeSource(url);
 export function validateArtist(artist: Artist): void {
   if (!artist.name.trim()) throw new Error("Informe o nome da pessoa artista.");
   if (artist.source && !safeSource(artist.source))
     throw new Error("A fonte deve ser uma URL HTTP ou HTTPS.");
   if (artist.photo?.src && !safeSource(artist.photo.src, true))
     throw new Error("Endereço da foto inválido.");
+  if (/^http:/i.test(artist.photo?.src ?? ""))
+    throw new Error("O link da foto deve começar com https://.");
+  const { birthYear, links = [] } = artist;
+  if (
+    birthYear !== undefined &&
+    (!Number.isInteger(birthYear) ||
+      birthYear < 1900 ||
+      birthYear > new Date().getFullYear())
+  )
+    throw new Error("Confira o ano de nascimento.");
+  if (links.length > ARTIST_LINKS)
+    throw new Error(`Use no máximo ${ARTIST_LINKS} links por pessoa.`);
+  if (links.some(({ url }) => !safeLink(url)))
+    throw new Error("Cada link da pessoa deve começar com https://.");
 }
 // Explains which works or rooms still point at the artist.
 export function assertArtistUnused(

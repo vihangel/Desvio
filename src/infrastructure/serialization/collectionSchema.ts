@@ -44,6 +44,18 @@ export const snapshotSchema = z.object({
       bio: z.string(),
       source: z.string(),
       photo: z.object(storedFile).optional(),
+      mapOnly: z.boolean().optional(),
+      practice: z.string().optional(),
+      birthYear: z.number().optional(),
+      links: z
+        .array(
+          z.object({
+            kind: z.enum(["social", "portfolio", "cv", "other"]).catch("other"),
+            label: z.string().optional(),
+            url: z.string(),
+          }),
+        )
+        .optional(),
     }),
   ),
   records: z.array(

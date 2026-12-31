@@ -188,3 +188,30 @@ it("lets an artist change their own profile, but not the name", async () => {
     }),
   ).rejects.toThrow("Envie a foto ao Storage");
 });
+it("keeps what the map of artists says when the artist edits the profile", async () => {
+  await as(curator);
+  const onMap = {
+    mapOnly: true,
+    practice: "Pintura",
+    birthYear: 1990,
+    photo: { src: "https://example.com/foto.jpg" },
+    links: [{ kind: "social", url: "https://example.com" }],
+  };
+  const saved = (state: State) =>
+    state.draft.artists.find((a) => a.id === artistId);
+  const current = saved(await load());
+  expect(
+    saved(await edit("save_artist", { ...current, ...onMap })),
+  ).toMatchObject(onMap);
+  await as(artistUser);
+  expect(
+    saved(
+      await artist("save_profile", {
+        photo: onMap.photo,
+        location: "Cuiabá, MT",
+        bio: "Bio",
+        source: "",
+      }),
+    ),
+  ).toMatchObject({ ...onMap, location: "Cuiabá, MT" });
+});
