@@ -77,7 +77,8 @@ const WALLS: Record<string, PhotoWall> = {
       height: HEIGHT,
     },
     facing: -3.9,
-    bench: { x: -1.9, z: 0, width: 0.62, depth: 2.5 },
+    // Clear of who looks at works on the other wall, and of the guided visit.
+    bench: { x: -2.95, z: 0, width: 0.62, depth: 2.5 },
     photos: columns([[7], [2, 3], [4, 5], [8], [1, 6], [11, 12]]),
     lights: [glow("entrada", 4), glow("meio", 0), glow("fundo", -4)],
     ambience: { wallColor: "#f0d6d0", floorColor: "#b59a8b", ambient: 0.8 },
