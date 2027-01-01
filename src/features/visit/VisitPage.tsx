@@ -52,7 +52,7 @@ import { preferences, usePreferences } from "../../shared/preferences";
 import { useStateMap } from "../../shared/useStateMap";
 import { artistsByCity } from "../../domain/artistMap";
 import { ArtistOpener } from "../../gallery/artistOpener";
-import { MAP_NOTE } from "../../shared/artistMapTexts";
+import { MAP_HOW, MAP_INVITE, MAP_SIGN_UP } from "../../shared/artistMapTexts";
 import ArtistCard from "../artists/ArtistCard";
 import ArtistNames from "../artists/ArtistNames";
 import VisitDialog from "./VisitDialog";
@@ -606,7 +606,13 @@ export default function VisitPage({
         >
           <small>MEMÓRIA</small>
           <h2>Mapa de artistas</h2>
-          <p>{MAP_NOTE}</p>
+          <p className="artist-map-invite">
+            <b>{MAP_INVITE}</b> {MAP_HOW}{" "}
+            <a href={MAP_SIGN_UP} target="_blank" rel="noopener noreferrer">
+              Preencher o formulário ↗
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+          </p>
           <ArtistNames
             places={artistsByCity(artists, stateMap?.cities)}
             city={city}

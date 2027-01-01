@@ -102,9 +102,9 @@ describe("photographs of Pétala", () => {
     expect(roomLights({ ...bare, lights: [] })).toEqual([]);
   });
 });
-it("says in every call what it is not", () => {
-  for (const { notice, form } of OPEN_CALLS) {
-    expect(notice).toMatch(/não/i);
+it("says in every call that it is not the one to exhibit", () => {
+  for (const { notice, asks, form } of OPEN_CALLS) {
+    expect([notice, ...asks].join(" ")).toMatch(/não para obras|expor obras/);
     expect(form).toMatch(/^https:\/\/forms\.gle\//);
   }
 });

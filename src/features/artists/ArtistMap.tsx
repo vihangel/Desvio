@@ -9,11 +9,10 @@ import {
 } from "../../domain/artistMap";
 import type { StateMap } from "../../domain/cities";
 import type { Artist, Artwork } from "../../domain/entities";
-import { MAP_NOTE, MAP_SIGN_UP } from "../../shared/artistMapTexts";
+import { MAP_HOW, MAP_INVITE, MAP_SIGN_UP } from "../../shared/artistMapTexts";
 import ArtistCard from "./ArtistCard";
 import ArtistNames from "./ArtistNames";
 const LABEL_GAP = 62; // in the units of the drawing
-const STARTING = 6; // with fewer people, the map says it is starting
 const pathOf = (lines: number[][], height: number) =>
   lines
     .map((line) => {
@@ -69,7 +68,7 @@ export default function ArtistMap({
       <h2 id="artist-map-title">Mapa de artistas</h2>
       <p>
         Quem faz arte em Mato Grosso, cidade por cidade. Escolha uma cidade e
-        toque em um nome para conhecer a pessoa. <b>{MAP_NOTE}</b>
+        toque em um nome para conhecer a pessoa.
       </p>
       <div className="artist-map-columns">
         {map && drawing && (
@@ -115,11 +114,9 @@ export default function ArtistMap({
             onOpen={setCard}
           />
           <p className="artist-map-invite">
-            {artists.length < STARTING && <b>O mapa está começando. </b>}
-            Faz arte em Mato Grosso? O cadastro é para o mapa de artistas. Não é
-            inscrição para expor no museu.{" "}
+            <b>{MAP_INVITE}</b> {MAP_HOW}{" "}
             <a href={MAP_SIGN_UP} target="_blank" rel="noopener noreferrer">
-              Fazer o cadastro para o mapa ↗
+              Preencher o formulário ↗
               <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </p>

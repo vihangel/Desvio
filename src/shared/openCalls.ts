@@ -1,13 +1,13 @@
-import { MAP_SIGN_UP } from "./artistMapTexts";
+import { MAP_HOW, MAP_INVITE, MAP_SIGN_UP } from "./artistMapTexts";
 // The museum's calls, shown on their own page and in the reception of the 3D
 // museum. Being in a list of the museum is not the same as having a work on
-// show: every text here must keep that clear.
+// show: each call says what it is for.
 export interface OpenCall {
   title: string;
   // The place of the museum it is about.
   image: string;
   alt: string;
-  // What it is not, before anything else.
+  // What to know before anything else.
   notice: string;
   text: string;
   asks: string[];
@@ -19,15 +19,15 @@ export const OPEN_CALLS: OpenCall[] = [
     title: "Mapa de artistas trans de Mato Grosso",
     image: "/chamadas/mapa.webp",
     alt: "O mapa de Mato Grosso na parede da sala Memória do museu, com as cidades marcadas.",
-    notice: "Este cadastro é só para o mapa. Não é inscrição para expor.",
-    text: "Para saber quem são, onde vivem e o que fazem artistas e agentes da produção artística trans do estado. Quem visita toca na cidade, vê os nomes e abre um cartão com a apresentação e os links que você autorizar.",
+    notice: MAP_INVITE,
+    text: `${MAP_HOW} Quem visita o museu toca na sua cidade, vê o seu nome e conhece o seu trabalho pela apresentação e pelos links que você autorizar.`,
     asks: [
-      "Suas obras não entram no museu por causa deste cadastro.",
+      "As chamadas para expor obras são divulgadas à parte.",
       "O mapa mostra a cidade, nunca o endereço, o CPF ou o telefone.",
       "A equipe lê cada cadastro antes de colocar no mapa.",
     ],
     form: MAP_SIGN_UP,
-    action: "Entrar no mapa de artistas",
+    action: "Fazer parte do mapa",
   },
   {
     title: "Biblioteca de pesquisadores trans",

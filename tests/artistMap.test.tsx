@@ -135,7 +135,7 @@ it("never presents who is only on the map as on show", () => {
   expect(grid).not.toContain(mapped.name);
   expect(below).toContain(mapped.name);
 });
-it("lists everyone on the map, and says what being there means", () => {
+it("lists everyone on the map, and invites who is not there yet", () => {
   const html = renderToStaticMarkup(
     <ArtistMap
       artists={[shown, mapped, away]}
@@ -147,9 +147,6 @@ it("lists everyone on the map, and says what being there means", () => {
   for (const { name } of [shown, mapped, away]) expect(html).toContain(name);
   expect(html).toContain('aria-label="Rondonópolis no mapa"');
   expect(html).toContain("Outros lugares");
-  expect(html).toContain(
-    "Estar no mapa não quer dizer ter obra exposta no museu.",
-  );
-  expect(html).toContain("Não é inscrição para expor");
-  expect(html).toContain("O mapa está começando.");
+  expect(html).toContain("Quer que encontrem você no mapa?");
+  expect(html).toContain("Preencha o formulário");
 });

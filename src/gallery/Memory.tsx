@@ -33,7 +33,7 @@ import {
   ABOUT_QUOTE,
   RESIDENCY,
 } from "../shared/aboutMuseum";
-import { MAP_NOTE } from "../shared/artistMapTexts";
+import { MAP_INVITE } from "../shared/artistMapTexts";
 import BakedSpace, {
   ModelBoundary,
   forDevice,
@@ -366,7 +366,7 @@ function PhraseWall(props: Parameters<typeof StateOfArt>[0]) {
         </Suspense>
       </ModelBoundary>
       <Words position={[-0.98, 0.5, 0]} size={0.042} color={SOFT}>
-        {`Mapa de artistas. Toque numa cidade e depois num nome.\n${MAP_NOTE}\nDesenho: IBGE.`}
+        {`Mapa de artistas. Toque numa cidade e depois num nome.\n${MAP_INVITE} Veja como em Chamadas, na recepção.\nDesenho: IBGE.`}
       </Words>
     </group>
   );
