@@ -8,6 +8,7 @@ import {
   MEMORY,
   placeInPlan,
   roomSpace,
+  seatsIn,
 } from "../src/domain/floorPlan";
 import { roomAmbience, roomLights } from "../src/domain/lighting";
 import { photoWallIn } from "../src/domain/photoWall";
@@ -77,16 +78,29 @@ describe("photographs of Pétala", () => {
       expect(y + height / 2).toBeLessThan(3.9);
     }
   });
-  it("are what people see on arriving, in a room with nothing in the way", () => {
+  it("are what people see on arriving, in a room with only the bench in the way", () => {
     const plan = floorPlan(snapshot.rooms);
     const space = roomSpace(plan, ROOM)!;
     const from = arrivalSpot(space);
     const yaw = arrivalYaw(space, from);
     const away = space.x + photoWallIn({ id: ROOM })!.x - from.x;
-    expect(from.z - away / Math.tan(-yaw)).toBeCloseTo(space.z);
+    expect(from.z - away / Math.tan(-yaw)).toBeCloseTo(
+      space.z + photoWallIn({ id: ROOM })!.facing,
+    );
+    const { bench } = photoWallIn({ id: ROOM })!;
     for (let x = -4; x <= 4; x += 0.5)
       for (let z = -5; z <= 5; z += 0.5)
-        expect(canStand(plan, { x: space.x + x, z: space.z + z })).toBe(true);
+        if (Math.abs(x - bench.x) > 0.7 || Math.abs(z - bench.z) > 1.6)
+          expect(canStand(plan, { x: space.x + x, z: space.z + z })).toBe(true);
+    // From the doors people go straight on, and the bench faces the wall.
+    for (let z = -6; z <= 6; z += 0.25)
+      expect(canStand(plan, { x: space.x, z: space.z + z })).toBe(true);
+    const seats = seatsIn(plan, ROOM);
+    expect(seats).toHaveLength(3);
+    for (const seat of seats) {
+      expect(-Math.sin(seat.yaw)).toBeCloseTo(1);
+      expect(Math.abs(seat.x - space.x - bench.x)).toBeLessThan(0.1);
+    }
   });
   it("come with a light the room editor accepts, and give way to a saved one", () => {
     const own = snapshot.rooms.find((r) => r.id === ROOM)!;

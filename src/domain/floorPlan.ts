@@ -1,4 +1,4 @@
-import { photoWallIn } from "./photoWall";
+import { benchSeats, photoWallIn } from "./photoWall";
 import type { Artwork, ExhibitionRoom } from "./entities";
 import { ROOM_DEPTH } from "./constants";
 import { LIBRARY_FURNITURE, LIBRARY_SEATS, type Seat } from "./libraryLayout";
@@ -215,6 +215,11 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       const set = space.room && scenographyFor(space.room);
       return set ? parts(set).map((part) => moved(part, space)) : [];
     });
+  // The benches in front of walls of photographs.
+  const benches = [...left, ...right].flatMap((space) => {
+    const wall = space.room && photoWallIn(space.room);
+    return wall ? [{ wall, space }] : [];
+  });
   const partitions = within((set) => set.partitions);
   const stands = within((set) => set.stands);
   const ways = [left, right].flatMap((wing, side) => {
@@ -260,6 +265,7 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       ...partitions,
       // Round, so that people take its corners in a curve.
       ...stands.map((stand) => ({ ...stand, round: true })),
+      ...benches.map(({ wall, space }) => moved(wall.bench, space)),
       ...LIBRARY_FURNITURE.map((f) => moved(f, library)),
       ...MEMORY_FURNITURE.map((f) => moved(f, memory)),
     ],
@@ -267,6 +273,7 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
       ...furniture.flatMap(({ shift }, i) =>
         seats(BENCH_SEATS, shift, i ? "-convivio" : ""),
       ),
+      ...benches.flatMap(({ wall, space }) => seats(benchSeats(wall), space)),
       ...seats(LIBRARY_SEATS, library),
       ...seats(MEMORY_SEATS, memory),
     ],
@@ -346,7 +353,9 @@ export function arrivalYaw(space: Space, from: FloorPoint) {
   const wall = space.room && photoWallIn(space.room);
   if (faceAWall(space.room))
     return Math.atan2(from.x - space.x, from.z - (space.z + SCREEN.z));
-  return wall ? Math.atan2(from.x - (space.x + wall.x), from.z - space.z) : 0;
+  return wall
+    ? Math.atan2(from.x - (space.x + wall.x), from.z - (space.z + wall.facing))
+    : 0;
 }
 // The seat at a point, if any. Nobody can stand on one, so whoever is there is
 // sitting, and there is no need to say so to the others.

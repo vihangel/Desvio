@@ -20,6 +20,7 @@ import {
   themeOf,
   validateBooks,
 } from "../src/domain/library";
+import { photoWallIn } from "../src/domain/photoWall";
 import { LocalCollectionRepository } from "../src/infrastructure/local/LocalCollectionRepository";
 import { createSeed } from "../src/infrastructure/local/seed";
 import { snapshotSchema } from "../src/infrastructure/serialization/collectionSchema";
@@ -58,7 +59,12 @@ describe("library", () => {
     for (const seat of plan.seats) {
       expect(canStand(plan, seat), seat.id).toBe(false);
       expect(canStand(plan, seat.exit), seat.id).toBe(true);
-      expect(["reception", LIBRARY, MEMORY]).toContain(spaceAt(plan, seat).id);
+      const space = spaceAt(plan, seat);
+      expect(
+        ["reception", "library", "memory"].includes(space.kind) ||
+          photoWallIn(space.room!),
+        seat.id,
+      ).toBeTruthy();
       expect(spaceAt(plan, seat.exit)).toBe(spaceAt(plan, seat));
       // Positions reach the others rounded to the centimetre.
       const short = (n: number) => Math.round(n * 100) / 100;

@@ -206,7 +206,7 @@ O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/servi
 ## Obras do cenário, chamadas e políticas
 
 - `src/domain/setWorks.ts`: obras que fazem parte do que o site constrói, e não de um lugar do painel (a foto performance "Pétala" e o vídeo "TRANS.FORMA.AÇÃO"). `publicWorks` junta essas obras às publicadas; se a curadoria cadastrar uma com o mesmo número, vale a do painel. Os vídeos ficam no YouTube (`filmOf`).
-- `src/domain/photoWall.ts` arruma as fotos na parede da sala 2 e traz as luzes e cores iniciais dela (o que for salvo no admin vale mais). As imagens vêm de `public/art/linscker/petala`: a grande, a `-parede` e a `-mini`.
+- `src/domain/photoWall.ts` arruma as fotos na parede da sala 2 e traz as luzes e cores iniciais dela (o que for salvo no admin vale mais). Também diz onde fica o painel verde com o nome da obra (a primeira frase da descrição aparece nele), para onde as pessoas olham ao chegar e o banco de três lugares, que entra na planta como os outros. As imagens vêm de `public/art/linscker/petala`: a grande, a `-parede` e a `-mini`.
 - `src/gallery/NearVideo.tsx` toca um vídeo do YouTube quando a pessoa olha de frente. Se o YouTube recusar, como em vídeos com restrição de idade, a tela continua com a imagem.
 - `src/shared/openCalls.ts`: as chamadas, mostradas em `/chamadas` e na recepção. Cadastro não é exposição, e os textos precisam deixar isso claro.
 - `src/features/policies/texts.ts`: política de privacidade e política do museu. Ao mudar o que o site guarda, mude também o texto.

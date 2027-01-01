@@ -1,4 +1,5 @@
 import type { RoomAmbience, RoomLight } from "./entities";
+import type { Seat } from "./libraryLayout";
 import { PETALA } from "./workIds";
 // Photographs that cover the right wall of a room from end to end, in columns
 // of one large or two small ones. In metres from the room's centre, `along`
@@ -16,8 +17,20 @@ export interface PhotoWall {
   work: string;
   x: number;
   photos: WallPhoto[];
-  // Where its name goes, before the first photograph.
-  title: number;
+  // The coloured panel with its name. It starts beside the door at the end, goes
+  // round the corner and stops at the first photograph.
+  panel: {
+    from: number;
+    end: number;
+    until: number;
+    bottom: number;
+    height: number;
+  };
+  // The point of the wall people face on arriving: the name and the first
+  // photographs fit in the picture, even on a phone.
+  facing: number;
+  // Where people sit to look at it, with their backs to the other wall.
+  bench: { x: number; z: number; width: number; depth: number };
   // The room's look until someone changes it in the editor.
   lights: RoomLight[];
   ambience: RoomAmbience;
@@ -56,11 +69,29 @@ const WALLS: Record<string, PhotoWall> = {
   "00000000-0000-4000-8000-000000000012": {
     work: PETALA,
     x: 4.88,
-    title: START - 0.15,
+    panel: {
+      from: 2.02,
+      end: -5.84,
+      until: START - GAP,
+      bottom: BOTTOM,
+      height: HEIGHT,
+    },
+    facing: -3.9,
+    bench: { x: -1.9, z: 0, width: 0.62, depth: 2.5 },
     photos: columns([[7], [2, 3], [4, 5], [8], [1, 6], [11, 12]]),
     lights: [glow("entrada", 4), glow("meio", 0), glow("fundo", -4)],
     ambience: { wallColor: "#f0d6d0", floorColor: "#b59a8b", ambient: 0.8 },
   },
 };
+const SEAT_HEIGHT = 1.27; // of the eyes of who sits
+export const benchSeats = ({ bench }: PhotoWall): Seat[] =>
+  [0.8, 0, -0.8].map((along, i) => ({
+    id: `petala-${i + 1}`,
+    x: bench.x,
+    z: bench.z + along,
+    yaw: -Math.PI / 2,
+    eye: SEAT_HEIGHT,
+    exit: { x: bench.x + 1, z: bench.z + along },
+  }));
 export const photoWallIn = (room: { id?: string }): PhotoWall | undefined =>
   WALLS[room.id ?? ""];
