@@ -22,8 +22,15 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { calledName, type BadgeService } from "../../domain/badges";
 import type { ChatService } from "../../domain/chat";
-import { wavedText, type CompanyConnection } from "../../domain/company";
+import {
+  animalName,
+  personColor,
+  wavedText,
+  type CompanyConnection,
+  type Person,
+} from "../../domain/company";
 import type {
   Artist,
   Artwork,
@@ -67,6 +74,8 @@ import PeoplePanel from "./PeoplePanel";
 import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
 import AccountDialog from "./AccountDialog";
+import BadgeDialog from "./BadgeDialog";
+import { useBadges } from "./useBadges";
 import { useChat } from "./useChat";
 import { useCompany } from "./useCompany";
 import { useMural } from "./useMural";
@@ -94,6 +103,7 @@ export default function VisitPage({
   connection,
   chatService,
   muralService,
+  badgeService,
 }: {
   works: Artwork[];
   artists: Artist[];
@@ -112,6 +122,8 @@ export default function VisitPage({
   chatService?: ChatService;
   // Without it, nobody leaves their name in the reception.
   muralService?: MuralService;
+  // Without it, nobody wears a badge.
+  badgeService?: BadgeService;
 }) {
   const { sound, brightRooms, alone } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
@@ -158,8 +170,20 @@ export default function VisitPage({
     here,
     open === "people",
   );
+  const { badges, mine, show } = useBadges(
+    badgeService,
+    chatService?.accounts,
+    company.state?.self,
+    company.state?.people,
+  );
+  // Whose badge is being seen up close.
+  const [wearer, setWearer] = useState<Person | null>(null);
+  const seen = wearer && badges.get(wearer.id);
   const [account, setAccount] = useState(false);
-  const greetings = wavedText(company.waves.filter((p) => !muted.has(p.id)));
+  const greetings = wavedText(
+    company.waves.filter((p) => !muted.has(p.id)),
+    (p) => calledName(animalName(p), badges.get(p.id)),
+  );
   const [seat, setSeat] = useState<Seat | null>(null);
   const { others } = company;
   // On that seat, unless someone took it, or on the closest one.
@@ -305,6 +329,7 @@ export default function VisitPage({
                 !card &&
                 !listing &&
                 !desk &&
+                !seen &&
                 !(account && chat?.accounts)
               }
               brightRooms={brightRooms}
@@ -318,6 +343,8 @@ export default function VisitPage({
                       others: company.others,
                       speech,
                       muted,
+                      badges,
+                      onBadge: setWearer,
                     }
                   : undefined
               }
@@ -437,6 +464,10 @@ export default function VisitPage({
             onAlone={(alone) => preferences.set({ alone })}
             onWave={company.wave}
             onAccount={() => setAccount(true)}
+            badges={badges}
+            mine={mine}
+            onShowBadge={(shown) => void show(shown)}
+            onBadge={setWearer}
           />
         )}
         <MapPanel
@@ -570,6 +601,13 @@ export default function VisitPage({
           accounts={chat.accounts}
           member={chat.member}
           onClose={() => setAccount(false)}
+        />
+      )}
+      {wearer && seen && (
+        <BadgeDialog
+          badge={seen}
+          color={personColor(wearer)}
+          onClose={() => setWearer(null)}
         />
       )}
       {book && <BookDialog book={book} onClose={() => setBook(null)} />}

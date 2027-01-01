@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import Surface from "./Surface";
+import type { Look } from "../domain/badges";
+import { OUTFITS, TeamHead } from "./teamLooks";
 const STEP = 0.7; // metres covered by each step
 // How far the figure has walked, and how much it is walking: 0 still, 1 full.
 // `sitting` goes from 0, on their feet, to 1; `waving` from 0 to 1, with the
@@ -49,12 +51,21 @@ export default function Figure({
   color,
   scarf,
   shadow = true,
+  look,
+  children,
 }: {
   stride: React.RefObject<Stride>;
   color: string;
   scarf: string;
   shadow?: boolean;
+  // One of the team, with their own hair and clothes.
+  look?: Look;
+  // Worn on the body.
+  children?: React.ReactNode;
 }) {
+  const outfit = look
+    ? OUTFITS[look]
+    : { skin: color, top: color, legs: color, collar: scarf };
   const body = useRef<THREE.Group>(null);
   const leftLeg = useRef<THREE.Group>(null);
   const rightLeg = useRef<THREE.Group>(null);
@@ -91,7 +102,7 @@ export default function Figure({
     <group ref={body}>
       <mesh position={[0, 1.5, 0]} castShadow={shadow}>
         <sphereGeometry args={[0.13, 24, 18]} />
-        <Surface color={color} roughness={0.8} />
+        <Surface color={outfit.skin} roughness={0.8} />
       </mesh>
       <mesh
         position={[0, 1.35, 0]}
@@ -99,11 +110,11 @@ export default function Figure({
         castShadow={shadow}
       >
         <torusGeometry args={[0.095, 0.042, 12, 24]} />
-        <Surface color={scarf} roughness={0.9} />
+        <Surface color={outfit.collar} roughness={0.9} />
       </mesh>
       <mesh position={[0, 1.05, 0]} scale={[1, 1, 0.68]} castShadow={shadow}>
         <capsuleGeometry args={[0.18, 0.3, 6, 16]} />
-        <Surface color={color} roughness={0.8} />
+        <Surface color={outfit.top} roughness={0.8} />
       </mesh>
       {(
         [
@@ -119,7 +130,7 @@ export default function Figure({
           position={[...position]}
           radius={radius}
           length={length}
-          color={color}
+          color={knee ? outfit.legs : outfit.top}
           shadow={shadow}
         >
           {knee && (
@@ -129,12 +140,14 @@ export default function Figure({
               position={[0, -0.34, 0]}
               radius={0.074}
               length={0.48}
-              color={color}
+              color={outfit.legs}
               shadow={shadow}
             />
           )}
         </Limb>
       ))}
+      {look && <TeamHead look={look} />}
+      {children}
     </group>
   );
 }

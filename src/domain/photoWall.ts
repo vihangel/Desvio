@@ -17,6 +17,8 @@ export interface PhotoWall {
   work: string;
   x: number;
   photos: WallPhoto[];
+  // The rest of the series, on the wall across the room.
+  opposite: WallPhoto[];
   // The coloured panel with its name. It starts beside the door at the end, goes
   // round the corner and stops at the first photograph.
   panel: {
@@ -61,7 +63,7 @@ const glow = (id: string, z: number): RoomLight => ({
   id: `petala-${id}`,
   kind: "point",
   position: [0, 3.65, z],
-  color: "#ffe3cf",
+  color: "#fff2dc",
   intensity: 12,
   distance: 8,
 });
@@ -80,8 +82,15 @@ const WALLS: Record<string, PhotoWall> = {
     // Clear of who looks at works on the other wall, and of the guided visit.
     bench: { x: -2.95, z: 0, width: 0.62, depth: 2.5 },
     photos: columns([[7], [2, 3], [4, 5], [8], [1, 6], [11, 12]]),
+    opposite: [9, 10].map((photo, i) => ({
+      photo,
+      along: i ? 2.75 : -2.75,
+      y: 1.95,
+      width: 2.5 * RATIO,
+      height: 2.5,
+    })),
     lights: [glow("entrada", 4), glow("meio", 0), glow("fundo", -4)],
-    ambience: { wallColor: "#f0d6d0", floorColor: "#b59a8b", ambient: 0.8 },
+    ambience: { wallColor: "#1d5c3f", floorColor: "#c9a873", ambient: 1 },
   },
 };
 const SEAT_HEIGHT = 1.27; // of the eyes of who sits

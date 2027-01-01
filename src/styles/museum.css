@@ -862,3 +862,32 @@
 .room-works li > a small {
   color: var(--color-muted);
 }
+/* Badges: the button beside a name, and the card up close. */
+.museum-people-panel .person-name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+.museum-people-panel .see-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+}
+.museum-people-panel .see-badge + .wave {
+  margin-left: 0;
+}
+.modal-badge {
+  width: min(400px, 100%);
+}
+.modal-badge img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 8px 16px #0004);
+}

@@ -18,7 +18,7 @@ export const PRIVACY: Policy = {
   title: ["Política de", "privacidade"],
   intro:
     "Dá para visitar o museu inteiro sem conta e sem dizer quem você é. Aqui está o que guardamos quando você escolhe participar, por quanto tempo, e como apagar.",
-  updated: "31 de dezembro de 2026",
+  updated: "1º de janeiro de 2027",
   sections: [
     {
       id: "visita",
@@ -37,8 +37,8 @@ export const PRIVACY: Policy = {
       title: "Quem cria uma conta para conversar",
       body: [
         [
-          "Guardamos seu nome, seu e-mail e sua senha, em uma forma que ninguém consegue ler. Só a curadoria vê o nome e o e-mail.",
-          "No museu, as outras pessoas veem apenas o nome de animal e o que você escreve.",
+          "Guardamos seu nome, seu e-mail e sua senha, em uma forma que ninguém consegue ler. O e-mail, só a curadoria vê.",
+          "No museu, as outras pessoas veem o nome de animal e o que você escreve. O nome da conta só aparece se você escolher mostrar o crachá, e dá para guardar o crachá quando quiser.",
           "As mensagens somem da sala em 30 minutos e são apagadas do banco de dados depois de um dia, quando alguém volta a escrever.",
           "Um código feito a partir da sua conexão, que não mostra o endereço dela, fica junto da mensagem para impedir abusos.",
         ],

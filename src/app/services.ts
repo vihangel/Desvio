@@ -9,6 +9,8 @@ import { SupabaseCollectionRepository } from "../infrastructure/supabase/Supabas
 import { SupabaseMediaService } from "../infrastructure/supabase/SupabaseMediaService";
 import { LocalChat } from "../infrastructure/local/LocalChat";
 import { SupabaseChat } from "../infrastructure/supabase/SupabaseChat";
+import { LocalBadges } from "../infrastructure/local/LocalBadges";
+import { SupabaseBadges } from "../infrastructure/supabase/SupabaseBadges";
 import { LocalMural } from "../infrastructure/local/LocalMural";
 import { SupabaseMural } from "../infrastructure/supabase/SupabaseMural";
 import { LocalCompany } from "../infrastructure/local/LocalCompany";
@@ -80,6 +82,12 @@ export const chat =
   dataMode === "demo"
     ? new LocalChat(() => window.localStorage)
     : remoteClient && new SupabaseChat(remoteClient);
+
+// What the people in the museum wear: see domain/badges.ts.
+export const badges =
+  chat instanceof LocalChat
+    ? new LocalBadges(chat.accounts, () => window.localStorage)
+    : remoteClient && new SupabaseBadges(remoteClient);
 
 // The names visitors leave in the reception, and their approval in the admin.
 export const mural =

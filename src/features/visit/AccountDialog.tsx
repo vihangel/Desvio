@@ -108,8 +108,8 @@ export default function AccountDialog({
         <>
           <h2 id="account-title">Como você se chama?</h2>
           <p>
-            Você já entrou com {member.email}. Só a curadoria vê seu nome e seu
-            e-mail; no museu, você continua com o nome de animal.
+            Você já entrou com {member.email}. Seu nome só aparece no museu se
+            você escolher mostrar o crachá. O e-mail, só a curadoria vê.
           </p>
           <form
             onSubmit={submit(async () => {
@@ -128,11 +128,11 @@ export default function AccountDialog({
     return (
       <>
         <h2 id="account-title">
-          {creating ? "Crie uma conta para escrever" : "Entre para escrever"}
+          {creating ? "Crie sua conta do museu" : "Entre na sua conta"}
         </h2>
         <p>
           {creating
-            ? "Ler e passear não pedem conta. No museu, todo mundo continua vendo só o seu nome de animal."
+            ? "Com ela, você escreve na conversa e pode usar um crachá. Seu nome só aparece no museu se você escolher mostrar o crachá."
             : "Use o e-mail e a senha da sua conta."}
         </p>
         <form
@@ -193,7 +193,7 @@ export default function AccountDialog({
         </form>
         {creating && (
           <p className="account-note">
-            O museu guarda seu nome e seu e-mail enquanto a conta existir. Só a
+            O museu guarda seu nome e seu e-mail enquanto a conta existir. A
             curadoria vê os dois, para cuidar da conversa. Você pode apagar a
             conta quando quiser.{" "}
             <a href={routes.privacy} target="_blank" rel="noopener">

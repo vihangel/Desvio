@@ -15,6 +15,7 @@ import { publicWorks } from "./domain/setWorks";
 import { useNavigation } from "./app/useNavigation";
 import { useCollection } from "./app/useCollection";
 import {
+  badges,
   collectionRepository,
   artistRepository,
   loadLinsckerPreview,
@@ -210,6 +211,7 @@ export default function App() {
                 onAbout={() => navigate("about")}
                 connection={company}
                 chatService={chat}
+                badgeService={badges}
                 muralService={mural}
               />
             )}

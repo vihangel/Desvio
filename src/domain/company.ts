@@ -139,9 +139,12 @@ export const TICK = 250;
 // Milliseconds between two steps of someone walking.
 export const STEP_INTERVAL = 500;
 // What the visitor reads when others wave at them.
-export function wavedText(people: Person[]) {
+export function wavedText(
+  people: Person[],
+  nameOf: (person: Person) => string = animalName,
+) {
   if (!people.length) return "";
-  const last = animalName(people[people.length - 1]);
+  const last = nameOf(people[people.length - 1]);
   const more = people.length - 1;
   if (!more) return `${last} acenou para você`;
   return `${last} e mais ${more} ${more === 1 ? "pessoa" : "pessoas"} acenaram para você`;

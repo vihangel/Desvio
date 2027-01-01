@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Billboard, Html, Text } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import type { Badge } from "../domain/badges";
 import {
   animalName,
   GESTURE_TIME,
@@ -13,6 +14,7 @@ import { seatAt, type FloorPlan } from "../domain/floorPlan";
 import { prefersReducedMotion } from "../shared/motion";
 import Figure, { SITTING_DROP, type Stride } from "./Figure";
 import { turnTowards } from "./Walk";
+import WornBadge from "./WornBadge";
 const INK = "#2b2724";
 const WALKING_SPEED = 3.2; // metres a second, as in Player
 // Beyond this between two steps, they went somewhere through the menu.
@@ -26,6 +28,9 @@ export interface Company {
   speech?: ReadonlyMap<string, string>;
   // Those the visitor silenced: they are not seen waving either.
   muted?: ReadonlySet<string>;
+  // What each one wears, and a way to see it up close.
+  badges?: ReadonlyMap<string, Badge>;
+  onBadge?: (person: Person) => void;
 }
 function OtherPerson({
   person,
@@ -33,8 +38,12 @@ function OtherPerson({
   said,
   muted,
   plan,
+  badge,
+  onBadge,
 }: {
   person: Person;
+  badge?: Badge;
+  onBadge?: Company["onBadge"];
   plan: FloorPlan;
   said?: string;
   muted: boolean;
@@ -122,22 +131,46 @@ function OtherPerson({
           color={personColor(person)}
           scarf={INK}
           shadow={false}
-        />
+          look={badge?.look}
+        >
+          {badge && (
+            <WornBadge
+              badge={badge}
+              color={personColor(person)}
+              onOpen={onBadge && (() => onBadge(person))}
+            />
+          )}
+        </Figure>
       </group>
       <group ref={caption}>
-        <Billboard position={[0, 1.84, 0]}>
+        <Billboard position={[0, badge ? 1.9 : 1.84, 0]}>
           <Text
-            fontSize={0.13}
+            anchorY={badge ? "bottom" : "middle"}
+            fontSize={badge ? 0.1 : 0.13}
             color={INK}
-            outlineWidth={0.03}
+            outlineWidth={badge ? 0.022 : 0.03}
             outlineColor="#fffaf3"
           >
-            {animalName(person)}
+            {badge?.name ?? animalName(person)}
           </Text>
+          {badge && (
+            <Text
+              anchorY="top"
+              textAlign="center"
+              maxWidth={0.85}
+              fontSize={0.05}
+              lineHeight={1.15}
+              color={INK}
+              outlineWidth={0.014}
+              outlineColor="#fffaf3"
+            >
+              {badge.title ?? animalName(person)}
+            </Text>
+          )}
         </Billboard>
         {said && (
           <Html
-            position={[0, 2, 0]}
+            position={[0, badge ? 2.05 : 2, 0]}
             zIndexRange={[4, 0]}
             style={{ pointerEvents: "none" }}
           >
@@ -150,12 +183,23 @@ function OtherPerson({
     </group>
   );
 }
+// Silenced visitors are not read on their badges either.
+const wornBy = (
+  { id }: Person,
+  badges: Company["badges"],
+  muted: Company["muted"],
+) => {
+  const badge = badges?.get(id);
+  return badge?.look || !muted?.has(id) ? badge : undefined;
+};
 // The other visitors in the same space.
 export default function OtherPeople({
   here,
   others,
   speech,
   muted,
+  badges,
+  onBadge,
   plan,
 }: Company & { plan: FloorPlan }) {
   return here.map((person) => (
@@ -166,6 +210,8 @@ export default function OtherPeople({
       plan={plan}
       said={speech?.get(person.id)}
       muted={!!muted?.has(person.id)}
+      badge={wornBy(person, badges, muted)}
+      onBadge={onBadge}
     />
   ));
 }

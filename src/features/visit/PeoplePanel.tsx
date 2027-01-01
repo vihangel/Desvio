@@ -1,4 +1,5 @@
-import { Hand, Users } from "lucide-react";
+import { Hand, IdCard, Users } from "lucide-react";
+import { calledName, type Badge, type MyBadge } from "../../domain/badges";
 import { animalName, personColor, type Person } from "../../domain/company";
 import type { CompanyState } from "../../domain/companySession";
 import Conversation from "./Conversation";
@@ -6,9 +7,13 @@ import type { Chat } from "./useChat";
 const Name = ({
   person,
   note,
+  badge,
   onWave,
+  onBadge,
 }: {
   person: Person;
+  badge?: Badge;
+  onBadge: (person: Person) => void;
   note: string;
   onWave?: (to: Person) => void;
 }) => (
@@ -18,12 +23,26 @@ const Name = ({
       style={{ background: personColor(person) }}
       aria-hidden="true"
     />
-    <b>{animalName(person)}</b> <small>{note}</small>
+    <span className="person-name">
+      <b>{calledName(animalName(person), badge)}</b>{" "}
+      <small>{badge?.title ?? note}</small>
+    </span>
+    {badge && (
+      <button
+        type="button"
+        className="see-badge"
+        aria-label={`Ver o crachá de ${badge.name}`}
+        title="Ver o crachá"
+        onClick={() => onBadge(person)}
+      >
+        <IdCard size={20} aria-hidden="true" />
+      </button>
+    )}
     {onWave && (
       <button
         type="button"
         className="wave"
-        aria-label={`Acenar para ${animalName(person)}`}
+        aria-label={`Acenar para ${calledName(animalName(person), badge)}`}
         onClick={() => onWave(person)}
       >
         <Hand size={16} aria-hidden="true" /> Acenar
@@ -42,6 +61,10 @@ export default function PeoplePanel({
   onAlone,
   onWave,
   onAccount,
+  badges,
+  mine,
+  onShowBadge,
+  onBadge,
 }: {
   state: CompanyState | null;
   alone: boolean;
@@ -54,6 +77,11 @@ export default function PeoplePanel({
   // At everyone in the same space, without `to`.
   onWave: (to?: Person) => void;
   onAccount: () => void;
+  badges: ReadonlyMap<string, Badge>;
+  // The visitor's own, even when it is not shown.
+  mine: MyBadge | null;
+  onShowBadge: (shown: boolean) => void;
+  onBadge: (person: Person) => void;
 }) {
   const { status, self, people = [], here = [] } = state ?? {};
   // Not connected, or not yet: nothing to show or choose.
@@ -98,23 +126,55 @@ export default function PeoplePanel({
                 <Conversation
                   chat={chat}
                   self={self.id}
+                  badges={badges}
                   onAccount={onAccount}
                 />
               )}
               <ul>
-                {self && <Name person={self} note="você" />}
+                {self && (
+                  <Name
+                    person={self}
+                    note="você"
+                    badge={badges.get(self.id)}
+                    onBadge={onBadge}
+                  />
+                )}
                 {people.map((person) => {
                   const near = here.some((p) => p.id === person.id);
                   return (
                     <Name
                       key={person.id}
                       person={person}
+                      badge={badges.get(person.id)}
+                      onBadge={onBadge}
                       note={near ? "neste espaço" : "em outro espaço"}
                       onWave={near ? onWave : undefined}
                     />
                   );
                 })}
               </ul>
+              {mine?.badge ? (
+                <button
+                  type="button"
+                  className="wave wave-all"
+                  onClick={() => onShowBadge(!mine.shown)}
+                >
+                  <IdCard size={16} aria-hidden="true" />{" "}
+                  {mine.shown
+                    ? "Guardar meu crachá"
+                    : "Mostrar meu nome num crachá"}
+                </button>
+              ) : (
+                chat?.accounts && (
+                  <button
+                    type="button"
+                    className="wave wave-all"
+                    onClick={onAccount}
+                  >
+                    <IdCard size={16} aria-hidden="true" /> Quero um crachá
+                  </button>
+                )
+              )}
               {here.length > 1 && (
                 <button
                   type="button"
@@ -127,8 +187,8 @@ export default function PeoplePanel({
               )}
               <p>
                 {!people.length && "Por enquanto, só você está aqui. "}
-                Os nomes são sorteados, e o museu não guarda por onde você
-                andou.
+                Os nomes de animal são sorteados, e o museu não guarda por onde
+                você andou.
               </p>
             </>
           )}

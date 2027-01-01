@@ -1,4 +1,5 @@
 import { Suspense, useMemo } from "react";
+import * as THREE from "three";
 import { RoundedBox, Text } from "@react-three/drei";
 import type { Artwork } from "../../domain/entities";
 import type { PhotoWall as Layout, WallPhoto } from "../../domain/photoWall";
@@ -9,6 +10,7 @@ import { ModelBoundary } from "../BakedSpace";
 import { shrinkTexture } from "../textures";
 import Surface from "../Surface";
 import { usePicture } from "../usePicture";
+import Garden from "./Garden";
 // The colours of the photographs: leaves, backdrop and petals.
 const LEAF = "#17593a";
 const SUN = "#f4cb2e";
@@ -60,6 +62,8 @@ function Flower() {
     </group>
   );
 }
+// The white edge around each photograph.
+const FRAME = 0.05;
 const LONGEST = 230;
 // What fits on the wall: the first sentence. The rest is in the work's sheet.
 const opening = (text: string) => {
@@ -168,21 +172,29 @@ const FALLEN = [
   [4.5, 3.4, 0.9, 1],
   [2.9, 2.1, 5.6, 0.7],
 ];
+// A rug in the shape of a flower.
+const RUG = new THREE.Shape(
+  Array.from({ length: 128 }, (_, i) => {
+    const turn = (i * Math.PI * 2) / 128;
+    const away = 1.5 + 0.45 * Math.sqrt(Math.abs(Math.cos(turn * 4)));
+    return new THREE.Vector2(Math.cos(turn) * away, Math.sin(turn) * away);
+  }),
+);
 function Bench({ bench: { x, z, width, depth } }: { bench: Layout["bench"] }) {
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0.25, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.95, 56]} />
-        <Surface color="#dcae2a" roughness={1} />
+      <mesh position={[0.25, 0.016, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <shapeGeometry args={[RUG, 1]} />
+        <Surface color={PETAL} roughness={1} />
       </mesh>
       {/* Its shade on the rug. */}
       <mesh
-        position={[0, 0.012, 0]}
+        position={[0, 0.02, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         scale={[width * 0.72, depth * 0.56, 1]}
       >
         <circleGeometry args={[1, 40]} />
-        <meshBasicMaterial color="#5a420c" transparent opacity={0.28} />
+        <meshBasicMaterial color="#4a4636" transparent opacity={0.28} />
       </mesh>
       {[-1, 1].map((side) => (
         <mesh key={side} position={[0, 0.15, side * (depth / 2 - 0.35)]}>
@@ -202,7 +214,7 @@ function Bench({ bench: { x, z, width, depth } }: { bench: Layout["bench"] }) {
           smoothness={3}
           position={[0, 0.4, (n * depth) / 3]}
         >
-          <Surface color="#1f6e48" roughness={0.95} />
+          <Surface color="#7d5cc0" roughness={0.95} />
         </RoundedBox>
       ))}
     </group>
@@ -211,14 +223,34 @@ function Bench({ bench: { x, z, width, depth } }: { bench: Layout["bench"] }) {
 export default function PhotoWall({
   wall,
   work,
+  alone,
   onSelect,
 }: {
   wall: Layout;
   work?: Artwork;
+  // Without other works, the whole room is its set.
+  alone: boolean;
   onSelect?: (work: Artwork) => void;
 }) {
   const album = albumOf(wall.work);
   if (!album) return null;
+  const hang = (photo: WallPhoto) => (
+    <group key={photo.photo} position={[photo.along, photo.y, 0]}>
+      <mesh position={[0, 0, -0.008]}>
+        <planeGeometry args={[photo.width + FRAME, photo.height + FRAME]} />
+        <meshBasicMaterial color={PETAL} toneMapped={false} />
+      </mesh>
+      <ModelBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Print
+            src={fileOf(album.photos[photo.photo - 1].src, photo)}
+            width={photo.width}
+            height={photo.height}
+          />
+        </Suspense>
+      </ModelBoundary>
+    </group>
+  );
   return (
     <>
       <group
@@ -231,25 +263,15 @@ export default function PhotoWall({
       >
         <TitlePanel wall={wall} work={work} />
         <group position={[wall.x, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          {wall.photos.map((photo) => (
-            <group key={photo.photo} position={[photo.along, photo.y, 0]}>
-              <mesh position={[0, 0, -0.008]}>
-                <planeGeometry args={[photo.width, photo.height]} />
-                <meshBasicMaterial color="#e3b91f" toneMapped={false} />
-              </mesh>
-              <ModelBoundary fallback={null}>
-                <Suspense fallback={null}>
-                  <Print
-                    src={fileOf(album.photos[photo.photo - 1].src, photo)}
-                    width={photo.width}
-                    height={photo.height}
-                  />
-                </Suspense>
-              </ModelBoundary>
-            </group>
-          ))}
+          {wall.photos.map(hang)}
         </group>
+        {alone && (
+          <group position={[-4.74, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            {wall.opposite.map(hang)}
+          </group>
+        )}
       </group>
+      <Garden wall={alone} />
       <Bench bench={wall.bench} />
       {FALLEN.map(([x, z, turn, size]) => (
         <mesh

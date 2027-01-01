@@ -34,6 +34,7 @@ export default function RoomSet({
       <PhotoWall
         wall={wall}
         work={works.find((w) => w.id === wall.work)}
+        alone={works.every((w) => w.id === wall.work)}
         onSelect={active ? onSelect : undefined}
       />
     );

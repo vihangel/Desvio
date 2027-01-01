@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, UserRound, VolumeX } from "lucide-react";
+import { calledName, type Badge } from "../../domain/badges";
 import { MESSAGE_LENGTH, speaker } from "../../domain/chat";
 import type { Chat } from "./useChat";
 // What people in this space are saying, and a line to answer.
 export default function Conversation({
   chat: { messages, say, mute, accounts, member },
   self,
+  badges,
   onAccount,
 }: {
   chat: Chat;
   self: string;
+  badges: ReadonlyMap<string, Badge>;
   // Opens what is needed to have an account, or to leave it.
   onAccount: () => void;
 }) {
@@ -34,7 +37,8 @@ export default function Conversation({
       <h3>Conversa neste espaço</h3>
       <ul ref={list} role="log" aria-label="Mensagens" tabIndex={0}>
         {messages.map((m) => {
-          const { name, color } = speaker(m);
+          const { name: animal, color } = speaker(m);
+          const name = calledName(animal, badges.get(m.person));
           const mine = m.person === self;
           return (
             <li key={m.id}>
