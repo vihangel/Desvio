@@ -361,3 +361,15 @@ header {
   margin: 0;
   line-height: 1.7;
 }
+@media (min-width: 900px) {
+  .a11y-panel {
+    width: min(820px, 100%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .a11y-panel > :is(.a11y-panel-header, .a11y-sizes, .link-button) {
+    grid-column: 1 / -1;
+  }
+  .a11y-panel > .link-button {
+    justify-self: start;
+  }
+}

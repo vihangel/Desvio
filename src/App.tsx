@@ -24,7 +24,13 @@ import {
   chat,
   company,
   mural,
+  survey,
 } from "./app/services";
+import { useMember } from "./app/useMember";
+import { visitMemory } from "./shared/visitMemory";
+import AccountDialog from "./features/visit/AccountDialog";
+import SurveyDialog from "./features/survey/SurveyDialog";
+import VisitInvite from "./features/survey/VisitInvite";
 import AdminArea from "./app/AdminArea";
 import DismissibleAlert from "./shared/DismissibleAlert";
 import Header from "./shared/Header";
@@ -64,6 +70,15 @@ export default function App() {
     // An account that only writes in the chat sees the same as everyone else.
     auth.role ? `${auth.userId}:${auth.role}:${artistId}` : "visitor",
   );
+  const accounts = chat?.accounts;
+  const member = useMember(accounts);
+  const [dialog, setDialog] = useState<"account" | "survey" | null>(null);
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const openAccount = accounts && (() => setDialog("account"));
+  const openSurvey = survey && (() => setDialog("survey"));
+  // Undefined while the account's permissions are on their way.
+  const staff =
+    !authService || auth.userId || auth.error ? !!auth.role : undefined;
   const [selected, setSelected] = useState<Artwork | null>(null);
   const [guided, setGuided] = useState(false);
   const close = useCallback(() => setSelected(null), []);
@@ -90,7 +105,17 @@ export default function App() {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <Header go={navigate} current={page} />
+      <Header
+        go={navigate}
+        current={page}
+        account={
+          openAccount && {
+            name: member?.name ?? undefined,
+            signedIn: !!member,
+            onOpen: openAccount,
+          }
+        }
+      />
       <VLibras enabled={prefs.libras} onError={librasFailed} />
       {librasError && (
         <DismissibleAlert
@@ -205,7 +230,7 @@ export default function App() {
                 rooms={snapshot.rooms}
                 books={booksOf(snapshot.exhibition)}
                 onSelect={setSelected}
-                disabled={!!selected || catalogue !== null}
+                disabled={!!selected || catalogue !== null || !!dialog}
                 onCatalogue={openCatalogue}
                 initialGuided={guided}
                 onAbout={() => navigate("about")}
@@ -213,6 +238,15 @@ export default function App() {
                 chatService={chat}
                 badgeService={badges}
                 muralService={mural}
+                onAccount={openAccount}
+                invite={(busy) => (
+                  <VisitInvite
+                    busy={busy}
+                    signedIn={member === undefined ? undefined : !!member}
+                    onAccount={openAccount}
+                    onSurvey={openSurvey}
+                  />
+                )}
               />
             )}
             {page === "preview" && LocalPreviewPage && (
@@ -273,6 +307,23 @@ export default function App() {
           onClose={close}
           onCatalogue={openCatalogue}
         />
+      )}
+      {dialog === "account" && accounts && (
+        <AccountDialog
+          accounts={accounts}
+          member={member ?? null}
+          initialForm="enter"
+          staff={staff}
+          onAdmin={() => {
+            closeDialog();
+            navigate("admin");
+          }}
+          onSurvey={visitMemory.answered() ? undefined : openSurvey}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog === "survey" && survey && (
+        <SurveyDialog service={survey} onClose={closeDialog} />
       )}
       {catalogue !== null && (
         <Suspense fallback={null}>

@@ -63,56 +63,60 @@ function Piece({ item, contact }: { item: ShopItem; contact?: ShopContact }) {
   const [shown, setShown] = useState(item.photos[0]);
   const shelf = SHOP_SHELVES.find((s) => s.value === item.shelf)!;
   return (
-    <>
-      <img className="shop-picture" src={shown.image} alt={shown.alt} />
-      {item.photos.length > 1 && (
-        <ul className="shop-photos">
-          {item.photos.map((photo) => (
-            <li key={photo.image}>
-              <button
-                aria-pressed={photo === shown}
-                onClick={() => setShown(photo)}
-              >
-                <img src={photo.image} alt="" />
-                <span>{photo.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <small>{shelf.label.toUpperCase()}</small>
-      <h2>{item.name}</h2>
-      <p className="shop-price">
-        <b>{shopPrice(item)}</b>
-        {item.price !== undefined && " · valor simbólico, por enquanto"}
-      </p>
-      <p>{item.text}</p>
-      <Trial />
-      {contact ? (
-        <>
-          <a
-            className="primary"
-            href={interestLink(item, shown, contact)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={17} aria-hidden="true" /> Tenho interesse
-          </a>
-          <p className="desk-note">
-            {"whatsapp" in contact
-              ? "Abre o WhatsApp com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."
-              : "Abre seu e-mail com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."}
-          </p>
-        </>
-      ) : (
-        <p className="desk-note">
-          As encomendas pelo WhatsApp do museu abrem em breve.
+    <div className="shop-piece">
+      <div>
+        <img className="shop-picture" src={shown.image} alt={shown.alt} />
+        {item.photos.length > 1 && (
+          <ul className="shop-photos">
+            {item.photos.map((photo) => (
+              <li key={photo.image}>
+                <button
+                  aria-pressed={photo === shown}
+                  onClick={() => setShown(photo)}
+                >
+                  <img src={photo.image} alt="" />
+                  <span>{photo.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <small>{shelf.label.toUpperCase()}</small>
+        <h2>{item.name}</h2>
+        <p className="shop-price">
+          <b>{shopPrice(item)}</b>
+          {item.price !== undefined && " · valor simbólico, por enquanto"}
         </p>
-      )}
-      <p className="desk-note">
-        As imagens mostram como a peça deve ficar. {shelf.goesTo}
-      </p>
-    </>
+        <p>{item.text}</p>
+        <Trial />
+        {contact ? (
+          <>
+            <a
+              className="primary"
+              href={interestLink(item, shown, contact)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={17} aria-hidden="true" /> Tenho interesse
+            </a>
+            <p className="desk-note">
+              {"whatsapp" in contact
+                ? "Abre o WhatsApp com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."
+                : "Abre seu e-mail com a mensagem pronta para o museu. Nada é cobrado, e você não assume compromisso."}
+            </p>
+          </>
+        ) : (
+          <p className="desk-note">
+            As encomendas pelo WhatsApp do museu abrem em breve.
+          </p>
+        )}
+        <p className="desk-note">
+          As imagens mostram como a peça deve ficar. {shelf.goesTo}
+        </p>
+      </div>
+    </div>
   );
 }
 

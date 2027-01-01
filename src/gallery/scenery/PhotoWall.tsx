@@ -156,22 +156,6 @@ function TitlePanel({
     </>
   );
 }
-// On the floor, as if they had fallen from the photographs: where each one is,
-// how it is turned and its size.
-const FALLEN = [
-  [4.3, -2.9, 0.4, 1],
-  [3.7, -2.2, 2.1, 0.8],
-  [4.5, -1.5, 1.2, 1.1],
-  [3.2, -1.1, 3.3, 0.7],
-  [4.1, -0.3, 5.1, 0.9],
-  [4.5, 0.6, 0.2, 1],
-  [3.5, 0.9, 4.2, 0.8],
-  [2.6, 0.2, 2.7, 0.7],
-  [4.2, 1.8, 1.7, 1.1],
-  [3.8, 2.7, 3.9, 0.8],
-  [4.5, 3.4, 0.9, 1],
-  [2.9, 2.1, 5.6, 0.7],
-];
 // A rug in the shape of a flower.
 const RUG = new THREE.Shape(
   Array.from({ length: 128 }, (_, i) => {
@@ -273,17 +257,6 @@ export default function PhotoWall({
       </group>
       <Garden wall={alone} />
       <Bench bench={wall.bench} />
-      {FALLEN.map(([x, z, turn, size]) => (
-        <mesh
-          key={`${x}:${z}`}
-          position={[x, 0.014, z]}
-          rotation={[-Math.PI / 2, 0, turn]}
-          scale={[0.07 * size, 0.15 * size, 1]}
-        >
-          <circleGeometry args={[1, 18]} />
-          <Surface color={PETAL} roughness={0.9} />
-        </mesh>
-      ))}
     </>
   );
 }

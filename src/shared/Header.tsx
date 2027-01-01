@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Accessibility } from "lucide-react";
+import { Accessibility, UserRound } from "lucide-react";
 import type { Page } from "../app/routes";
 import AccessibilityPanel from "./AccessibilityPanel";
 import AppLink from "./AppLink";
@@ -15,9 +15,12 @@ const items: [Page, string][] = [
 export default function Header({
   go,
   current,
+  account,
 }: {
   go: (page: Page) => void;
   current?: Page | "not_found";
+  // Entering, or the account of whoever did. Without it, there are none.
+  account?: { name?: string; signedIn: boolean; onOpen: () => void };
 }) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -64,6 +67,22 @@ export default function Header({
           ))}
         </ul>
       </nav>
+      {account && (
+        <button
+          className="account-button"
+          aria-haspopup="dialog"
+          aria-label={account.signedIn ? "Sua conta" : "Entrar"}
+          data-signed-in={account.signedIn}
+          onClick={account.onOpen}
+        >
+          <UserRound size={20} aria-hidden="true" />
+          <span>
+            {account.signedIn
+              ? (account.name?.split(" ")[0] ?? "Sua conta")
+              : "Entrar"}
+          </span>
+        </button>
+      )}
       <button
         className="a11y-button"
         aria-label="Acessibilidade"

@@ -67,7 +67,8 @@ export class SupabaseAuthService implements AuthService {
     if (error) throw error;
   }
   async signOut() {
-    const { error } = await this.client.auth.signOut();
+    // Only here: by default it would close the session on every other device.
+    const { error } = await this.client.auth.signOut({ scope: "local" });
     if (error) throw error;
   }
 }

@@ -8,6 +8,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  type ReactNode,
 } from "react";
 import {
   Armchair,
@@ -73,7 +74,6 @@ import MobileJoystick from "./MobileJoystick";
 import PeoplePanel from "./PeoplePanel";
 import RoomTextsDialog from "./RoomTextsDialog";
 import TourPanel from "./TourPanel";
-import AccountDialog from "./AccountDialog";
 import BadgeDialog from "./BadgeDialog";
 import { useBadges } from "./useBadges";
 import { useChat } from "./useChat";
@@ -104,6 +104,8 @@ export default function VisitPage({
   chatService,
   muralService,
   badgeService,
+  onAccount,
+  invite,
 }: {
   works: Artwork[];
   artists: Artist[];
@@ -124,6 +126,10 @@ export default function VisitPage({
   muralService?: MuralService;
   // Without it, nobody wears a badge.
   badgeService?: BadgeService;
+  // Entering or seeing the account; without it, there are none.
+  onAccount?: () => void;
+  // An invitation for a quiet moment of the visit.
+  invite?: (busy: boolean) => ReactNode;
 }) {
   const { sound, brightRooms, alone } = usePreferences();
   const [focusedVideo, setFocusedVideo] = useState<Artwork | null>(null);
@@ -179,7 +185,6 @@ export default function VisitPage({
   // Whose badge is being seen up close.
   const [wearer, setWearer] = useState<Person | null>(null);
   const seen = wearer && badges.get(wearer.id);
-  const [account, setAccount] = useState(false);
   const greetings = wavedText(
     company.waves.filter((p) => !muted.has(p.id)),
     (p) => calledName(animalName(p), badges.get(p.id)),
@@ -292,6 +297,9 @@ export default function VisitPage({
     if (guided) setWalking(false);
     else if (current) goToStop(index);
   };
+  // Something is open over the scene.
+  const occupied =
+    disabled || reading || !!book || !!card || listing || !!desk || !!seen;
   return (
     <main className="viewer" aria-labelledby="visit-title">
       <h1 id="visit-title" className="sr-only">
@@ -322,16 +330,7 @@ export default function VisitPage({
               seat={seat}
               onSit={sit}
               onStand={stand}
-              enabled={
-                !disabled &&
-                !reading &&
-                !book &&
-                !card &&
-                !listing &&
-                !desk &&
-                !seen &&
-                !(account && chat?.accounts)
-              }
+              enabled={!occupied}
               brightRooms={brightRooms}
               guided={guided}
               onArrive={arrive}
@@ -463,7 +462,7 @@ export default function VisitPage({
             onToggle={() => toggle("people")}
             onAlone={(alone) => preferences.set({ alone })}
             onWave={company.wave}
-            onAccount={() => setAccount(true)}
+            onAccount={onAccount}
             badges={badges}
             mine={mine}
             onShowBadge={(shown) => void show(shown)}
@@ -596,13 +595,7 @@ export default function VisitPage({
         virar · A D para o lado · Arraste para olhar · Clique nas obras ou use
         “Obras desta sala”
       </p>
-      {account && chat?.accounts && (
-        <AccountDialog
-          accounts={chat.accounts}
-          member={chat.member}
-          onClose={() => setAccount(false)}
-        />
-      )}
+      {invite?.(occupied || open !== null || guided)}
       {wearer && seen && (
         <BadgeDialog
           badge={seen}

@@ -122,13 +122,13 @@ describe("badges in the database", () => {
       shown: false,
     });
   });
-  it("takes visitors' badges away with a block or with the chat", async () => {
+  it("takes visitors' badges away with a block, and not with the chat", async () => {
     await wear("ana", "c", true);
     await wear("angel", "b");
     await db.exec(
       "reset role; update public.desvio_chat_settings set enabled=false",
     );
-    expect(await seen("b", "c")).toMatchObject([{ name: "Angel" }]);
+    expect(await seen("b", "c")).toHaveLength(2);
     await db.exec(
       "reset role; update public.desvio_chat_settings set enabled=true; update public.desvio_chat_members set blocked_at=now()",
     );

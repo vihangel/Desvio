@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { AuthService } from "../../domain/auth";
 import { routes } from "../../app/routes";
 import GatePage from "../../shared/GatePage";
+import { visitMemory } from "../../shared/visitMemory";
 import { useFormSubmit } from "./useFormSubmit";
 function EmailInput({
   value,
@@ -41,6 +42,7 @@ function SignInForm({
       onSubmit={submit(async () => {
         try {
           await service.signIn(email, password);
+          visitMemory.keepEmail(email);
         } finally {
           setPassword("");
         }
@@ -121,7 +123,7 @@ export default function AdminLogin({
   onExit: () => void;
 }) {
   const [forgot, setForgot] = useState(false);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(visitMemory.email);
   return (
     <GatePage>
       {signedIn ? (

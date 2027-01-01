@@ -11,6 +11,8 @@ import { LocalChat } from "../infrastructure/local/LocalChat";
 import { SupabaseChat } from "../infrastructure/supabase/SupabaseChat";
 import { LocalBadges } from "../infrastructure/local/LocalBadges";
 import { SupabaseBadges } from "../infrastructure/supabase/SupabaseBadges";
+import { LocalSurvey } from "../infrastructure/local/LocalSurvey";
+import { SupabaseSurvey } from "../infrastructure/supabase/SupabaseSurvey";
 import { LocalMural } from "../infrastructure/local/LocalMural";
 import { SupabaseMural } from "../infrastructure/supabase/SupabaseMural";
 import { LocalCompany } from "../infrastructure/local/LocalCompany";
@@ -94,6 +96,12 @@ export const mural =
   dataMode === "demo"
     ? new LocalMural(() => window.localStorage)
     : remoteClient && new SupabaseMural(remoteClient);
+
+// Who visits, by what they choose to tell, and the totals in the admin.
+export const survey =
+  dataMode === "demo"
+    ? new LocalSurvey(() => window.localStorage)
+    : remoteClient && new SupabaseSurvey(remoteClient);
 
 const localDraftKey = "desvio:collection:v3";
 export function hasLocalDraft() {

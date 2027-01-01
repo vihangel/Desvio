@@ -21,14 +21,18 @@ header nav a:is([aria-current="page"], [aria-current="true"]) {
   header {
     position: relative;
   }
+  header nav {
+    gap: 6px;
+  }
   .nav-visit,
   .nav-toggle {
     display: inline-flex;
     text-decoration: none;
     min-height: 40px;
     align-items: center;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 14px;
+    white-space: nowrap;
   }
   .nav-toggle {
     border: 1px solid var(--color-border) !important;
@@ -63,5 +67,59 @@ header nav a:is([aria-current="page"], [aria-current="true"]) {
   }
   .nav-desktop-only {
     display: none;
+  }
+}
+/* Entering, or the account of whoever did: on phones, only the drawing. */
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin: 0 12px 0 auto;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.account-button:hover {
+  border-color: var(--color-ink);
+}
+.account-button[data-signed-in="true"] {
+  background: var(--color-ink);
+  color: #fff;
+}
+.account-button span {
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .account-button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .account-button span {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .account-button {
+    width: 40px;
+    min-height: 40px;
+    margin: 0 8px;
+  }
+}
+/* No room for everything: the museum goes back into the menu. */
+@media (max-width: 374px) {
+  .nav-visit {
+    display: none;
+  }
+  .nav-desktop-only {
+    display: block;
   }
 }

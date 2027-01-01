@@ -71,6 +71,7 @@ Para instalar em outro banco vazio, execute todos os arquivos de `supabase/migra
 - `20261226090000_desvio_chat_accounts.sql`: **aplicada em 25/12/2026**. Escrever na conversa passa a exigir conta. Depende da anterior. No painel do Supabase, em Authentication, deixe ligado "Allow new users to sign up" e desligue "Confirm email". A concessão inicial de administração deixa de valer quando já existe uma pessoa administradora; em um banco vazio, crie essa conta antes de abrir os cadastros.
 - `20261227090000_desvio_mural.sql`: **aplicada em 25/12/2026**. Mural de assinaturas da recepção: uma tabela nova e as funções que o site e o admin usam. Depende de `desvio_chat`. Não altera dados. Sem ela, o museu funciona e a parede diz que o mural abre em breve.
 - `20270101090000_desvio_badges.sql`: **aplicada em 01/01/2027**. Crachás no museu: tabelas da equipe e das escolhas de quem visita, e as funções que o site usa. O crachá vem do banco pelo número da visita, então ninguém consegue se passar pela equipe. Depende de `desvio_chat_accounts`. Não altera dados. Sem ela, o museu funciona sem crachás.
+- `20270102090000_desvio_survey.sql`: **ainda não aplicada**. Pesquisa de público: guarda as respostas sem nome, sem conta e só com o mês, e dá à curadoria apenas os totais, a partir de 5 respostas. Também faz o crachá de quem tem conta aparecer com a conversa desligada. Depende de `desvio_badges`. Não altera dados. Sem ela, o museu funciona, mas enviar a pesquisa dá erro.
 
 ## Tarefas avulsas
 

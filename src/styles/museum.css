@@ -891,3 +891,55 @@
   width: 100%;
   filter: drop-shadow(0 8px 16px #0004);
 }
+
+/* After a while, an invitation to have an account and answer the survey. */
+.visit-invite {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9;
+  width: min(380px, calc(100% - 24px));
+  padding: 20px 22px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f8f5ee;
+  color: var(--color-text);
+  box-shadow: 0 12px 30px #0003;
+}
+.visit-invite h2 {
+  margin: 0 40px 8px 0;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.visit-invite p {
+  margin: 0 0 14px;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+.visit-invite > div {
+  display: grid;
+  gap: 8px;
+}
+.visit-invite > div button {
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 16px;
+}
+.visit-invite-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+@media (max-width: 700px) {
+  .visit-invite {
+    left: 12px;
+    bottom: 12px;
+  }
+}

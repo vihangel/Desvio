@@ -9,25 +9,35 @@ import {
 } from "../../domain/chat";
 import { routes } from "../../app/routes";
 import { useDialogFocus } from "../../shared/useDialogFocus";
+import { visitMemory } from "../../shared/visitMemory";
 import { useFormSubmit } from "../auth/useFormSubmit";
 type Form = "create" | "enter";
-// An account to write in the chat: creating it, entering, leaving, erasing.
+// The account of whoever visits: creating it, entering, leaving, erasing. The
+// team enters through here too.
 export default function AccountDialog({
   accounts,
   member,
   initialForm = "create",
+  staff = false,
+  onAdmin,
+  onSurvey,
   onClose,
 }: {
   accounts: ChatAccounts;
   member: ChatMember | null;
   initialForm?: Form;
+  // Whether the account opens the admin; undefined while that is not known.
+  staff?: boolean;
+  onAdmin?: () => void;
+  onSurvey?: () => void;
   onClose: () => void;
 }) {
   const [form, setForm] = useState<Form>(initialForm);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(visitMemory.email);
   const [password, setPassword] = useState("");
   const [erasing, setErasing] = useState(false);
+  const [naming, setNaming] = useState(false);
   const { busy, error, setError, submit } = useFormSubmit(
     "Não deu certo. Tente de novo.",
   );
@@ -51,10 +61,16 @@ export default function AccountDialog({
     </label>
   );
   const content = () => {
-    if (member?.name)
+    if (member && !member.name && staff === undefined)
+      return (
+        <h2 id="account-title" role="status">
+          Entrando…
+        </h2>
+      );
+    if (member && (member.name || (staff && !naming)))
       return (
         <>
-          <h2 id="account-title">{member.name}</h2>
+          <h2 id="account-title">{member.name ?? "Você entrou"}</h2>
           <p>
             {member.email}
             {member.blocked && ". A curadoria bloqueou suas mensagens."}
@@ -63,6 +79,7 @@ export default function AccountDialog({
             <form
               onSubmit={submit(async () => {
                 await accounts.erase();
+                visitMemory.forgetEmail();
                 onClose();
               })}
             >
@@ -85,19 +102,41 @@ export default function AccountDialog({
             <form
               onSubmit={submit(async () => {
                 await accounts.exit();
+                visitMemory.forgetEmail();
                 onClose();
               })}
             >
-              <button className="primary" disabled={busy}>
+              {staff && onAdmin && (
+                <button type="button" className="primary" onClick={onAdmin}>
+                  Abrir o admin
+                </button>
+              )}
+              {!member.name && (
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={() => setNaming(true)}
+                >
+                  Pôr meu nome para conversar
+                </button>
+              )}
+              {onSurvey && (
+                <button type="button" className="outline" onClick={onSurvey}>
+                  Responder à pesquisa do museu
+                </button>
+              )}
+              <button className="outline" disabled={busy}>
                 Sair da conta
               </button>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setErasing(true)}
-              >
-                Apagar minha conta
-              </button>
+              {member.name && (
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setErasing(true)}
+                >
+                  Apagar minha conta
+                </button>
+              )}
             </form>
           )}
         </>
@@ -132,14 +171,17 @@ export default function AccountDialog({
         </h2>
         <p>
           {creating
-            ? "Com ela, você escreve na conversa e pode usar um crachá. Seu nome só aparece no museu se você escolher mostrar o crachá."
+            ? "Com ela, você pode usar um crachá com seu nome. Ele só aparece para quem está no museu se você quiser."
             : "Use o e-mail e a senha da sua conta."}
         </p>
         <form
           onSubmit={submit(async () => {
-            if (creating) await accounts.create({ name, email, password });
-            else {
+            if (creating) {
+              await accounts.create({ name, email, password });
+              visitMemory.keepEmail(email);
+            } else {
               await accounts.enter(email, password);
+              visitMemory.keepEmail(email);
               // Without a name yet, it asks for it before closing.
               if (!(await accounts.current())?.name) return;
             }
@@ -194,8 +236,8 @@ export default function AccountDialog({
         {creating && (
           <p className="account-note">
             O museu guarda seu nome e seu e-mail enquanto a conta existir. A
-            curadoria vê os dois, para cuidar da conversa. Você pode apagar a
-            conta quando quiser.{" "}
+            curadoria vê os dois, para cuidar de quem usa o museu. Você pode
+            apagar a conta quando quiser.{" "}
             <a href={routes.privacy} target="_blank" rel="noopener">
               Ler a política de privacidade
               <span className="sr-only"> (abre em nova aba)</span>
@@ -222,7 +264,7 @@ export default function AccountDialog({
           </button>
         </div>
         <div className="account">
-          <small>CONVERSA NO MUSEU</small>
+          <small>SUA CONTA</small>
           {content()}
           {error && <p role="alert">{error}</p>}
         </div>

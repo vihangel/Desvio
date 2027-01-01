@@ -306,7 +306,7 @@
   gap: 6px;
   font-weight: 600;
 }
-.account input {
+.account :is(input, select) {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -315,8 +315,21 @@
   background: #fff;
   color: var(--color-text);
   font: inherit;
+  font-weight: 400;
   /* Smaller text makes iPhones zoom in on the field. */
   font-size: 16px;
+}
+.account .survey-consent {
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.account .survey-consent input {
+  width: 24px;
+  min-height: 24px;
+  margin: 0;
 }
 .account label small {
   color: var(--color-muted);
@@ -560,5 +573,25 @@
   /* Two fingers do it there. */
   .catalogue-tools label ~ button:not(.full-screen) {
     display: none;
+  }
+}
+.account .account-note a {
+  color: var(--color-accent-text);
+}
+/* The questions sit side by side where there is room, in one glance. */
+@media (min-width: 900px) {
+  .modal-survey {
+    width: min(840px, 100%);
+  }
+  .modal-survey form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+  .modal-survey .survey-consent {
+    grid-column: 1 / -1;
+  }
+  .modal-survey form .primary {
+    justify-self: start;
+    min-width: 240px;
   }
 }

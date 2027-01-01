@@ -285,3 +285,39 @@
     width: 100%;
   }
 }
+/* With room to spare, the windows grow sideways instead of scrolling. */
+@media (min-width: 900px) {
+  :is(.modal-shop, .modal-calls, .modal-postcard) {
+    width: min(960px, 100%);
+  }
+  .shop-items {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+  .shop-piece {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px;
+    align-items: start;
+  }
+  .modal-calls .call-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modal-calls .call-list img {
+    aspect-ratio: 21 / 9;
+  }
+  .postcard-desk {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0 36px;
+  }
+  .postcard-choices {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .postcard-choices > fieldset:first-child {
+    margin-top: 0;
+  }
+  .postcard-send {
+    grid-column: 1;
+    margin-top: 18px;
+  }
+}

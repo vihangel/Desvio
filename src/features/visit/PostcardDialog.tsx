@@ -86,80 +86,91 @@ export default function PostcardDialog({
           ? "Você passou por todos os espaços: seu carimbo é o de visita completa."
           : `O carimbo leva o dia de hoje. Passe por todos os espaços do museu para ganhar o de visita completa (${visited} de ${spaces}).`}
       </p>
-      <div className="postcard-picture">
-        {card ? (
-          <img
-            src={card.url}
-            alt={`Cartão-postal do museu com o carimbo ${complete ? "de visita completa" : "“Passei por aqui”"}.`}
-          />
-        ) : (
-          <span role="status">Preparando o cartão…</span>
-        )}
+      <div className="postcard-desk">
+        <div className="postcard-card">
+          <div className="postcard-picture">
+            {card ? (
+              <img
+                src={card.url}
+                alt={`Cartão-postal do museu com o carimbo ${complete ? "de visita completa" : "“Passei por aqui”"}.`}
+              />
+            ) : (
+              <span role="status">Preparando o cartão…</span>
+            )}
+          </div>
+        </div>
+        <div className="postcard-choices">
+          {" "}
+          {choices.map(
+            ({ title, scenes }) =>
+              !!scenes.length && (
+                <fieldset key={title} className="postcard-scenes">
+                  <legend>{title}</legend>
+                  {scenes.map((choice) => (
+                    <label
+                      key={choice.id}
+                      className={scene.id === choice.id ? "selected" : ""}
+                    >
+                      <input
+                        type="radio"
+                        name="postcard-scene"
+                        checked={scene.id === choice.id}
+                        onChange={() => setScene(choice)}
+                      />
+                      <img src={choice.image} alt="" loading="lazy" />
+                      <span>{choice.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ),
+          )}
+        </div>
+        <div className="postcard-send">
+          <form onSubmit={(e) => e.preventDefault()}>
+            <label>
+              Recado (opcional)
+              <input
+                maxLength={MESSAGE_LENGTH}
+                value={message}
+                placeholder="Passei por aqui e lembrei de você."
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            </label>
+            <label>
+              Seu nome (opcional)
+              <input
+                maxLength={SIGNATURE_LENGTH}
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+          </form>{" "}
+          {problem && <p role="alert">{problem}</p>}
+          <div className="desk-actions">
+            {canShare && (
+              <button className="primary" onClick={() => void share()}>
+                <Share2 size={17} aria-hidden="true" /> Enviar para alguém
+              </button>
+            )}
+            {card && (
+              <a
+                className={canShare ? "outline" : "primary"}
+                href={card.url}
+                download={FILE}
+              >
+                <Download size={17} aria-hidden="true" /> Baixar a imagem
+              </a>
+            )}
+            {!canShare && (
+              <CopyButton text={invitation} label="Copiar o convite" />
+            )}
+          </div>
+          <p className="desk-note">
+            É uma lembrança da visita, sem carga horária. O cartão é feito no
+            seu aparelho: o museu não guarda o recado nem o nome.
+          </p>
+        </div>
       </div>
-      {choices.map(
-        ({ title, scenes }) =>
-          !!scenes.length && (
-            <fieldset key={title} className="postcard-scenes">
-              <legend>{title}</legend>
-              {scenes.map((choice) => (
-                <label
-                  key={choice.id}
-                  className={scene.id === choice.id ? "selected" : ""}
-                >
-                  <input
-                    type="radio"
-                    name="postcard-scene"
-                    checked={scene.id === choice.id}
-                    onChange={() => setScene(choice)}
-                  />
-                  <img src={choice.image} alt="" loading="lazy" />
-                  <span>{choice.label}</span>
-                </label>
-              ))}
-            </fieldset>
-          ),
-      )}
-      <form onSubmit={(e) => e.preventDefault()}>
-        <label>
-          Recado (opcional)
-          <input
-            maxLength={MESSAGE_LENGTH}
-            value={message}
-            placeholder="Passei por aqui e lembrei de você."
-            onChange={(e) => setMessage(e.target.value)}
-          />
-        </label>
-        <label>
-          Seu nome (opcional)
-          <input
-            maxLength={SIGNATURE_LENGTH}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </label>
-      </form>
-      {problem && <p role="alert">{problem}</p>}
-      <div className="desk-actions">
-        {canShare && (
-          <button className="primary" onClick={() => void share()}>
-            <Share2 size={17} aria-hidden="true" /> Enviar para alguém
-          </button>
-        )}
-        {card && (
-          <a
-            className={canShare ? "outline" : "primary"}
-            href={card.url}
-            download={FILE}
-          >
-            <Download size={17} aria-hidden="true" /> Baixar a imagem
-          </a>
-        )}
-        {!canShare && <CopyButton text={invitation} label="Copiar o convite" />}
-      </div>
-      <p className="desk-note">
-        É uma lembrança da visita, sem carga horária. O cartão é feito no seu
-        aparelho: o museu não guarda o recado nem o nome.
-      </p>
     </VisitDialog>
   );
 }

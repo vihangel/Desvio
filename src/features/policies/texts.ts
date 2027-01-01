@@ -18,7 +18,7 @@ export const PRIVACY: Policy = {
   title: ["Política de", "privacidade"],
   intro:
     "Dá para visitar o museu inteiro sem conta e sem dizer quem você é. Aqui está o que guardamos quando você escolhe participar, por quanto tempo, e como apagar.",
-  updated: "1º de janeiro de 2027",
+  updated: "2 de janeiro de 2027",
   sections: [
     {
       id: "visita",
@@ -28,19 +28,32 @@ export const PRIVACY: Policy = {
         [
           "Contamos as visitas às páginas de forma geral, sem cookies de propaganda e sem saber quem é você.",
           "Quem está no museu ao mesmo tempo vê um nome de animal sorteado e onde você está andando. Isso não fica guardado. Dá para visitar sem aparecer, em “Pessoas no museu”.",
-          "Suas escolhas de som, contraste e outras ficam só no seu aparelho.",
+          "Suas escolhas de som, contraste e outras ficam só no seu aparelho. O e-mail da conta também, até você sair dela.",
         ],
       ],
     },
     {
       id: "conta",
-      title: "Quem cria uma conta para conversar",
+      title: "Quem cria uma conta",
       body: [
         [
           "Guardamos seu nome, seu e-mail e sua senha, em uma forma que ninguém consegue ler. O e-mail, só a curadoria vê.",
           "No museu, as outras pessoas veem o nome de animal e o que você escreve. O nome da conta só aparece se você escolher mostrar o crachá, e dá para guardar o crachá quando quiser.",
           "As mensagens somem da sala em 30 minutos e são apagadas do banco de dados depois de um dia, quando alguém volta a escrever.",
           "Um código feito a partir da sua conexão, que não mostra o endereço dela, fica junto da mensagem para impedir abusos.",
+        ],
+      ],
+    },
+    {
+      id: "pesquisa",
+      title: "Quem responde à pesquisa",
+      body: [
+        "A pesquisa sobre o público é opcional, e dá para responder só uma parte. Ela pergunta idade, lugar onde mora, identidade de gênero, sexualidade, cor ou raça e deficiência.",
+        [
+          "As respostas são guardadas só com o mês, sem nome, e-mail, conta ou conexão. Por isso não dá para saber qual é a sua, nem apagar depois.",
+          "Contamos por um dia quantas respostas vieram de cada conexão, longe das respostas, para impedir abusos.",
+          "A equipe só vê os totais, e a partir de cinco respostas. Usamos esses totais para conhecer o público, em relatórios e em editais.",
+          "Quem diz ter menos de 18 anos só responde idade e lugar onde mora.",
         ],
       ],
     },
@@ -70,7 +83,7 @@ export const PRIVACY: Policy = {
         "Para funcionar, o museu depende de outras empresas, que recebem dados técnicos como o endereço da conexão. Algumas têm computadores fora do Brasil.",
         [
           "Vercel: guarda o site e conta as visitas.",
-          "Supabase: guarda o acervo, as contas, as mensagens e o mural.",
+          "Supabase: guarda o acervo, as contas, as mensagens, o mural e a pesquisa.",
           "Cloudflare: liga quem está no museu ao mesmo tempo.",
           "YouTube: toca os vídeos. Só recebe dados seus quando um vídeo carrega.",
           "Google Formulários: recebe os cadastros.",

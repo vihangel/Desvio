@@ -7,12 +7,14 @@ import type { MediaService } from "../../domain/media";
 import type { CollectionRepository } from "../../domain/repository";
 import type { ChatModeration } from "../../domain/chat";
 import type { MuralModeration } from "../../domain/mural";
+import type { SurveyReview } from "../../domain/survey";
 import type { ArtistAccountService } from "../../domain/accounts";
 import { isOnAir } from "../../domain/publication";
 import { CURATOR, scopedSnapshot, type Access } from "../../domain/access";
 import GatePage from "../../shared/GatePage";
 import AdminBanner from "./AdminBanner";
 import { ArtistScreen, ArtistsListScreen } from "./screens/ArtistScreens";
+import { AudienceScreen } from "./screens/AudienceScreen";
 import { BookScreen, LibraryScreen } from "./screens/LibraryScreens";
 import { MessagesScreen } from "./screens/MessagesScreen";
 import { MuralScreen } from "./screens/MuralScreen";
@@ -45,6 +47,7 @@ type Props = {
   accounts?: ArtistAccountService;
   chat?: ChatModeration;
   mural?: MuralModeration;
+  survey?: SurveyReview;
   accountEmail?: string;
   onChange: (state: CollectionState) => void;
   onExit: () => void;
@@ -66,6 +69,7 @@ function AdminShell({
   accounts: accountService,
   chat,
   mural,
+  survey,
   accountEmail,
   onChange,
   onExit,
@@ -185,6 +189,7 @@ function AdminShell({
           ["library", "Biblioteca"],
           ...(chat ? [["messages", "Mensagens"]] : []),
           ...(mural ? [["mural", "Mural"]] : []),
+          ...(survey ? [["audience", "Público"]] : []),
         ] as [AdminSection, string][])
       : []),
     ["preview", "Prévia 3D"],
@@ -223,6 +228,8 @@ function AdminShell({
       <MessagesScreen admin={admin} service={chat} />
     ) : section === "mural" && curator && mural ? (
       <MuralScreen admin={admin} service={mural} />
+    ) : section === "audience" && curator && survey ? (
+      <AudienceScreen service={survey} />
     ) : section === "rooms" ? (
       id && staging ? (
         <RoomStageScreen admin={admin} id={id} onPreview={(path) => go(path)} />

@@ -76,7 +76,7 @@ export default function PeoplePanel({
   onAlone: (alone: boolean) => void;
   // At everyone in the same space, without `to`.
   onWave: (to?: Person) => void;
-  onAccount: () => void;
+  onAccount?: () => void;
   badges: ReadonlyMap<string, Badge>;
   // The visitor's own, even when it is not shown.
   mine: MyBadge | null;
@@ -127,7 +127,7 @@ export default function PeoplePanel({
                   chat={chat}
                   self={self.id}
                   badges={badges}
-                  onAccount={onAccount}
+                  onAccount={onAccount ?? (() => {})}
                 />
               )}
               <ul>
@@ -165,7 +165,7 @@ export default function PeoplePanel({
                     : "Mostrar meu nome num crachá"}
                 </button>
               ) : (
-                chat?.accounts && (
+                onAccount && (
                   <button
                     type="button"
                     className="wave wave-all"

@@ -8,6 +8,7 @@ export type AdminSection =
   | "library"
   | "messages"
   | "mural"
+  | "audience"
   | "preview"
   | "profile";
 // `id` is "nova" for a new item, an id to edit, or undefined for the list.
@@ -28,6 +29,7 @@ const segments: Record<string, AdminSection> = {
   biblioteca: "library",
   mensagens: "messages",
   mural: "mural",
+  publico: "audience",
   previa: "preview",
   perfil: "profile",
 };

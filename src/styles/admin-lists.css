@@ -391,3 +391,54 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* What visitors tell in the survey, question by question. */
+.audience-summary {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.audience-summary p {
+  margin: 0;
+}
+.audience-summary b {
+  font-size: 32px;
+}
+.audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 0 32px;
+  align-items: start;
+}
+.audience ul {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.audience li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.audience li i {
+  flex-basis: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #e9e6df;
+}
+.audience li i b {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+.audience small {
+  color: var(--color-muted);
+}

@@ -131,9 +131,15 @@ De um lado da porta de vidro fica a lojinha, um quartinho que faz parte da recep
 - **Mural:** os nomes ficam direto na parede, desenhados com a letra de mão que cada aparelho já tem, maiores enquanto são poucos. Quem passa deixa o nome, e a curadoria aprova em "Mural", no admin, antes de todo mundo ver. Se o nome já existe (sem contar acentos e maiúsculas), o site pergunta "É você?"; quem responde que sim não assina de novo, e vale a primeira assinatura. Um segredo guardado no navegador permite apagar o próprio nome. O endereço de rede é guardado só como código, por um dia, contra enxurradas. Migração `desvio_mural`.
 - **Cartão-postal:** a imagem é montada no aparelho da pessoa (`features/visit/postcard.ts`), com o carimbo do dia; quem passou por todos os espaços na mesma visita ganha o de visita completa. Nada é enviado ao museu. É lembrança, sem carga horária nem código de validação. A imagem pode ser uma obra com foto, sempre inteira e com título e autoria, ou um espaço do museu. As de `public/postais` são capturas do próprio site: refaça quando o espaço mudar.
 
+### Conta e pesquisa de público
+
+O botão "Entrar", no cabeçalho, abre a janela da conta em qualquer página (`features/visit/AccountDialog.tsx`, com o estado em `app/useMember.ts`). A sessão fica no aparelho, e sair de um não tira a pessoa dos outros.
+
+Depois de três minutos no museu, `features/survey/VisitInvite.tsx` convida todo mundo, com ou sem conta, a responder à pesquisa. Ele espera se houver algo aberto e volta só depois de um mês. As perguntas estão em `domain/survey.ts`, e as opções do banco precisam ser iguais. Nada liga a resposta à pessoa; a curadoria vê só os totais em `/admin/publico`, de onde baixa uma planilha.
+
 ### Sala de "Pétala"
 
-O cenário continua o das fotos: parede com as imagens, tecido amarelo, folhas e flores brancas grandes (`gallery/scenery/Garden.tsx`). É cenografia do museu, e não parte da obra. As medidas e as fotos de cada parede ficam em `domain/photoWall.ts`.
+O cenário continua o das fotos: parede com as imagens, tecido amarelo e luminárias em forma de flor (`gallery/scenery/Garden.tsx`). É cenografia do museu, e não parte da obra. As medidas e as fotos de cada parede ficam em `domain/photoWall.ts`.
 
 ## Ficha da obra
 
@@ -207,7 +213,7 @@ O limite é de 20 outras pessoas (`CAPACITY`), para não pesar nos celulares: ac
 
 O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/services.ts`. Mudar `cloudflare/museum.js` não o publica: é preciso rodar `npx wrangler deploy` na pasta `cloudflare`, com acesso à conta. Se o endereço do site mudar, inclua o novo em `SITES` e publique de novo.
 
-Quem está com conta pode mostrar um crachá com o próprio nome: é opcional, some quando a pessoa é bloqueada ou quando a conversa está desligada. As contas da equipe (`desvio_team`) têm crachá e bonequinho próprios (`gallery/teamLooks.tsx`), que aparecem por padrão. O servidor de presença não carrega nada disso: `src/domain/badges.ts` define o contrato e o site pergunta ao banco quais visitas têm crachá.
+Quem está com conta pode mostrar um crachá com o próprio nome: é opcional, some quando a pessoa é bloqueada. As contas da equipe (`desvio_team`) têm crachá e bonequinho próprios (`gallery/teamLooks.tsx`), que aparecem por padrão. O servidor de presença não carrega nada disso: `src/domain/badges.ts` define o contrato e o site pergunta ao banco quais visitas têm crachá.
 
 ## Obras do cenário, chamadas e políticas
 

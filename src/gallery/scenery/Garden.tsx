@@ -3,12 +3,10 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import Surface from "../Surface";
 // The set the photographs of Pétala were taken in, as large as a room: yellow
-// cloth down to the floor, white flowers and dark leaves.
+// cloth down to the floor, and white flowers for lamps.
 const WHITE = new THREE.Color("#fffdf7");
 const SHADE = new THREE.Color("#d9d8cf");
 const POLLEN = new THREE.Color("#e8b91a");
-const LEAF = new THREE.Color("#0f4a31");
-const VEIN = new THREE.Color("#3fa564");
 // A surface from a grid of points, `across` by `along`, with their colours.
 function sheet(
   across: number[],
@@ -105,19 +103,6 @@ function plain(geometry: THREE.BufferGeometry) {
   flat.deleteAttribute("uv");
   return flat;
 }
-// One metre long, along +z, bending down at the tip.
-const leaf = () =>
-  plain(
-    sheet(
-      [-1, -0.5, -0.07, -0.02, 0.02, 0.07, 0.5, 1],
-      steps(0, 1, 20),
-      (u, v) => {
-        const w = Math.sin(Math.PI * v ** 0.8) * 0.24;
-        return [u * w, Math.abs(u) * w * 0.35 + 0.3 * v - 0.3 * v * v, v];
-      },
-      (u) => (Math.abs(u) < 0.05 ? VEIN : LEAF),
-    ),
-  );
 type Spot = [
   at: [x: number, y: number, z: number],
   turned: [x: number, y: number, z: number],
@@ -134,26 +119,6 @@ const placed = (
       new THREE.Vector3(size, size, size),
     ),
   );
-// In the corners, out of everyone's way, and over the bench.
-const ON_THE_WALL: Spot[] = [
-  [[-4.72, 2.3, 0], [0, 0.3, -Math.PI / 2], 1.02],
-  [[-4.4, 0.42, -5.1], [0.5, 0.8, 0], 0.85],
-  [[-3.3, 0.2, -5.5], [0.35, 0, 0], 0.5],
-  [[-4.5, 1.35, -5.55], [0.9, 0.7, 0], 0.55],
-  [[-4.4, 0.4, 5.1], [0.5, 2.3, 0], 0.8],
-  [[-3.4, 0.2, 5.5], [0.35, 3, 0], 0.48],
-];
-const LEAVES: Spot[] = [
-  [[-4.74, 2.3, 0.35], [-0.35, 0.2, -1.45], 1.5],
-  [[-4.74, 2.3, -0.35], [0.35, Math.PI - 0.2, 1.45], 1.5],
-  [[-4.7, 0.05, -5.5], [-1.35, 0.5, 0], 2.5],
-  [[-4.2, 0.05, -5.65], [-1.2, 1.1, 0], 1.9],
-  [[-4.7, 0.05, -4.9], [-1.15, 0.1, 0], 1.7],
-  [[-3.7, 0.05, -5.7], [-0.9, 1.5, 0], 1.3],
-  [[-4.7, 0.05, 5.5], [-1.35, 2.6, 0], 2.4],
-  [[-4.2, 0.05, 5.65], [-1.2, 2, 0], 1.8],
-  [[-4.7, 0.05, 4.9], [-1.15, 3, 0], 1.6],
-];
 // Hanging upside down over the way through the room.
 const HANGING: Spot[] = [
   [[-1.7, 3.3, -3.3], [Math.PI - 0.15, 0.3, 0.1], 0.8],
@@ -190,17 +155,14 @@ function Cloth() {
     </mesh>
   );
 }
-function Plants({ spots, leaves = [] }: { spots: Spot[]; leaves?: Spot[] }) {
+function Flowers({ spots }: { spots: Spot[] }) {
   // All in one: a single thing to draw.
   const geometry = useMemo(() => {
-    const parts = [
-      ...spots.map((spot, i) => placed(flower(i * 1.7), spot)),
-      ...leaves.map((spot) => placed(leaf(), spot)),
-    ];
+    const parts = spots.map((spot, i) => placed(flower(i * 1.7), spot));
     const merged = mergeGeometries(parts);
     parts.forEach((p) => p.dispose());
     return merged;
-  }, [spots, leaves]);
+  }, [spots]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry}>
@@ -215,19 +177,14 @@ export default function Garden({ wall }: { wall: boolean }) {
         <planeGeometry args={[9.8, 11.8]} />
         <Surface color="#fbf4e2" roughness={1} />
       </mesh>
-      <Plants spots={HANGING} />
+      <Flowers spots={HANGING} />
       {HANGING.map(([[x, y, z]]) => (
         <mesh key={z} position={[x, (y + 3.92) / 2, z]}>
           <cylinderGeometry args={[0.006, 0.006, 3.92 - y, 5]} />
           <meshBasicMaterial color="#3d7d57" />
         </mesh>
       ))}
-      {wall && (
-        <>
-          <Cloth />
-          <Plants spots={ON_THE_WALL} leaves={LEAVES} />
-        </>
-      )}
+      {wall && <Cloth />}
     </>
   );
 }

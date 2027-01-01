@@ -3,11 +3,13 @@ import type { CollectionState } from "../domain/entities";
 import type { CollectionRepository } from "../domain/repository";
 import AdminLogin from "../features/auth/AdminLogin";
 import type { useAuth } from "../features/auth/useAuth";
+import { visitMemory } from "../shared/visitMemory";
 import {
   artistAccounts,
   authService,
   chat,
   mural,
+  survey,
   dataMode,
   hasLocalDraft,
   loadLocalDraftForMigration,
@@ -56,6 +58,7 @@ export default function AdminArea({
         accounts={auth.editor ? artistAccounts : undefined}
         chat={chat}
         mural={mural}
+        survey={survey}
         mediaService={mediaService}
         onChange={onChange}
         onExit={onExit}
@@ -64,6 +67,7 @@ export default function AdminArea({
         onSignOut={
           authService
             ? () => {
+                visitMemory.forgetEmail();
                 void authService?.signOut();
                 onExit();
               }
