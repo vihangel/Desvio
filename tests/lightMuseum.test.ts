@@ -81,6 +81,20 @@ describe("what is in sight", () => {
       for (const id of door.between) expect(all).toContain(id);
     }
   });
+  it("shuts the doorways of walled up rooms on the side that sees them", () => {
+    const at = (d: { x: number; z: number }) => `${d.x}:${d.z}`;
+    expect(plan.closedDoors.length).toBeGreaterThan(0);
+    for (const door of plan.closedDoors) {
+      const [room, next] = door.between;
+      expect(spaceById(plan, room).room).toBeTruthy();
+      expect(plan.doors.map(at)).not.toContain(at(door));
+      // Right in front of it, from the other side.
+      const view = { x: door.x, z: door.z - 3, yaw: Math.PI, half };
+      const seen = spacesInSight(plan, view);
+      expect(seen).toContain(next);
+      expect(seen).not.toContain(room);
+    }
+  });
   it("never hides a space that a straight look reaches", () => {
     // Follows many looks until a wall, whatever the point and the direction.
     const through = (

@@ -1,4 +1,4 @@
-import { cageIn } from "./cage";
+import { photoWallIn } from "./photoWall";
 import type { Artwork, ExhibitionRoom } from "./entities";
 import { ROOM_DEPTH } from "./constants";
 import { LIBRARY_FURNITURE, LIBRARY_SEATS, type Seat } from "./libraryLayout";
@@ -64,6 +64,8 @@ interface Area {
 export interface FloorPlan {
   spaces: Space[];
   doors: Door[];
+  // Doorways walled up from the first space: the second sees a shut door.
+  closedDoors: Door[];
   // Floor taken by benches and planters. `shift` is how far each set is from
   // the reception's, which is the one modelled in Blender.
   furniture: (Area & { shift: FloorPoint })[];
@@ -151,20 +153,6 @@ function reception(): Space {
     ],
   };
 }
-// The cages people walk around, as the middle of each one and its width.
-export const cages = (spaces: Space[]): Area[] =>
-  spaces.flatMap(({ room, x, z }) => {
-    const cage = room && cageIn(room);
-    if (!cage) return [];
-    const size = cage.radius * 2;
-    return {
-      x: x + cage.x,
-      z: z + cage.z,
-      width: size,
-      depth: size,
-      round: true,
-    };
-  });
 // Whether the way further in is walled up.
 const endsHere = ({ room }: Space) =>
   !!room && !!scenographyFor(room)?.closedEnd;
@@ -229,20 +217,19 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     });
   const partitions = within((set) => set.partitions);
   const stands = within((set) => set.stands);
-  const doors = [left, right].flatMap((wing, side) => {
+  const ways = [left, right].flatMap((wing, side) => {
     const chain = [entrance, ...wing, library, memory];
-    return chain.slice(1).flatMap((space, i): Door[] =>
-      endsHere(chain[i])
-        ? []
-        : [
-            {
-              x: side ? WING : -WING,
-              z: HALF_ROOM - i * ROOM_DEPTH,
-              between: [chain[i].id, space.id],
-            },
-          ],
-    );
+    return chain.slice(1).map((space, i) => ({
+      shut: endsHere(chain[i]),
+      door: {
+        x: side ? WING : -WING,
+        z: HALF_ROOM - i * ROOM_DEPTH,
+        between: [chain[i].id, space.id],
+      } as Door,
+    }));
   });
+  const doorways = (shut: boolean) =>
+    ways.filter((way) => way.shut === shut).map((way) => way.door);
   const furniture = [
     { x: 0, z: 0 },
     ...right
@@ -264,12 +251,12 @@ export function floorPlan(rooms: ExhibitionRoom[]): FloorPlan {
     }));
   return {
     spaces: [entrance, ...left, ...right, library, memory],
-    doors,
+    doors: doorways(false),
+    closedDoors: doorways(true),
     furniture,
     taken: [
       ...furniture,
       ...FRONT_FURNITURE,
-      ...cages([...left, ...right]),
       ...partitions,
       // Round, so that people take its corners in a curve.
       ...stands.map((stand) => ({ ...stand, round: true })),
@@ -353,13 +340,13 @@ export function arrivalSpot({ kind, x, z, room }: Space): FloorPoint {
   if (faceAWall(room)) return { x, z: z + 5.5 };
   return { x, z: z + (kind === "memory" ? 4.5 : 5.2) };
 }
-// Which way to look on arriving: at the cage or at the middle of a title, which
-// a phone would leave partly out of the picture, or straight ahead.
+// Which way to look on arriving: at the middle of a title, which a phone would
+// leave partly out of the picture, at a wall of photographs, or straight ahead.
 export function arrivalYaw(space: Space, from: FloorPoint) {
-  const [cage] = cages([space]);
+  const wall = space.room && photoWallIn(space.room);
   if (faceAWall(space.room))
     return Math.atan2(from.x - space.x, from.z - (space.z + SCREEN.z));
-  return cage ? Math.atan2(from.x - cage.x, from.z - cage.z) : 0;
+  return wall ? Math.atan2(from.x - (space.x + wall.x), from.z - space.z) : 0;
 }
 // The seat at a point, if any. Nobody can stand on one, so whoever is there is
 // sitting, and there is no need to say so to the others.

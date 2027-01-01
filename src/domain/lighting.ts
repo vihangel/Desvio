@@ -6,7 +6,7 @@ import type {
   Vector3,
 } from "./entities";
 import { LIGHT_LIMITS, ROOM_DEPTH, type Floor } from "./constants";
-import { cageIn } from "./cage";
+import { photoWallIn } from "./photoWall";
 import { scenographyFor } from "./scenography";
 const deg = (d: number) => (d * Math.PI) / 180;
 // What the rooms looked like before lights were configurable.
@@ -23,7 +23,7 @@ export function defaultAmbience(
 ): RoomAmbience {
   return (
     scenographyFor(room)?.ambience ??
-    cageIn(room)?.ambience ?? {
+    photoWallIn(room)?.ambience ?? {
       wallColor: DEFAULT_WALL,
       floorColor: room.order === 1 ? "#beb3a2" : "#d2c7b5",
       ambient: 1,
@@ -40,7 +40,7 @@ export function defaultLights(): RoomLight[] {
 export const roomLights = (room: ExhibitionRoom) =>
   room.lights ??
   scenographyFor(room)?.lights ??
-  cageIn(room)?.lights ??
+  photoWallIn(room)?.lights ??
   defaultLights();
 // A colour that suits each floor, offered when it is chosen.
 export const FLOOR_COLORS: Record<Floor, string> = {

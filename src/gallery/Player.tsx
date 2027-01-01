@@ -19,7 +19,7 @@ import Walk, {
   turnTowards,
   visitorEase,
 } from "./Walk";
-import { guidedPaths, viewingSpot, type Obstacle } from "./walkPath";
+import { guidedPaths, viewingSpot } from "./walkPath";
 import {
   arrivalSpot,
   arrivalYaw,
@@ -30,6 +30,7 @@ import {
   standingSpot,
   stepTo,
   type FloorPlan,
+  type FloorPoint,
 } from "../domain/floorPlan";
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -61,7 +62,7 @@ export default function Player({
   shared?: boolean;
   guide: React.RefObject<GuideState>;
   guided: boolean;
-  obstacles: Obstacle[];
+  obstacles: FloorPoint[];
   onArrive: () => void;
   plan: FloorPlan;
   visitor: React.RefObject<VisitorState>;

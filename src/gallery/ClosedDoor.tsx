@@ -1,14 +1,20 @@
 import { Text } from "@react-three/drei";
-import { DOOR_HEIGHT, DOOR_WIDTH } from "../domain/floorPlan";
+import { DOOR_HEIGHT, DOOR_WIDTH, type Door } from "../domain/floorPlan";
 import { STEEL } from "./DoorSigns";
 import Surface from "./Surface";
-// What the next space sees of a room walled up at its far end: a shut door,
-// in room coordinates, that says where to go in.
-export default function ClosedDoor({ name }: { name: string }) {
+// What the next space sees of a room walled up at its far end: a shut door that
+// says where to go in.
+export default function ClosedDoor({
+  door,
+  name,
+}: {
+  door: Door;
+  name: string;
+}) {
   const leaf = DOOR_WIDTH / 2 - 0.05;
   const text = { color: "#f6f1e7", textAlign: "center" as const };
   return (
-    <group position={[0, 0, -6]} rotation={[0, Math.PI, 0]}>
+    <group position={[door.x, 0, door.z]} rotation={[0, Math.PI, 0]}>
       {[-1, 1].map((side) => (
         <group key={side} position={[side * (leaf / 2 + 0.01), 0, 0]}>
           <mesh position={[0, DOOR_HEIGHT / 2, 0]}>

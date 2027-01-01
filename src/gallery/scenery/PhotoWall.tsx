@@ -11,7 +11,7 @@ import { usePicture } from "../usePicture";
 const INK = "#1c1a18";
 const SOFT = "#4c453e";
 // One photograph, printed to the edges.
-export function Print({
+function Print({
   src,
   width,
   height,

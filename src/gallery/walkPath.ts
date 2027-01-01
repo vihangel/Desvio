@@ -1,6 +1,5 @@
 import type { Placement } from "../domain/entities";
 import {
-  cages,
   canStand,
   DOOR_WIDTH,
   doorsBetween,
@@ -18,17 +17,9 @@ const DOOR_SIDE = 0.7; // the doorway is 3.4 m wide; keep well inside it
 const DOOR_MARGIN = 0.7;
 const PEDESTAL_RADIUS = 1.35; // how far around a pedestal people walk
 const PEDESTAL_CLEARANCE = 1.1; // and how close to one they may stand
-// What the guided walk goes around, as wide as a pedestal if it does not say.
-export type Obstacle = FloorPoint & { radius?: number };
-// Wide enough for the straight lines between points not to touch the bars.
-export const fixedObstacles = (plan: FloorPlan): Obstacle[] => [
-  ...cages(plan.spaces).map(({ x, z, width }) => ({
-    x,
-    z,
-    radius: width / 2 + 0.75,
-  })),
-  ...plan.stands.map(({ x, z }) => ({ x, z })),
-];
+// What the guided walk goes around in every visit, whatever the works.
+export const fixedObstacles = (plan: FloorPlan): FloorPoint[] =>
+  plan.stands.map(({ x, z }) => ({ x, z }));
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 // A 3D object standing on the floor or on a pedestal. One that hangs, or rests
@@ -47,7 +38,7 @@ const facing = (placement: Placement): FloorPoint => {
 };
 export function viewingSpot(
   placement: Placement,
-  obstacles: Obstacle[] = [],
+  obstacles: FloorPoint[] = [],
   // With it, people stay on this side of a wall built in the room.
   plan?: FloorPlan,
 ) {
@@ -181,10 +172,9 @@ function throughDoors(
 function detour(
   from: FloorPoint,
   to: FloorPoint,
-  obstacle: Obstacle,
+  obstacle: FloorPoint,
   centre: number,
 ): FloorPoint | null {
-  const { radius = PEDESTAL_RADIUS } = obstacle;
   const dx = to.x - from.x;
   const dz = to.z - from.z;
   const length = Math.hypot(dx, dz);
@@ -195,22 +185,26 @@ function detour(
   const offX = from.x + dx * t - obstacle.x;
   const offZ = from.z + dz * t - obstacle.z;
   const gap = Math.hypot(offX, offZ);
-  if (gap >= radius) return null;
+  if (gap >= PEDESTAL_RADIUS) return null;
   // Straight through the middle: either side will do.
   const away =
     gap > 0.01
       ? { x: offX / gap, z: offZ / gap }
       : { x: -dz / length, z: dx / length };
   return {
-    x: clamp(obstacle.x + away.x * radius, centre - SIDE, centre + SIDE),
-    z: obstacle.z + away.z * radius,
+    x: clamp(
+      obstacle.x + away.x * PEDESTAL_RADIUS,
+      centre - SIDE,
+      centre + SIDE,
+    ),
+    z: obstacle.z + away.z * PEDESTAL_RADIUS,
   };
 }
 export function planPath(
   plan: FloorPlan,
   from: FloorPoint,
   to: FloorPoint,
-  obstacles: Obstacle[] = [],
+  obstacles: FloorPoint[] = [],
   doors = doorsBetween(plan, from, to),
 ): FloorPoint[] {
   const route = throughDoors(plan, from, to, doors).flatMap(
@@ -245,7 +239,7 @@ export function guidedPaths(
   // Null when the guide is not in the scene yet.
   guide: FloorPoint | null,
   work: Placement,
-  obstacles: Obstacle[] = [],
+  obstacles: FloorPoint[] = [],
 ) {
   const { lookAt, ...ideal } = viewingSpot(work, obstacles, plan);
   const spot = standingSpot(plan, ideal);

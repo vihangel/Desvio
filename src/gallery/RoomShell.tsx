@@ -3,7 +3,6 @@ import { Text } from "@react-three/drei";
 import type { ExhibitionRoom } from "../domain/entities";
 import { roomAmbience, roomFloor } from "../domain/lighting";
 import { scenographyFor } from "../domain/scenography";
-import ClosedDoor from "./ClosedDoor";
 import DoorWall from "./DoorWall";
 import Carpet from "./scenery/Carpet";
 import { herringbone } from "./scenery/textures";
@@ -63,7 +62,6 @@ export default function RoomShell({
             />
           )}
           {end}
-          {set?.closedEnd && <ClosedDoor name={room.name} />}
           <DoorWall z={5.94} color={wallColor} />
         </>
       ) : staged ? (

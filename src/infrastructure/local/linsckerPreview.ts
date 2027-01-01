@@ -176,7 +176,7 @@ const samples: Sample[] = [
 // photographs at the last one on the left wall.
 const OBJECTS = 8;
 const PICTURES = 6;
-// The cage has its room to itself, as in the museum: "Trans•forma•ação" left it,
+// The photographs have their room to themselves, as in the museum: "Trans•forma•ação" left it,
 // and the study in 3D was only ever in the sample.
 const REMOVED = [seedId(104), seedId(106)];
 // The exhibition and its video had only a drawing in their place.

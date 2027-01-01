@@ -69,7 +69,7 @@ describe("local Linscker preview", () => {
     const once = createLinsckerPreview(createSeed().published);
     expect(createLinsckerPreview(once)).toEqual(once);
   });
-  it("leaves the room of the cage to the cage", () => {
+  it("leaves the room of the photographs to them", () => {
     const works = selectArtworks(createLinsckerPreview(createSeed().published));
     expect(works.filter((w) => w.roomId === seedId(12))).toEqual([]);
   });

@@ -1,14 +1,12 @@
 import type { Artwork, ExhibitionRoom } from "../../domain/entities";
-import { cageIn } from "../../domain/cage";
 import type { FloorPoint } from "../../domain/floorPlan";
 import { scenographyFor } from "../../domain/scenography";
 import { photoWallIn } from "../../domain/photoWall";
-import Birdcage from "./Birdcage";
 import EntreFios from "./EntreFios";
 import PhotoWall from "./PhotoWall";
 // What is built around the works of a room: the set of the exhibition it
-// recreates, or its cage and the wall of photographs. Call inside a group at the room's centre; `origin` is
-// where the works count from.
+// recreates, or a wall of photographs. Call inside a group at the room's centre;
+// `origin` is where the works count from.
 export default function RoomSet({
   room,
   works,
@@ -30,23 +28,14 @@ export default function RoomSet({
   onSelect?: (work: Artwork) => void;
 }) {
   const scenography = scenographyFor(room);
-  const cage = cageIn(room);
   const wall = photoWallIn(room);
-  const open = active ? onSelect : undefined;
-  if (cage || wall)
+  if (wall)
     return (
-      <>
-        {cage && (
-          <Birdcage cage={cage} works={works} active={active} onSelect={open} />
-        )}
-        {wall && (
-          <PhotoWall
-            wall={wall}
-            work={works.find((w) => w.id === wall.work)}
-            onSelect={open}
-          />
-        )}
-      </>
+      <PhotoWall
+        wall={wall}
+        work={works.find((w) => w.id === wall.work)}
+        onSelect={active ? onSelect : undefined}
+      />
     );
   return scenography ? (
     <EntreFios

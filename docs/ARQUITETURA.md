@@ -129,18 +129,6 @@ De um lado da porta de vidro fica a lojinha, um quartinho que faz parte da recep
 - **Mural:** os nomes ficam direto na parede, desenhados com a letra de mão que cada aparelho já tem, maiores enquanto são poucos. Quem passa deixa o nome, e a curadoria aprova em "Mural", no admin, antes de todo mundo ver. Se o nome já existe (sem contar acentos e maiúsculas), o site pergunta "É você?"; quem responde que sim não assina de novo, e vale a primeira assinatura. Um segredo guardado no navegador permite apagar o próprio nome. O endereço de rede é guardado só como código, por um dia, contra enxurradas. Migração `desvio_mural`.
 - **Cartão-postal:** a imagem é montada no aparelho da pessoa (`features/visit/postcard.ts`), com o carimbo do dia; quem passou por todos os espaços na mesma visita ganha o de visita completa. Nada é enviado ao museu. É lembrança, sem carga horária nem código de validação. A imagem pode ser uma obra com foto, sempre inteira e com título e autoria, ou um espaço do museu. As de `public/postais` são capturas do próprio site: refaça quando o espaço mudar.
 
-## Gaiola da sala 2
-
-A sala "Arquivos em movimento" tem uma gaiola em que cabe uma pessoa, à espera de uma boneca 3D da Linscker. É reconhecida pelo id da sala.
-
-- `src/domain/cage.ts`: lugar e tamanho, luzes e cores iniciais (o que for salvo no admin vale mais) e quem está dentro.
-- `src/gallery/scenery/cageGeometry.ts` e `Birdcage.tsx`: a gaiola, em uma peça só.
-- `src/gallery/scenery/AnimatedFigure.tsx`: a figura dentro dela.
-
-Visitantes e o guia dão a volta nela, e quem chega à sala pelo mapa ou pela lista já olha para ela.
-
-Para pôr a boneca: exporte um `.glb` com os ossos e uma animação, com a frente para o lado de quem entra, compacte com `tools/compact.mjs`, ponha o arquivo em `public/art/linscker/` e preencha `figure` em `cage.ts` com o endereço e a altura em metros. A primeira animação do arquivo toca sem parar enquanto a pessoa está na sala. Quem pediu menos movimento vê a primeira pose, parada. Uma pose com os braços abertos precisa caber em 2,2 m de largura.
-
 ## Ficha da obra
 
 `src/shared/ArtworkDialog.tsx` mostra a obra e os dados dela. `ArtworkVisual` põe ali a imagem, que amplia (`ZoomableImage`, com as contas em `zoom.ts`), ou o modelo 3D, que também gira (`src/gallery/ModelViewer.tsx`, carregado só quando preciso). Os dois têm os mesmos botões, atendem ao teclado e podem ser vistos na janela toda. O modelo aparece de frente, qualquer que seja a parede em que está, e só é redesenhado quando algo muda.
@@ -172,7 +160,7 @@ A biblioteca ocupa o fundo do museu, de um lado ao outro: estantes por tema, uma
 
 - Celulares andam por cópias menores dos modelos (`*.leve.glb`), feitas por `node tools/lighten.mjs arquivo.glb`. Rode de novo sempre que trocar um modelo de `src/assets` ou de `public/art`: um teste avisa se faltar. De perto, a obra abre no arquivo original. Obras enviadas pelo painel não têm cópia; no celular, só as imagens delas são reduzidas.
 - `src/shared/quality.ts` define três níveis: computador, celular e leve. O leve liga sozinho em celulares que informam pouca memória ou economia de dados, ou quando `src/gallery/pace.ts` percebe que o desenho não acompanha; fica guardado e a pessoa muda em Acessibilidade.
-- `src/gallery/Frames.tsx` desenha a cena: só os espaços que se veem pelas portas (`src/domain/sightlines.ts`) e, no celular parado, 24 vezes por segundo.
+- `src/gallery/Frames.tsx` desenha a cena: só os espaços que se veem pelas portas (`src/domain/sightlines.ts`) e, no celular parado, 24 vezes por segundo. A porta fechada de uma sala sem saída (`closedDoors`) pertence ao espaço que a vê, não à sala.
 - O museu abre em partes (`useOpening.ts`): recepção, salas e obras, uma de cada vez. `Rehearsal.ts` prepara materiais, imagens e formas aos poucos, um por quadro, antes de aparecerem, para que a entrada nas salas não trave. Por isso as imagens da cena usam `usePicture`, e não o `useTexture` do drei, que manda todas de uma vez.
 - A quantidade de luzes acesas é a mesma em todos os espaços: `src/domain/evenLights.ts` conta quantas faltam e `EvenLights.tsx` completa com luzes apagadas. Se a conta mudasse na porta, o three refaria todos os materiais no meio do passo.
 - `src/domain/libraryLayout.ts`: medidas dos móveis e dos assentos. Precisam acompanhar o modelo.
@@ -216,7 +204,7 @@ O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/servi
 ## Obras do cenário, chamadas e políticas
 
 - `src/domain/setWorks.ts`: obras que fazem parte do que o site constrói, e não de um lugar do painel (a foto performance "Pétala" e o vídeo "TRANS.FORMA.AÇÃO"). `publicWorks` junta essas obras às publicadas; se a curadoria cadastrar uma com o mesmo número, vale a do painel. Os vídeos ficam no YouTube (`filmOf`).
-- `src/domain/photoWall.ts` arruma as fotos na parede da sala 2, e `cage.ts` as que ficam na gaiola. As imagens vêm de `public/art/linscker/petala`: a grande, a `-parede` e a `-mini`.
+- `src/domain/photoWall.ts` arruma as fotos na parede da sala 2 e traz as luzes e cores iniciais dela (o que for salvo no admin vale mais). As imagens vêm de `public/art/linscker/petala`: a grande, a `-parede` e a `-mini`.
 - `src/gallery/NearVideo.tsx` toca um vídeo do YouTube quando a pessoa olha de frente. Se o YouTube recusar, como em vídeos com restrição de idade, a tela continua com a imagem.
 - `src/shared/openCalls.ts`: as chamadas, mostradas em `/chamadas` e na recepção. Cadastro não é exposição, e os textos precisam deixar isso claro.
 - `src/features/policies/texts.ts`: política de privacidade e política do museu. Ao mudar o que o site guarda, mude também o texto.

@@ -21,6 +21,7 @@ import type { Seat } from "../domain/libraryLayout";
 import { isLit } from "../domain/evenLights";
 import { roomAmbience } from "../domain/lighting";
 import type { Signature } from "../domain/mural";
+import ClosedDoor from "./ClosedDoor";
 import DoorSigns from "./DoorSigns";
 import EvenLights from "./EvenLights";
 import Frames, { InSpace } from "./Frames";
@@ -205,6 +206,15 @@ export default function Scene({
         onOpenDesk={enabled ? onOpenDesk : undefined}
       />
       <DoorSigns plan={plan} />
+      {/* The room behind it is out of sight: it goes with who sees it. */}
+      {plan.closedDoors.map((door) => (
+        <InSpace key={`${door.x}:${door.z}`} ids={[door.between[1]]}>
+          <ClosedDoor
+            door={door}
+            name={spaceById(plan, door.between[0]).name}
+          />
+        </InSpace>
+      ))}
       {plan.spaces.map((space) => {
         const { room } = space;
         if (space.kind === "library")

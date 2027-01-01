@@ -1,11 +1,16 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { arrivalSpot, spaceById, type FloorPlan } from "../domain/floorPlan";
+import {
+  arrivalSpot,
+  spaceById,
+  type FloorPlan,
+  type FloorPoint,
+} from "../domain/floorPlan";
 import type { GalleryNavigation, GuideState } from "./types";
 import Figure, { type Stride } from "./Figure";
 import Walk, { eachStep, guideEase, turnTowards } from "./Walk";
-import { guidedPaths, guideSpot, type Obstacle } from "./walkPath";
+import { guidedPaths, guideSpot } from "./walkPath";
 const INK = "#2b2724";
 const ACCENT = "#ff3b1f";
 // The figure that leads the guided visit: walks ahead to the next work and
@@ -20,7 +25,7 @@ export default function Guide({
   plan: FloorPlan;
   state: React.RefObject<GuideState>;
   jumpTo: GalleryNavigation;
-  obstacles: Obstacle[];
+  obstacles: FloorPoint[];
   enabled: boolean;
 }) {
   const { camera } = useThree();

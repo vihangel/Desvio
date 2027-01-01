@@ -1,11 +1,20 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cageIn } from "../src/domain/cage";
-import { floorPlan, MEMORY, placeInPlan } from "../src/domain/floorPlan";
+import {
+  arrivalSpot,
+  arrivalYaw,
+  canStand,
+  floorPlan,
+  MEMORY,
+  placeInPlan,
+  roomSpace,
+} from "../src/domain/floorPlan";
+import { roomAmbience, roomLights } from "../src/domain/lighting";
 import { photoWallIn } from "../src/domain/photoWall";
 import { filmOf, isSetWork, publicWorks } from "../src/domain/setWorks";
 import { tourStops } from "../src/domain/tour";
 import { EMARANHADOS, PETALA, TRANS_FORMA_ACAO } from "../src/domain/workIds";
+import { validateRoomScene } from "../src/domain/validation";
 import { youtubeId } from "../src/domain/youtube";
 import { createSeed } from "../src/infrastructure/local/seed";
 import { albumOf } from "../src/shared/artworkPhotos";
@@ -52,7 +61,7 @@ describe("works that are part of the set", () => {
 });
 describe("photographs of Pétala", () => {
   const photos = albumOf(PETALA)!.photos;
-  it("have every file the wall, the cage and the sheet ask for", () => {
+  it("have every file the wall and the sheet ask for", () => {
     for (const { src, mini } of photos)
       for (const file of [src, mini, src.replace(".webp", "-parede.webp")])
         expect(existsSync(`public${file}`), file).toBe(true);
@@ -68,10 +77,29 @@ describe("photographs of Pétala", () => {
       expect(y + height / 2).toBeLessThan(3.9);
     }
   });
-  it("stay inside the cage", () => {
-    const { radius, prints } = cageIn({ id: ROOM })!;
-    for (const { x, z, height } of prints!.photos)
-      expect(Math.hypot(x, z) + height / 3).toBeLessThan(radius);
+  it("are what people see on arriving, in a room with nothing in the way", () => {
+    const plan = floorPlan(snapshot.rooms);
+    const space = roomSpace(plan, ROOM)!;
+    const from = arrivalSpot(space);
+    const yaw = arrivalYaw(space, from);
+    const away = space.x + photoWallIn({ id: ROOM })!.x - from.x;
+    expect(from.z - away / Math.tan(-yaw)).toBeCloseTo(space.z);
+    for (let x = -4; x <= 4; x += 0.5)
+      for (let z = -5; z <= 5; z += 0.5)
+        expect(canStand(plan, { x: space.x + x, z: space.z + z })).toBe(true);
+  });
+  it("come with a light the room editor accepts, and give way to a saved one", () => {
+    const own = snapshot.rooms.find((r) => r.id === ROOM)!;
+    const bare = { ...own, lights: undefined, ambience: undefined };
+    expect(roomLights(bare)).toHaveLength(3);
+    expect(() =>
+      validateRoomScene({
+        ...bare,
+        lights: roomLights(bare),
+        ambience: roomAmbience(bare),
+      }),
+    ).not.toThrow();
+    expect(roomLights({ ...bare, lights: [] })).toEqual([]);
   });
 });
 it("says in every call what it is not", () => {
