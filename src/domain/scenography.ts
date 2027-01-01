@@ -28,7 +28,7 @@ export interface ScenePlace {
   // Size of a picture there, compared with the museum's standard frame.
   frameScale: number;
   // What stands with the work.
-  support?: "stool" | "suspended" | "projector" | "plinth";
+  support?: "table" | "suspended" | "projector" | "plinth";
   // Where a 3D model rests; without it, the model hangs at `position`.
   rest?: Vector3;
   // Where threads hold a model from above, from where it rests.
@@ -221,14 +221,8 @@ const ENTRE_FIOS: Scenography = {
       height: 0.6,
       enlarged: 1.5,
       frameScale: 0.42,
-      support: "stool",
-      rest: [-4.3, 0.46, -4.5],
-      // On the lace, as tools/veil/build.py lists them, at the size shown here.
-      ties: [
-        [0.05, 0.85, 0.19],
-        [-0.06, 0.87, 0.11],
-        [0.02, 0.85, -0.14],
-      ],
+      support: "table",
+      rest: [-4.35, 0.62, -4.5],
       label: {
         at: "above",
         // Away from the threads in the corner.

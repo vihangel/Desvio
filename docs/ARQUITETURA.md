@@ -117,7 +117,7 @@ Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para sere
 
 "Além das Amarras" é uma figura em pé sobre uma mobília rosa baixa (`PLINTH`), preparada por `tools/reliefs/` a partir de um modelo completo feito de uma foto da obra vestida. Também é uma reconstituição aproximada do museu, dita nos créditos, e não tem a genitália de tecido que aparece nas fotos. A imagem do catálogo continua em `public/art/linscker/alem-das-amarras.png`.
 
-"Aquendada" fica sobre o banquinho, puxada por três fios. É outra reconstituição do museu, modelada por código em `tools/veil/build.py` a partir das fotos: tule transparente, renda, laço, pompons e, no lugar da genitália modelada, volumes lisos e simples. Até rodar `aquendada_em_3d_linscker.sql`, aparece a foto na parede.
+"Aquendada" fica sobre uma mesinha redonda coberta de cetim, sem fios, como na exposição de 2024. É outra reconstituição do museu, modelada por código em `tools/veil/build.py` a partir das fotos: tule transparente, renda, laço, pompons e, no lugar da genitália modelada, volumes lisos e simples. Até rodar `aquendada_em_3d_linscker.sql`, aparece a foto na parede.
 
 Cada `.glb` de `public/art` tem ao lado uma imagem `.webp` de mesmo nome, feita por `tools/posters.py` com a câmera do visualizador. Ela aparece no acervo, na lista do admin e na ficha enquanto o 3D carrega ou se ele falhar. Refaça a imagem quando trocar o modelo. A de "Aquendada" é a foto da obra. Obras enviadas pelo admin não têm essa imagem e mostram "Obra em 3D".
 
@@ -130,6 +130,10 @@ De um lado da porta de vidro fica a lojinha, um quartinho que faz parte da recep
 - **Pix:** `domain/pix.ts` guarda a chave e monta o código "copia e cola", sem valor; `domain/qrCode.ts` desenha o QR Code no próprio site. Trocar `DONATION_PIX` muda a janela e a plaquinha do balcão. A chave precisa estar cadastrada no banco de quem recebe.
 - **Mural:** os nomes ficam direto na parede, desenhados com a letra de mão que cada aparelho já tem, maiores enquanto são poucos. Quem passa deixa o nome, e a curadoria aprova em "Mural", no admin, antes de todo mundo ver. Se o nome já existe (sem contar acentos e maiúsculas), o site pergunta "É você?"; quem responde que sim não assina de novo, e vale a primeira assinatura. Um segredo guardado no navegador permite apagar o próprio nome. O endereço de rede é guardado só como código, por um dia, contra enxurradas. Migração `desvio_mural`.
 - **Cartão-postal:** a imagem é montada no aparelho da pessoa (`features/visit/postcard.ts`), com o carimbo do dia; quem passou por todos os espaços na mesma visita ganha o de visita completa. Nada é enviado ao museu. É lembrança, sem carga horária nem código de validação. A imagem pode ser uma obra com foto, sempre inteira e com título e autoria, ou um espaço do museu. As de `public/postais` são capturas do próprio site: refaça quando o espaço mudar.
+
+### Sala de "Pétala"
+
+O cenário continua o das fotos: parede com as imagens, tecido amarelo, folhas e flores brancas grandes (`gallery/scenery/Garden.tsx`). É cenografia do museu, e não parte da obra. As medidas e as fotos de cada parede ficam em `domain/photoWall.ts`.
 
 ## Ficha da obra
 
@@ -202,6 +206,8 @@ No painel dá para acenar a uma pessoa do mesmo espaço ou a todas dali. O gesto
 O limite é de 20 outras pessoas (`CAPACITY`), para não pesar nos celulares: acima disso, quem chega visita sem aparecer até abrir lugar. Quem anda envia dois passos por segundo (`STEP_INTERVAL`); quem está só no espaço não envia. Abas escondidas saem do museu e voltam quando reaparecem. Sem conexão, ou se a cota grátis do dia acabar, a visita segue normalmente, sem ver outras pessoas.
 
 O serviço se chama `desvio-pessoas`, e o endereço dele está em `src/app/services.ts`. Mudar `cloudflare/museum.js` não o publica: é preciso rodar `npx wrangler deploy` na pasta `cloudflare`, com acesso à conta. Se o endereço do site mudar, inclua o novo em `SITES` e publique de novo.
+
+Quem está com conta pode mostrar um crachá com o próprio nome: é opcional, some quando a pessoa é bloqueada ou quando a conversa está desligada. As contas da equipe (`desvio_team`) têm crachá e bonequinho próprios (`gallery/teamLooks.tsx`), que aparecem por padrão. O servidor de presença não carrega nada disso: `src/domain/badges.ts` define o contrato e o site pergunta ao banco quais visitas têm crachá.
 
 ## Obras do cenário, chamadas e políticas
 

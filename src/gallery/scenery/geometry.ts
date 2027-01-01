@@ -60,18 +60,30 @@ export const fall = (width: number, top: number, end: number) =>
       Math.sin(u * Math.PI * 9 + v * 1.5) * (0.04 + 0.05 * v),
     ];
   });
-// A cloth thrown over a stool: flat on top, falling in folds around it.
+// A cloth thrown over a small round table: flat on top, down to the carpet in
+// folds, with a corner that trails on one side.
 export const thrownCloth = (radius: number, height: number) =>
-  sheet(96, 14, (u, v) => {
+  sheet(144, 26, (u, v) => {
     const angle = u * Math.PI * 2;
-    const fall = Math.max(0, (v - 0.35) / 0.65);
+    const fall = Math.max(0, (v - 0.3) / 0.7);
+    // Around the edge before it falls.
+    const bend = Math.min(1, fall * 6);
+    const train = Math.max(0, Math.cos(angle - 0.9)) ** 8;
+    const folds = 0.5 * Math.sin(angle * 11) + 0.5 * Math.sin(angle * 7 + 1.3);
     const reach =
-      v < 0.35
-        ? (radius * v) / 0.35
-        : radius * (1 + fall * (0.22 + 0.13 * Math.sin(angle * 9)));
+      v < 0.3
+        ? (radius * v) / 0.3
+        : radius +
+          0.018 * bend +
+          fall * (0.07 + 0.045 * folds) +
+          train * Math.max(0, fall - 0.45) * 0.75;
+    const hem = 0.05 * (1 - train) * (0.5 + 0.5 * Math.sin(angle * 3 + 0.6));
+    const drop = Math.min(1, fall * (1 + train * 0.55));
     return [
       Math.cos(angle) * reach,
-      height * (1 - fall) + 0.01,
+      Math.max(0.075 + 0.02 * folds * fall, height - (height - hem) * drop) +
+        0.008 * (1 - fall) +
+        0.006 * folds * fall,
       Math.sin(angle) * reach,
     ];
   });

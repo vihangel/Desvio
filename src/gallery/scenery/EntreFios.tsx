@@ -613,7 +613,7 @@ function labelPosition(place: ScenePlace, model: boolean): [number, number] {
   const height = place.height * place.enlarged;
   const y = place.position[1];
   if (place.label?.at === "above" && (model || !place.rest))
-    return [0, place.rest ? 1.68 : y + place.height / 2 + 0.24];
+    return [0, place.rest ? place.rest[1] + 1.2 : y + place.height / 2 + 0.24];
   // Pictures come in any proportion; beside them there is always room.
   if (!model)
     return [
@@ -674,13 +674,33 @@ function Plinth() {
     </group>
   );
 }
-function ClothedStool({ position: [x, , z] }: { position: Vector3 }) {
+// As in the exhibition: the work stood on a little round table, under satin.
+function ClothedTable({ position: [x, y, z] }: { position: Vector3 }) {
+  const cloth = useBuilt(() => thrownCloth(0.2, y - 0.012));
   return (
-    <Stool position={[x, 0, z]}>
-      <mesh geometry={useBuilt(() => thrownCloth(0.27, 0.45))}>
-        <Surface color="#efb3a4" side={THREE.DoubleSide} roughness={0.9} />
+    <group position={[x, 0, z]}>
+      <mesh geometry={cloth} castShadow>
+        <Surface
+          color="#f6a083"
+          side={THREE.DoubleSide}
+          roughness={0.38}
+          metalness={0.08}
+        />
       </mesh>
-    </Stool>
+      {[0.6, 2.7, 4.8].map((turn) => (
+        <mesh
+          key={turn}
+          position={[
+            Math.cos(turn) * 0.15,
+            y / 2 - 0.03,
+            Math.sin(turn) * 0.15,
+          ]}
+        >
+          <cylinderGeometry args={[0.018, 0.018, y - 0.06, 8]} />
+          <Surface color={PINK_PAINT} roughness={0.7} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 // The projector on its stool, facing the video.
@@ -702,10 +722,129 @@ function Projector({ place }: { place: ScenePlace }) {
   );
 }
 // The cloth with a face and the little table: they are in the video, so they
-// come just before it.
+// come just before it. What each thing is like comes from the photographs.
+const TABLE = { top: 0.8, side: 0.33, paint: "#f2c3cc" };
+function Bootie({ x }: { x: number }) {
+  return (
+    <group position={[x, TABLE.top + 0.016, 0.25]}>
+      <mesh position={[0, 0.03, 0.025]} scale={[0.046, 0.034, 0.07]}>
+        <sphereGeometry args={[1, 16, 12]} />
+        <Surface color="#c01226" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.06, -0.01]}>
+        <cylinderGeometry args={[0.046, 0.042, 0.06, 16]} />
+        <Surface color="#c01226" roughness={0.9} />
+      </mesh>
+      {/* The frill around the ankle. */}
+      {Array.from({ length: 9 }, (_, i) => {
+        const turn = (i * Math.PI * 2) / 9;
+        return (
+          <mesh
+            key={i}
+            position={[
+              Math.cos(turn) * 0.04,
+              0.098,
+              Math.sin(turn) * 0.04 - 0.01,
+            ]}
+            scale={[1, 1.15, 1]}
+          >
+            <sphereGeometry args={[0.018, 10, 8]} />
+            <Surface color="#ee8fa6" roughness={0.9} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+function Basket() {
+  const [width, depth, height] = [0.34, 0.22, 0.065];
+  const sides: [Vector3, Vector3][] = [
+    [
+      [width, height, 0.008],
+      [0, 0, depth / 2],
+    ],
+    [
+      [width, height, 0.008],
+      [0, 0, -depth / 2],
+    ],
+    [
+      [0.008, height, depth],
+      [width / 2, 0, 0],
+    ],
+    [
+      [0.008, height, depth],
+      [-width / 2, 0, 0],
+    ],
+    [
+      [width, 0.008, depth],
+      [0, -height / 2, 0],
+    ],
+  ];
+  return (
+    <group position={[-0.15, TABLE.top + 0.05, 0.24]}>
+      {sides.map(([size, position]) => (
+        <mesh key={position.join()} position={position}>
+          <boxGeometry args={size} />
+          <Surface color="#eda494" roughness={0.8} />
+        </mesh>
+      ))}
+      {/* Openwork, on the side people see. */}
+      {Array.from({ length: 26 }, (_, i) => (
+        <mesh
+          key={i}
+          position={[
+            -0.145 + Math.floor(i / 2) * 0.024,
+            i % 2 ? 0.012 : -0.012,
+            depth / 2 + 0.005,
+          ]}
+        >
+          <circleGeometry args={[0.0055, 8]} />
+          <meshBasicMaterial color="#8d4a45" />
+        </mesh>
+      ))}
+      <mesh position={[-0.06, 0.03, 0.02]}>
+        <sphereGeometry args={[0.055, 20, 14]} />
+        <Surface color="#e5179a" roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
 function DressingTable() {
   const cloth = useBuilt(() => hungCloth(0.68, 1.26));
-  const shoe = "#b3182f";
+  const { top, side: half, paint } = TABLE;
+  // Top, two shelves and, on each side, two posts, a tie and a long foot.
+  const boards: [Vector3, Vector3][] = [
+    [
+      [0.84, 0.03, 0.34],
+      [0, top, 0.24],
+    ],
+    [
+      [half * 2, 0.025, 0.16],
+      [0, 0.47, 0.24],
+    ],
+    [
+      [half * 2, 0.025, 0.16],
+      [0, 0.16, 0.24],
+    ],
+    ...[-half, half].flatMap((x): [Vector3, Vector3][] => [
+      [
+        [0.03, top - 0.06, 0.05],
+        [x, top / 2 + 0.02, 0.16],
+      ],
+      [
+        [0.03, top - 0.06, 0.05],
+        [x, top / 2 + 0.02, 0.32],
+      ],
+      [
+        [0.032, 0.09, 0.2],
+        [x, 0.43, 0.24],
+      ],
+      [
+        [0.04, 0.1, 0.42],
+        [x, 0.05, 0.25],
+      ],
+    ]),
+  ];
   return (
     <group position={[4.86, 0, 1.9]} rotation={[0, -Math.PI / 2, 0]}>
       <mesh geometry={cloth} position={[0, 1.95, 0.04]}>
@@ -722,61 +861,50 @@ function DressingTable() {
           <Surface color="#fff4f0" roughness={0.8} />
         </mesh>
       ))}
-      {[0.8, 0.46, 0.14].map((y, i) => (
-        <mesh key={y} position={[0, y, 0.24]}>
-          <boxGeometry args={[i ? 0.6 : 0.78, 0.03, i ? 0.24 : 0.34]} />
-          <Surface color={PINK_PAINT} roughness={0.7} />
+      {boards.map(([size, position]) => (
+        <mesh key={position.join()} position={position}>
+          <boxGeometry args={size} />
+          <Surface color={paint} roughness={0.7} />
         </mesh>
       ))}
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.31, 0.4, 0.24]}>
-          <boxGeometry args={[0.04, 0.8, 0.12]} />
-          <Surface color={PINK_PAINT} roughness={0.7} />
+      <Basket />
+      <Bootie x={0.17} />
+      <Bootie x={0.3} />
+      <group position={[0.68, 1.5, 0.03]}>
+        <mesh>
+          <boxGeometry args={[LABEL.width, 0.26, 0.012]} />
+          <Surface
+            color={PAPER}
+            emissive={PAPER}
+            emissiveIntensity={0.18}
+            roughness={0.7}
+          />
         </mesh>
-      ))}
-      <mesh position={[-0.12, 0.845, 0.24]}>
-        <boxGeometry args={[0.34, 0.06, 0.2]} />
-        <Surface color="#f3b6ab" roughness={0.9} />
-      </mesh>
-      <mesh position={[-0.18, 0.875, 0.24]} scale={[0.06, 0.045, 0.05]}>
-        <sphereGeometry args={[1, 16, 10]} />
-        <Surface color="#e8318f" roughness={0.6} />
-      </mesh>
-      {[0.16, 0.29].map((x) => (
-        <group key={x} position={[x, 0.815, 0.25]}>
-          <mesh position={[0, 0.03, 0.02]} scale={[0.045, 0.035, 0.075]}>
-            <sphereGeometry args={[1, 14, 10]} />
-            <Surface color={shoe} roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 0.07, -0.02]}>
-            <cylinderGeometry args={[0.04, 0.035, 0.08, 14, 1, true]} />
-            <Surface color={shoe} side={THREE.DoubleSide} roughness={0.6} />
-          </mesh>
-        </group>
-      ))}
+        <Text
+          position={[-LABEL.width / 2 + 0.03, 0.095, 0.008]}
+          anchorX="left"
+          anchorY="top"
+          fontSize={0.03}
+          color={RED}
+        >
+          OBJETOS DE CENA
+        </Text>
+        <Text
+          position={[-LABEL.width / 2 + 0.03, 0.045, 0.008]}
+          anchorX="left"
+          anchorY="top"
+          fontSize={0.021}
+          lineHeight={1.35}
+          maxWidth={LABEL.width - 0.06}
+          color={INK}
+        >
+          {
+            "O tecido com rosto, a mesinha, a cesta e os sapatinhos aparecem no vídeo ao lado e ficaram assim na exposição de 2024."
+          }
+        </Text>
+      </group>
     </group>
   );
-}
-// The threads of a light work that stands because they pull it up. They come
-// together on the way to the roof, as in the photographs.
-function Strings({
-  rest: [x, y, z],
-  ties,
-}: {
-  rest: Vector3;
-  ties: Vector3[];
-}) {
-  return ties.map(([dx, dy, dz]) => (
-    <Line
-      key={`${dx}:${dz}`}
-      points={[
-        [x + dx, y + dy, z + dz],
-        [x + dx * 0.3, roofAt(x) - 0.1, z + dz * 0.3],
-      ]}
-      color="#fa54a8"
-      lineWidth={1}
-    />
-  ));
 }
 // Threads that hold the doll in the air and the square of rope under it.
 function Suspended({
@@ -928,11 +1056,8 @@ function Place({
   const [along, height] = labelPosition(place, model);
   return (
     <>
-      {place.support === "stool" && model && place.rest && (
-        <>
-          <ClothedStool position={place.rest} />
-          <Strings rest={place.rest} ties={place.ties ?? []} />
-        </>
+      {place.support === "table" && model && place.rest && (
+        <ClothedTable position={place.rest} />
       )}
       {place.support === "projector" && filmOf(art) && (
         <Projector place={place} />

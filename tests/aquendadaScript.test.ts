@@ -46,7 +46,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await db?.close();
 });
-it("puts Aquendada on its stool in 3D, and brings the photograph back", async () => {
+it("puts Aquendada on its table in 3D, and brings the photograph back", async () => {
   await db.exec("reset role");
   await expect(db.exec(change)).rejects.toThrow("não está montada");
   const before = await run(script("imagens_que_faltavam"));
