@@ -27,8 +27,8 @@ declare
  }$imagem$;
  modelo constant jsonb:=$modelo${
   "midia": {"type": "model", "modelFormat": "glb", "src": "/art/linscker/aquendada.glb", "rights": "preview",
-   "alt": "Peça alta e estreita: sobre uma base redonda rosa, com contas magenta e pompons de tecido em volta, um volume de pano bege aparece através de um tule rosa transparente. O tule é preso por um laço cor de pêssego com uma flor e se abre para cima como uma taça, com renda na borda.",
-   "attribution": "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra, com a genitália modelada simplificada em um volume de pano; não é o arquivo da artista."},
+   "alt": "Peça alta e estreita: sobre uma base redonda rosa, com contas magenta e pompons de tecido em volta, dois volumes lisos em tons de bege e rosa aparecem através de um tule rosa transparente. O tule é preso por um laço cor de pêssego com uma flor e se abre para cima como uma taça, com renda na borda.",
+   "attribution": "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra, com a genitália modelada simplificada em volumes lisos; não é o arquivo da artista."},
   "montagem": {"slotId": "pedestal-back", "presentation": "floor", "position": [-4.3, 0.46, -4.5], "rotation": [0, 1.5707963267948966, 0], "scale": [0.6, 0.6, 0.6]}
  }$modelo$;
  figura_antes constant text:=$t$Figura em pé, em tamanho de gente, coberta por malha rosa da cabeça aos pés, com olhos contornados por pérolas rosa-claro e boca de contas magenta. Veste um espartilho de cetim rosa com abas largas na cintura, sobre as quais apoia as mãos, e babados rígidos nos braços. Cordões vermelhos, roxos e rosa se cruzam sobre o espartilho e pendem até os joelhos.$t$;

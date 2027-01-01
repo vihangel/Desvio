@@ -117,7 +117,7 @@ Obras pequenas aparecem maiores que o tamanho real (campo `enlarged`), para sere
 
 "Além das Amarras" é uma figura em pé sobre uma mobília rosa baixa (`PLINTH`), preparada por `tools/reliefs/` a partir de um modelo completo feito de uma foto da obra vestida. Também é uma reconstituição aproximada do museu, dita nos créditos, e não tem a genitália de tecido que aparece nas fotos. A imagem do catálogo continua em `public/art/linscker/alem-das-amarras.png`.
 
-"Aquendada" fica sobre o banquinho, puxada por três fios. É outra reconstituição do museu, modelada por código em `tools/veil/build.py` a partir das fotos: tule transparente, renda, laço, pompons e, no lugar da genitália modelada, um volume simples de pano. Até rodar `aquendada_em_3d_linscker.sql`, aparece a foto na parede.
+"Aquendada" fica sobre o banquinho, puxada por três fios. É outra reconstituição do museu, modelada por código em `tools/veil/build.py` a partir das fotos: tule transparente, renda, laço, pompons e, no lugar da genitália modelada, volumes lisos e simples. Até rodar `aquendada_em_3d_linscker.sql`, aparece a foto na parede.
 
 Cada `.glb` de `public/art` tem ao lado uma imagem `.webp` de mesmo nome, feita por `tools/posters.py` com a câmera do visualizador. Ela aparece no acervo, na lista do admin e na ficha enquanto o 3D carrega ou se ele falhar. Refaça a imagem quando trocar o modelo. A de "Aquendada" é a foto da obra. Obras enviadas pelo admin não têm essa imagem e mostram "Obra em 3D".
 

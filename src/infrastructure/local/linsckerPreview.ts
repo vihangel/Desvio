@@ -141,9 +141,9 @@ const samples: Sample[] = [
     model: "/art/linscker/aquendada.glb",
     description:
       "Uma genitália modelada e pintada, sobre uma base redonda, fica coberta por um tule rosa transparente e amarrada com um laço. No pajubá, aquendar é esconder: entre travestis, comprimir a genitália para disfarçar o volume. Ao cobrir com um véu o que continua à vista, a obra pergunta quem esconde, e de quem. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Peça alta e estreita: sobre uma base redonda rosa, com contas magenta e pompons de tecido em volta, um volume de pano bege aparece através de um tule rosa transparente. O tule é preso por um laço cor de pêssego com uma flor e se abre para cima como uma taça, com renda na borda.",
+    alt: "Peça alta e estreita: sobre uma base redonda rosa, com contas magenta e pompons de tecido em volta, dois volumes lisos em tons de bege e rosa aparecem através de um tule rosa transparente. O tule é preso por um laço cor de pêssego com uma flor e se abre para cima como uma taça, com renda na borda.",
     attribution:
-      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra, com a genitália modelada simplificada em um volume de pano; não é o arquivo da artista.",
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra, com a genitália modelada simplificada em volumes lisos; não é o arquivo da artista.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "22 × 22 × 60 cm",
