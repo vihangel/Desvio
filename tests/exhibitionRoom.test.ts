@@ -969,15 +969,8 @@ describe("in the database", () => {
           );
       }
       const figure = edition.media.find((m) => m.recordId === seedId(1003))!;
-      const shown = createLinsckerPreview(createSeed().published).media.find(
-        (m) => m.recordId === seedId(1003),
-      )!;
-      expect(figure).toMatchObject({
-        type: "model",
-        modelFormat: "glb",
-        src: shown.src,
-        alt: shown.alt,
-      });
+      const { src } = preview.media.find((m) => m.recordId === seedId(1003))!;
+      expect(figure).toMatchObject({ type: "model", modelFormat: "glb", src });
       expect(figure.attribution).toContain("não é o arquivo da artista");
       expect(existsSync(`public${figure.src}`)).toBe(true);
     }

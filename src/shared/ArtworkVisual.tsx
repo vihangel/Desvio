@@ -187,7 +187,8 @@ export default function ArtworkVisual({
         )}
         <button
           onClick={() => onExpand(!expanded)}
-          aria-label={expanded ? "Voltar à ficha" : "Ver a obra grande"}
+          aria-label={expanded ? "Sair da tela cheia" : "Ver em tela cheia"}
+          title={expanded ? "Sair da tela cheia" : "Ver em tela cheia"}
         >
           {expanded ? (
             <Minimize2 size={20} aria-hidden="true" />

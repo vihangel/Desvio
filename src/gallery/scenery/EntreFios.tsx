@@ -757,6 +757,27 @@ function DressingTable() {
     </group>
   );
 }
+// The threads of a light work that stands because they pull it up. They come
+// together on the way to the roof, as in the photographs.
+function Strings({
+  rest: [x, y, z],
+  ties,
+}: {
+  rest: Vector3;
+  ties: Vector3[];
+}) {
+  return ties.map(([dx, dy, dz]) => (
+    <Line
+      key={`${dx}:${dz}`}
+      points={[
+        [x + dx, y + dy, z + dz],
+        [x + dx * 0.3, roofAt(x) - 0.1, z + dz * 0.3],
+      ]}
+      color="#fa54a8"
+      lineWidth={1}
+    />
+  ));
+}
 // Threads that hold the doll in the air and the square of rope under it.
 function Suspended({
   place,
@@ -908,7 +929,10 @@ function Place({
   return (
     <>
       {place.support === "stool" && model && place.rest && (
-        <ClothedStool position={place.rest} />
+        <>
+          <ClothedStool position={place.rest} />
+          <Strings rest={place.rest} ties={place.ties ?? []} />
+        </>
       )}
       {place.support === "projector" && filmOf(art) && (
         <Projector place={place} />

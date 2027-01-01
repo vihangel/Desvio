@@ -87,7 +87,7 @@ it("offers the same tools for pictures and models", () => {
   const model = show({ modelUrl: "/obra.glb" });
   const picture = show({ image: "/obra.png" });
   for (const html of [model, picture])
-    for (const label of ["Afastar", "Aproximar", "Ver a obra grande"])
+    for (const label of ["Afastar", "Aproximar", "Ver em tela cheia"])
       expect(html).toContain(label);
   expect(model).toContain("Carregando o 3D");
   // Its picture is there before the model, and if the model never comes.

@@ -4,6 +4,7 @@ import { mediaPlayback } from "./mediaPlayback";
 import { useEffect, useState } from "react";
 import ArtworkVisual from "./ArtworkVisual";
 import { useDialogFocus } from "./useDialogFocus";
+import { useFullScreen } from "./useFullScreen";
 import { createPortal } from "react-dom";
 import { BookOpen, X, Pause, Volume2 } from "lucide-react";
 import type { Artwork, TechnicalDetails } from "../domain/entities";
@@ -92,8 +93,8 @@ export default function ArtworkDialog({
   const film = filmOf(selected);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const { speaking, toggle } = useNarration();
-  // The work alone, as large as the screen allows.
-  const [expanded, setExpanded] = useState(false);
+  // The work alone, on the whole screen.
+  const [expanded, setExpanded] = useFullScreen();
   const back = () => (expanded ? setExpanded(false) : close());
   const dialog = useDialogFocus<HTMLDivElement>(back);
   useEffect(() => {
@@ -119,7 +120,7 @@ export default function ArtworkDialog({
           <button
             className="dismiss"
             onClick={back}
-            aria-label={expanded ? "Voltar à ficha" : "Fechar"}
+            aria-label={expanded ? "Sair da tela cheia" : "Fechar"}
           >
             <X />
           </button>

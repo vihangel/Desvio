@@ -181,9 +181,15 @@
     height: 44dvh;
   }
 }
+.scrim:has(> .modal-expanded) {
+  padding: 0;
+}
 .modal-expanded {
   width: 100%;
-  height: calc(100dvh - 24px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
 }
 .modal-expanded .dialog-content {
   height: 100%;
@@ -440,7 +446,7 @@
 }
 
 /* The exhibition's catalogue: the page as large as it fits, whole. */
-.modal-catalogue {
+.modal-catalogue:not(.modal-expanded) {
   width: min(1100px, 100%, (100dvh - 250px) * 1.42 + 48px);
 }
 .catalogue {
@@ -513,6 +519,25 @@
   color: var(--color-text);
   font-size: 16px;
 }
+.modal-expanded .catalogue {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.modal-expanded .catalogue > :is(.catalogue-heading, details, .source-link) {
+  display: none;
+}
+.modal-expanded .catalogue-page {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto !important; /* over the shape of the page, set inline */
+  border-radius: 0;
+}
+.modal-expanded .catalogue-tools {
+  margin: 0;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+}
 .catalogue summary {
   min-height: 44px;
   padding: 10px 0;
@@ -526,14 +551,14 @@
   line-height: 1.65;
 }
 @media (max-width: 700px) {
-  .modal-catalogue {
+  .modal-catalogue:not(.modal-expanded) {
     width: 100%;
   }
   .catalogue {
     padding: 14px 12px 20px;
   }
   /* Two fingers do it there. */
-  .catalogue-tools label ~ button {
+  .catalogue-tools label ~ button:not(.full-screen) {
     display: none;
   }
 }

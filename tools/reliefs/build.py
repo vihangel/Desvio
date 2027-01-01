@@ -1,5 +1,6 @@
-"""Prepares Linscker Marim's wall pieces for the museum, from their full models
-(FBX, 2 million triangles each), which are not kept here.
+"""Prepares Linscker Marim's wall pieces, and the figure of "Além das Amarras",
+for the museum, from their full models (FBX, 2 million triangles each), which are
+not kept here.
 
 Run from the project root, without opening Blender's window:
 
@@ -11,7 +12,8 @@ Run from the project root, without opening Blender's window:
 
 The names are those in WORKS. This step puts the work in real size, facing the
 site's +z, with the origin at the middle of its back, and makes its textures
-smaller; the next ones make the mesh lighter.
+smaller; the next ones make the mesh lighter. For the figure, seen from all
+around, ask lighten.mjs for 120000 triangles, after the name of the file.
 """
 import math
 import os
@@ -33,7 +35,10 @@ WORKS = {
     "todafeitaelaeperfeita": (0.4, True),
     "retificada": (0.33, False),
     "balaio-de-bubu": (0.3, False),
+    "alem-das-amarras": (1.74, False),
 }
+# Seen from all around: its back stays.
+STANDING = {"alem-das-amarras"}
 # The mask's tulle is pale pink; the model has it off-white, which looks grey
 # on the room's pink wall.
 TULLE = {"anatomicamente-estigmatizada": (1, 0.92, 0.95)}
@@ -79,17 +84,19 @@ low, high = points.min(0), points.max(0)
 middle = Vector((float(low[0] + high[0]) / 2, float(high[1]), float(low[2] + high[2]) / 2))
 mesh.transform(Matrix.Scale(HEIGHT / float(high[2] - low[2]), 4) @ Matrix.Translation(-middle))
 
-# What looks at the wall is never seen.
+# What looks at the wall of the others is never seen.
 bpy.context.view_layer.objects.active = work
 bpy.ops.mesh.customdata_custom_splitnormals_clear()
 editing = bmesh.new()
 editing.from_mesh(mesh)
-bmesh.ops.delete(editing, geom=[f for f in editing.faces if f.normal.y > 0.75], context="FACES")
+if NAME not in STANDING:
+    bmesh.ops.delete(editing, geom=[f for f in editing.faces if f.normal.y > 0.75], context="FACES")
 editing.to_mesh(mesh)
 editing.free()
 
 # --- textures ----------------------------------------------------------------
 folder = tempfile.mkdtemp()
+FINE = 2048 if NAME in STANDING else 1024
 material = mesh.materials[0]
 material.name = NAME
 material.use_backface_culling = True
@@ -111,7 +118,7 @@ def picture(name):
     return node, pixels.reshape(height, width, 4)
 
 
-for name, size in (("Base Color", 1024), ("Normal", 1024), ("Roughness", 512)):
+for name, size in (("Base Color", FINE), ("Normal", 1024), ("Roughness", 512)):
     node, pixels = picture(name)
     if name == "Base Color" and NAME in TULLE:
         # Pale like the white threads, but the only thing both pale and matt.

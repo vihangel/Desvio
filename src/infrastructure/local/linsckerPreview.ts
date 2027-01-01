@@ -30,7 +30,7 @@ const samples: Sample[] = [
     model: "/art/linscker/alem-das-amarras.glb",
     description:
       "A obra tensiona normas de gênero na moda ao transformar o espartilho em uma composição que rompe com a ideia de um corpo ideal. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Figura em pé, em tamanho de gente, coberta por malha rosa da cabeça aos pés, com olhos contornados por pérolas rosa-claro e boca de contas magenta. Veste um espartilho de cetim rosa com abas largas na cintura, sobre as quais apoia as mãos, e babados rígidos nos braços. Cordões vermelhos, roxos e rosa se cruzam sobre o espartilho e pendem até os joelhos.",
+    alt: "Figura em pé, em tamanho de gente e de pernas afastadas, coberta por malha rosa da cabeça aos pés, com olhos contornados por pérolas rosa-claro e boca de contas magenta. Veste um espartilho de cetim rosa com abas largas na cintura, onde apoia as mãos, babados rígidos nos braços e sapatos vermelhos. Cordões vermelhos, roxos e rosa se cruzam sobre o espartilho e pendem quase até o chão.",
     attribution:
       "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra vestida, sem a genitália de tecido que aparece nelas; não é o arquivo da artista.",
     technicalDetails: {
@@ -138,12 +138,12 @@ const samples: Sample[] = [
     number: 6,
     title: "Aquendada",
     year: 2023,
-    image: "/art/linscker/aquendada.webp",
+    model: "/art/linscker/aquendada.glb",
     description:
       "Uma genitália modelada e pintada, sobre uma base redonda, fica coberta por um tule rosa transparente e amarrada com um laço. No pajubá, aquendar é esconder: entre travestis, comprimir a genitália para disfarçar o volume. Ao cobrir com um véu o que continua à vista, a obra pergunta quem esconde, e de quem. Síntese editorial a partir do texto da artista no catálogo da exposição.",
-    alt: "Peça alta e estreita: sobre uma base redonda magenta, contornada por flores de tecido, um pênis modelado em tons de bege e rosa aparece através de um tule rosa. O tule é preso por um laço cor de pêssego e se abre para cima como uma taça, com renda na borda.",
+    alt: "Peça alta e estreita: sobre uma base redonda rosa, com contas magenta e pompons de tecido em volta, um volume de pano bege aparece através de um tule rosa transparente. O tule é preso por um laço cor de pêssego com uma flor e se abre para cima como uma taça, com renda na borda.",
     attribution:
-      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Foto: Vitor Costa (captura e edição) e Alice Anayumi (direção fotográfica), segundo a ficha técnica do catálogo.",
+      "Obra: Linscker Marim, Entre Fios & Tramas — TRANSgressões de Gênero. Reconstituição 3D aproximada, feita pela equipe do museu a partir de fotos da obra, com a genitália modelada simplificada em um volume de pano; não é o arquivo da artista.",
     technicalDetails: {
       technique: "Mista",
       dimensions: "22 × 22 × 60 cm",

@@ -4,6 +4,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Maximize2,
+  Minimize2,
   X,
   ZoomIn,
   ZoomOut,
@@ -15,6 +17,7 @@ import {
   sectionAt,
 } from "./exhibitionCatalogue";
 import { useDialogFocus } from "./useDialogFocus";
+import { useFullScreen } from "./useFullScreen";
 import type { ViewerHandle } from "./zoom";
 import ZoomableImage from "./ZoomableImage";
 const SWIPE = 50; // pixels to the side that turn the page
@@ -28,7 +31,10 @@ export default function CatalogueDialog({
 }) {
   const [page, setPage] = useState(initialPage);
   const viewer = useRef<ViewerHandle>(null);
-  const dialog = useDialogFocus<HTMLDivElement>(onClose);
+  // The page alone, on the whole screen.
+  const [full, setFull] = useFullScreen();
+  const back = () => (full ? setFull(false) : onClose());
+  const dialog = useDialogFocus<HTMLDivElement>(back);
   const section = sectionAt(page);
   const turn = (by: number) =>
     setPage((p) => Math.min(CATALOGUE.pages, Math.max(1, p + by)));
@@ -72,18 +78,22 @@ export default function CatalogueDialog({
       turn(across < 0 ? 1 : -1);
   };
   return createPortal(
-    <div className="scrim" onClick={onClose}>
+    <div className="scrim" onClick={back}>
       <div
         ref={dialog}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="catalogue-title"
-        className="modal modal-catalogue"
+        className={`modal modal-catalogue${full ? " modal-expanded" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialog-toolbar">
-          <button className="dismiss" onClick={onClose} aria-label="Fechar">
+          <button
+            className="dismiss"
+            onClick={back}
+            aria-label={full ? "Sair da tela cheia" : "Fechar"}
+          >
             <X />
           </button>
         </div>
@@ -153,6 +163,18 @@ export default function CatalogueDialog({
               aria-label="Aproximar"
             >
               <ZoomIn size={20} aria-hidden="true" />
+            </button>
+            <button
+              className="full-screen"
+              onClick={() => setFull(!full)}
+              aria-label={full ? "Sair da tela cheia" : "Ver em tela cheia"}
+              title={full ? "Sair da tela cheia" : "Ver em tela cheia"}
+            >
+              {full ? (
+                <Minimize2 size={20} aria-hidden="true" />
+              ) : (
+                <Maximize2 size={20} aria-hidden="true" />
+              )}
             </button>
           </div>
           <details>

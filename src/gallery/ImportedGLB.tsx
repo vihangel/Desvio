@@ -79,6 +79,7 @@ function lighten(model: THREE.Object3D) {
         transparent: material.transparent,
         opacity: material.opacity,
         alphaTest: material.alphaTest,
+        depthWrite: material.depthWrite,
       });
     if (!plain.has(material)) {
       plain.set(material, made);

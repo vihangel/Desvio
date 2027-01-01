@@ -2,7 +2,7 @@
 loads: public/art/**/work.glb gets a work.webp beside it.
 
 Run from the project root, without opening Blender's window. Without names, it
-makes the picture of every model:
+makes the picture of every model but "Aquendada", whose photograph is there:
 
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
     -P tools/posters.py -- public/art/linscker/retificada.glb
@@ -21,7 +21,9 @@ from mathutils import Vector
 FOV, AROUND, DOWN = 35, 0.35, 1.45
 names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
-for path in names or sorted(glob.glob("public/art/**/*.glb", recursive=True)):
+for path in names or sorted(
+    p for p in glob.glob("public/art/**/*.glb", recursive=True) if not p.endswith((".leve.glb", "aquendada.glb"))
+):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(path))
